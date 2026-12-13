@@ -1,0 +1,309 @@
+"""Phase 2 offline tests for parsers, reconciliation, incremental sync, FLAME import, and QA."""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from byzcoins.config import ProjectPaths
+from byzcoins.connectors.ans_mantis import parse_atom_feed, parse_nuds_xml, reparse_ans_mantis
+from byzcoins.connectors.flame_csv import import_flame_csv
+from byzcoins.connectors.ikmk import extract_ikmk_page_ids, parse_ikmk_json, reparse_ikmk
+from byzcoins.connectors.nomisma_sparql import parse_sparql_binding
+from byzcoins.db import open_db
+from byzcoins.ingest import archive_and_upsert
+from byzcoins.parsing import (
+    extract_catalog_refs,
+    normalize_metal,
+    parse_die_axis_deg,
+    parse_float_measure,
+)
+from byzcoins.qa import build_qa_report
+from byzcoins.reconcile import resolve_ruler
+from byzcoins.seed import seed_curated_database
+
+SAMPLE_ATOM = b"""<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">
+  <opensearch:totalResults>13286</opensearch:totalResults>
+  <entry>
+    <title>Gold Solidus of Heraclius, Constantinople, 610-613. 1984.61.2086</title>
+    <id>1984.61.2086</id>
+    <link href="http://numismatics.org/collection/1984.61.2086"/>
+    <link rel="alternate" type="application/xml" href="http://numismatics.org/collection/1984.61.2086.xml"/>
+  </entry>
+</feed>
+"""
+
+SAMPLE_NUDS = b"""<?xml version="1.0" encoding="UTF-8"?>
+<nuds xmlns="http://nomisma.org/nuds" xmlns:mets="http://www.loc.gov/METS/"
+      xmlns:tei="http://www.tei-c.org/ns/1.0" xmlns:xlink="http://www.w3.org/1999/xlink" recordType="physical">
+  <control><recordId>1984.61.2086</recordId></control>
+  <descMeta>
+    <title xml:lang="en">Gold Solidus of Heraclius, Constantinople, 610-613</title>
+    <typeDesc>
+      <objectType xlink:href="http://nomisma.org/id/coin">Coin</objectType>
+      <dateRange>
+        <fromDate standardDate="0610">610</fromDate>
+        <toDate standardDate="0613">613</toDate>
+      </dateRange>
+      <denomination xlink:href="http://nomisma.org/id/solidus">Solidus</denomination>
+      <material xlink:href="http://nomisma.org/id/av">Gold</material>
+      <symbol>:CONOB</symbol>
+      <authority>
+        <persname xlink:role="authority" xlink:href="http://nomisma.org/id/heraclius">Heraclius</persname>
+      </authority>
+      <geographic>
+        <geogname xlink:role="productionPlace" xlink:href="http://nomisma.org/id/constantinople">Constantinople</geogname>
+      </geographic>
+      <obverse><legend>DN HERACLIVS PP AVG</legend><type><description>Facing bust</description></type></obverse>
+      <reverse><legend>VICTORIA AVG</legend><type><description>Cross potent on three steps</description></type></reverse>
+    </typeDesc>
+    <physDesc>
+      <axis>6</axis>
+      <measurementsSet><weight units="g">4.41</weight><diameter units="mm">20.5</diameter></measurementsSet>
+    </physDesc>
+    <refDesc>
+      <reference><tei:title>DOC II 1a</tei:title></reference>
+      <citation>SB 731; Bates.2181</citation>
+    </refDesc>
+    <adminDesc><identifier>1984.61.2086</identifier><collection>American Numismatic Society</collection></adminDesc>
+  </descMeta>
+  <digRep>
+    <mets:fileSec>
+      <mets:fileGrp USE="obverse">
+        <mets:file USE="reference"><mets:FLocat xlink:href="https://numismatics.org/obv.jpg"/></mets:file>
+      </mets:fileGrp>
+      <mets:fileGrp USE="reverse">
+        <mets:file USE="reference"><mets:FLocat xlink:href="https://numismatics.org/rev.jpg"/></mets:file>
+      </mets:fileGrp>
+    </mets:fileSec>
+  </digRep>
+</nuds>
+"""
+
+SAMPLE_IKMK = json.dumps(
+    {
+        "ikmk_mds_id": "18204100",
+        "title": "Byzanz: Constans II.",
+        "inventory_number": "18204100",
+        "permalink": "https://ikmk.smb.museum/object?id=18204100",
+        "year_start": "641",
+        "year_end": "646",
+        "weight": "4.48 g",
+        "diameter": "21 mm",
+        "die_axis": "6 h",
+        "mint": [
+            {
+                "mint_name_en": "Constantinople",
+                "mint_nomisma_id": "http://nomisma.org/id/constantinople",
+            }
+        ],
+        "material": {
+            "material_name_en": "Gold",
+            "material_nomisma_id": "http://nomisma.org/id/av",
+        },
+        "nominal": {"nominal_en": "Solidus"},
+        "avers": {
+            "leg_text": "d N CONSTAN-TINVS PP AV",
+            "image_description": "Facing bust of Constans II",
+            "path_opt": "https://ikmk.smb.museum/image/18204100/vs_opt.jpg",
+        },
+        "revers": {
+            "leg_text": "VICTORIA - AVG UH // CONOB",
+            "image_description": "Cross potent on three steps",
+            "path_opt": "https://ikmk.smb.museum/image/18204100/rs_opt.jpg",
+        },
+        "literatur": (
+            "Ph. Grierson, Catalogue of the Byzantine coins in the Dumbarton Oaks Collection "
+            "and in the Whittemore Collection II-2 (1968) 421 Nr. 1 h; "
+            "D. R. Sear, Byzantine coins and their values ²(1987) 201 Nr. 938; "
+            "W. Hahn, Moneta Imperii Byzantini III (1981) Nr. 3."
+        ),
+        "linked_persons_corporations": {
+            "54": {
+                "type_name_en": "Sitter",
+                "items": {"481": {"last_name_en": "Constans II (641-668)", "lod": {}}},
+            }
+        },
+        "owner": {"owner_name": "Berlin, Münzkabinett der Staatlichen Museen"},
+    }
+).encode("utf-8")
+
+
+@pytest.fixture()
+def seeded_project(tmp_path: Path) -> ProjectPaths:
+    repo_root = Path(__file__).resolve().parents[1]
+    shutil.copytree(repo_root / "sql", tmp_path / "sql")
+    shutil.copytree(repo_root / "data" / "curated", tmp_path / "data" / "curated")
+    paths = ProjectPaths.from_root(tmp_path)
+    seed_curated_database(paths)
+    return paths
+
+
+def test_parsing_utilities() -> None:
+    assert normalize_metal("Silber") == "AR"
+    assert normalize_metal(None, "http://nomisma.org/id/av") == "AV"
+    assert normalize_metal("Copper Alloy") == "AE"
+    assert parse_float_measure("4.48 g") == pytest.approx(4.48)
+    assert parse_float_measure("21,5 mm") == pytest.approx(21.5)
+    assert parse_die_axis_deg("6 h") == 180
+    assert parse_die_axis_deg("12") == 0
+    assert parse_die_axis_deg("90°") == 90
+
+    refs = extract_catalog_refs(
+        [
+            "DOC II 1a; Sear 938; W. Hahn, Moneta Imperii Byzantini III (1981) Nr. 3; Bates.2181"
+        ]
+    )
+    cats = {r.catalog for r in refs}
+    assert {"DOC", "SB", "MIB", "Bates"}.issubset(cats)
+
+
+def test_ruler_reconciliation(seeded_project: ProjectPaths) -> None:
+    with open_db(seeded_project.coins_db) as conn:
+        r1 = resolve_ruler(conn, "Byzanz: Konstans II. (641-668)", year=644)
+        assert r1 is not None and r1.ruler_id == "constans_ii"
+
+        r2 = resolve_ruler(conn, "Justinian II", year=690)
+        assert r2 is not None and r2.ruler_id == "justinian_ii_1"
+
+        r3 = resolve_ruler(conn, "Justinian II", year=708)
+        assert r3 is not None and r3.ruler_id == "justinian_ii_2"
+
+        r4 = resolve_ruler(conn, "", nomisma_uri="http://nomisma.org/id/heraclius")
+        assert r4 is not None and r4.ruler_id == "heraclius"
+
+
+def test_ans_mantis_parser_upsert_reparse_and_fts(seeded_project: ProjectPaths) -> None:
+    total, entries = parse_atom_feed(SAMPLE_ATOM)
+    assert total == 13286
+    assert len(entries) == 1
+    assert entries[0]["xml_url"].startswith("https://")
+
+    with open_db(seeded_project.coins_db) as c_conn, open_db(
+        seeded_project.raw_archive_db
+    ) as r_conn:
+        coin = parse_nuds_xml(c_conn, SAMPLE_NUDS)
+        assert coin.mint_id == "constantinople"
+        assert coin.ruler_id == "heraclius"
+        assert coin.metal == "AV"
+        assert coin.weight_g == pytest.approx(4.41)
+        assert coin.die_axis_deg == 180
+        assert len(coin.images) == 2
+        assert {ref.catalog for ref in coin.catalog_refs} >= {"DOC", "SB", "Bates"}
+
+        out1 = archive_and_upsert(
+            c_conn, r_conn, coin=coin, raw_bytes=SAMPLE_NUDS, content_type="application/xml"
+        )
+        out2 = archive_and_upsert(
+            c_conn, r_conn, coin=coin, raw_bytes=SAMPLE_NUDS, content_type="application/xml"
+        )
+        assert out1 == "inserted"
+        assert out2 == "unchanged"
+
+        # FTS5 search trigger populated automatically
+        fts_hits = c_conn.execute(
+            "SELECT rowid FROM coin_records_fts WHERE coin_records_fts MATCH 'CONOB'"
+        ).fetchall()
+        assert len(fts_hits) == 1
+
+    # Offline reparse from raw_archive.sqlite
+    res = reparse_ans_mantis(seeded_project)
+    assert res == {"reparsed": 1, "errors": 0}
+
+
+def test_ikmk_parser_and_reparse(seeded_project: ProjectPaths) -> None:
+    html = (
+        "<a href='object?lang=en&id=18204100'>1</a>"
+        "<a href='object?lang=en&id=18204101'>2</a>"
+        "<a href='?lang=en&id=18209999' aria-label='Next'>Next</a>"
+    )
+    ids, nxt = extract_ikmk_page_ids(html)
+    assert ids == ["18204100", "18204101"]
+    assert nxt == "18209999"
+
+    with open_db(seeded_project.coins_db) as c_conn, open_db(
+        seeded_project.raw_archive_db
+    ) as r_conn:
+        coin = parse_ikmk_json(c_conn, SAMPLE_IKMK)
+        assert coin.mint_id == "constantinople"
+        assert coin.ruler_id == "constans_ii"
+        assert coin.metal == "AV"
+        assert coin.weight_g == pytest.approx(4.48)
+        assert coin.diameter_mm == pytest.approx(21.0)
+        assert coin.mintmark_raw == "CONOB"
+        assert {ref.catalog for ref in coin.catalog_refs} >= {"DOC", "SB", "MIB"}
+        assert len(coin.images) == 2
+
+        assert (
+            archive_and_upsert(
+                c_conn, r_conn, coin=coin, raw_bytes=SAMPLE_IKMK, content_type="application/json"
+            )
+            == "inserted"
+        )
+
+    assert reparse_ikmk(seeded_project) == {"reparsed": 1, "errors": 0}
+
+
+def test_nomisma_sparql_binding_parser(seeded_project: ProjectPaths) -> None:
+    binding = {
+        "coin": {"type": "uri", "value": "http://afe.dainst.org/rdf/resource/AFE_coin_9474"},
+        "mint": {"type": "uri", "value": "http://nomisma.org/id/constantinople"},
+        "mat": {"type": "uri", "value": "http://nomisma.org/id/ae"},
+        "denom": {"type": "uri", "value": "http://nomisma.org/id/follis"},
+        "start": {"type": "literal", "value": "538"},
+        "end": {"type": "literal", "value": "539"},
+        "weight": {"type": "literal", "value": "21.4"},
+        "ds": {"type": "uri", "value": "http://afe.dainst.org/AFE_RGK/"},
+    }
+    with open_db(seeded_project.coins_db) as conn:
+        coin = parse_sparql_binding(
+            conn, binding, authority_uri="http://nomisma.org/id/justinian_i"
+        )
+        assert coin.mint_id == "constantinople"
+        assert coin.ruler_id == "justinian_i"
+        assert coin.metal == "AE"
+        assert coin.date_from == 538 and coin.date_to == 539
+
+
+def test_flame_csv_import_and_qa_anomalies(seeded_project: ProjectPaths, tmp_path: Path) -> None:
+    hoards_csv = tmp_path / "hoards.csv"
+    hoards_csv.write_text(
+        "CoinFindingID,Name,Latitude,Longitude,TPQ\n"
+        "57,Sardis Excavation Hoard,38.488,28.040,616\n",
+        encoding="utf-8",
+    )
+    mints_csv = tmp_path / "mints.csv"
+    mints_csv.write_text("MintID,MintName\n10,Antioch\n11,Carthage\n", encoding="utf-8")
+    groups_csv = tmp_path / "groups.csv"
+    groups_csv.write_text(
+        "CoinGroupID,CoinFindingID,MintID,Ruler,Metal,Denomination,MintYearFrom,MintYearTo,NumberOfCoins,Reference\n"
+        "G1,57,10,Justinian I,AE,Follis,540,545,12,DOC I 215\n"
+        "G2,57,10,Constans II,AE,Follis,650,655,1,SB 1000\n"  # Intentional anomaly: Antioch closed 610!
+        "G3,57,11,Heraclius,AV,Solidus,615,620,3,MIB III 84\n"
+        "G4,57,10,Constantine I,AE,Follis,330,335,5,RIC VII 1\n",  # Pre-Byzantine, filtered out
+        encoding="utf-8",
+    )
+
+    stats1 = import_flame_csv(
+        seeded_project, coin_groups_csv=groups_csv, hoards_csv=hoards_csv, mints_csv=mints_csv
+    )
+    assert stats1.records_fetched == 3
+    assert stats1.records_inserted == 3
+
+    # Re-importing same CSV is idempotent (all unchanged)
+    stats2 = import_flame_csv(
+        seeded_project, coin_groups_csv=groups_csv, hoards_csv=hoards_csv, mints_csv=mints_csv
+    )
+    assert stats2.records_unchanged == 3
+    assert stats2.records_inserted == 0
+
+    # QA report detects G2 chronological anomaly (Antioch coin dated 650–655)
+    qa = build_qa_report(seeded_project)
+    assert qa.total_coins == 3
+    assert qa.coverage["mint_mapped_pct"] == 100.0
+    assert len(qa.out_of_period_anomalies) == 1
+    assert qa.out_of_period_anomalies[0]["source_record_id"] == "G2"

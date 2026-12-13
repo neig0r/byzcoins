@@ -1,0 +1,60 @@
+# byzcoins — Byzantine Mints & Coinage Research Corpus
+
+Local-first, incremental research database and timeline toolkit for Byzantine mints (498–1453 CE, plus post-1204 successor states).
+
+## Architecture (Phases 1–4)
+
+- **`data/curated/`**: Version-controlled YAML registries for 34 Byzantine mints (`mints.yaml`), 47 discontinuous operating intervals (`mint_periods.yaml`), 62 emperors/dynasties (`emperors.yaml`), 13 major monetary/geopolitical shocks (`historical_events.yaml`), and Sear catalog ranges (`sear_catalog.yaml`).
+- **`sql/`**:
+  - `001_initial_schema.sql` → `data/storage/coins.sqlite` (normalized operational store with FTS5 search, ingestion runs, watermarks, catalog references, images, and 3-tier deduplication clusters).
+  - `001_raw_archive_schema.sql` → `data/storage/raw_archive.sqlite` (separate zlib-compressed, SHA-256 deduplicated archive of upstream XML/JSON responses).
+- **`src/byzcoins/`**:
+  - Core & QA: `models.py`, `db.py`, `seed.py`, `validate.py`, `parsing.py`, `reconcile.py`, `ingest.py`, `qa.py`, `cli.py`.
+  - Phase 3 Enrichment & Dedupe: `enrich.py` (Sear `SB` lookup + prose parser), `images.py` (400px WebP thumbnails + 64-bit `pHash`), `dedupe.py` (3-tier cross-source URL/catalog/metrology+pHash clustering).
+  - Phase 4 Volume Analytics & Dashboard: `analytics.py` (aoristic temporal allocation, metal/source stratification, vectorized NumPy bootstrap 95% CIs, era benchmarks), `export_dashboard.py` (synchronized mint-share area chart, log-N strip, Mediterranean map, 3-way bias comparison, lifespan Gantt, and specimen drawer), `export_timeline.py`.
+  - Connectors (`src/byzcoins/connectors/`):
+    - `ans_mantis.py` — Live incremental Atom + NUDS XML harvester for **ANS MANTIS**.
+    - `ikmk.py` — Live incremental session + JSON-IKMK harvester for **Münzkabinett Berlin (IKMK)**.
+    - `nomisma_sparql.py` — Live **Nomisma.org SPARQL** LOD harvester.
+    - `flame_csv.py` — Incremental **Princeton FLAME** `.xlsx` workbook and CSV importer.
+    - `cng.py` — Live **Classical Numismatic Group (CNG)** auction lot harvester (`Crawl-delay: 10`).
+    - `wildwinds.py` — Live **Wildwinds** Byzantine emperor table harvester (`Crawl-delay: 30`) + local `.txt` importer.
+    - `ebay.py` — Official **eBay Buy Browse API** OAuth2 connector (`EBAY_CLIENT_ID` / `EBAY_CLIENT_SECRET`).
+    - `commercial.py` — Generic CSV/JSON/JSONL importer for VCoins, MA-Shops, NumisBids, Sixbid, Biddr, and ACSearch exports.
+
+## Quickstart
+
+```bash
+uv sync --extra dev
+uv run byzcoins seed
+uv run byzcoins validate
+
+# Incremental live harvesting (resumes automatically from saved watermarks)
+uv run byzcoins sync ans_mantis --limit 100 --workers 4
+uv run byzcoins sync ikmk --limit 50
+uv run byzcoins sync nomisma_lod --limit 50
+uv run byzcoins sync cng --limit 100
+uv run byzcoins sync wildwinds --limit 100
+uv run byzcoins sync ebay --limit 50          # requires EBAY_CLIENT_ID & EBAY_CLIENT_SECRET
+
+# Local archaeological & commercial imports
+uv run byzcoins import-flame data/imports/FLAME-database-May-2024.xlsx
+uv run byzcoins import-commercial exports/vcoins.csv --source vcoins
+
+# Offline enrichment, image caching, and cross-source deduplication
+uv run byzcoins enrich
+uv run byzcoins fetch-images --limit 100
+uv run byzcoins dedupe
+
+# Phase 4 aoristic volume analytics & interactive dashboard export
+uv run byzcoins analyze --metal ALL
+uv run byzcoins analyze --metal AV
+uv run byzcoins analyze --metal AE
+uv run byzcoins export-dashboard
+
+# Corpus health, FTS5 search, and test suite
+uv run byzcoins stats
+uv run byzcoins qa
+uv run byzcoins search "CONOB" --metal AV
+uv run pytest -v
+```

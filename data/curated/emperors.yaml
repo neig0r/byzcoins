@@ -1,0 +1,473 @@
+# Curated Byzantine Emperors & Dynasties reference table (491–1453 CE + major post-1204 successor rulers)
+# Used for timeline dynasty bands, reign-based time binning, and ruler attribution reconciliation.
+
+emperors:
+  # --- Leonid & Justinianic ---
+  - ruler_id: anastasius_i
+    name: "Anastasius I"
+    dynasty: "Leonid"
+    reign_start: 491
+    reign_end: 518
+    authority_group: imperial
+    nomisma_uri: "http://nomisma.org/id/anastasius_i"
+    notes: "498 copper coinage reform marks the conventional start of Byzantine numismatics."
+
+  - ruler_id: justin_i
+    name: "Justin I"
+    dynasty: "Justinianic"
+    reign_start: 518
+    reign_end: 527
+    authority_group: imperial
+    nomisma_uri: "http://nomisma.org/id/justin_i"
+
+  - ruler_id: justinian_i
+    name: "Justinian I"
+    dynasty: "Justinianic"
+    reign_start: 527
+    reign_end: 565
+    authority_group: imperial
+    nomisma_uri: "http://nomisma.org/id/justinian_i"
+    notes: "538/539 reform introduced regnal-year dating (ANNO XII+) on bronze folles; peak geographic expansion of mints."
+
+  - ruler_id: justin_ii
+    name: "Justin II"
+    dynasty: "Justinianic"
+    reign_start: 565
+    reign_end: 578
+    authority_group: imperial
+    nomisma_uri: "http://nomisma.org/id/justin_ii"
+
+  - ruler_id: tiberius_ii
+    name: "Tiberius II Constantine"
+    dynasty: "Justinianic"
+    reign_start: 578
+    reign_end: 582
+    authority_group: imperial
+    nomisma_uri: "http://nomisma.org/id/tiberius_ii_constantine"
+
+  - ruler_id: maurice
+    name: "Maurice Tiberius"
+    dynasty: "Justinianic"
+    reign_start: 582
+    reign_end: 602
+    authority_group: imperial
+    nomisma_uri: "http://nomisma.org/id/maurice_tiberius"
+
+  - ruler_id: phocas
+    name: "Phocas"
+    dynasty: "Non-dynastic"
+    reign_start: 602
+    reign_end: 610
+    authority_group: imperial
+    nomisma_uri: "http://nomisma.org/id/phocas"
+
+  # --- Heraclian ---
+  - ruler_id: heraclius
+    name: "Heraclius"
+    dynasty: "Heraclian"
+    reign_start: 610
+    reign_end: 641
+    authority_group: imperial
+    nomisma_uri: "http://nomisma.org/id/heraclius"
+    notes: "Introduced silver hexagram (615); closed most eastern provincial mints in 628/629."
+
+  - ruler_id: constans_ii
+    name: "Constans II"
+    dynasty: "Heraclian"
+    reign_start: 641
+    reign_end: 668
+    authority_group: imperial
+    nomisma_uri: "http://nomisma.org/id/constans_ii"
+
+  - ruler_id: constantine_iv
+    name: "Constantine IV"
+    dynasty: "Heraclian"
+    reign_start: 668
+    reign_end: 685
+    authority_group: imperial
+    nomisma_uri: "http://nomisma.org/id/constantine_iv"
+
+  - ruler_id: justinian_ii_1
+    name: "Justinian II (1st reign)"
+    dynasty: "Heraclian"
+    reign_start: 685
+    reign_end: 695
+    authority_group: imperial
+    nomisma_uri: "http://nomisma.org/id/justinian_ii"
+
+  - ruler_id: leontius
+    name: "Leontius"
+    dynasty: "Twenty Years' Anarchy"
+    reign_start: 695
+    reign_end: 698
+    authority_group: imperial
+    nomisma_uri: "http://nomisma.org/id/leontius"
+
+  - ruler_id: tiberius_iii
+    name: "Tiberius III Apsimar"
+    dynasty: "Twenty Years' Anarchy"
+    reign_start: 698
+    reign_end: 705
+    authority_group: imperial
+    nomisma_uri: "http://nomisma.org/id/tiberius_iii"
+
+  - ruler_id: justinian_ii_2
+    name: "Justinian II (2nd reign)"
+    dynasty: "Heraclian"
+    reign_start: 705
+    reign_end: 711
+    authority_group: imperial
+    nomisma_uri: "http://nomisma.org/id/justinian_ii"
+
+  - ruler_id: philippicus
+    name: "Philippicus Bardanes"
+    dynasty: "Twenty Years' Anarchy"
+    reign_start: 711
+    reign_end: 713
+    authority_group: imperial
+
+  - ruler_id: anastasius_ii
+    name: "Anastasius II"
+    dynasty: "Twenty Years' Anarchy"
+    reign_start: 713
+    reign_end: 715
+    authority_group: imperial
+
+  - ruler_id: theodosius_iii
+    name: "Theodosius III"
+    dynasty: "Twenty Years' Anarchy"
+    reign_start: 715
+    reign_end: 717
+    authority_group: imperial
+
+  # --- Isaurian & Nikephorian ---
+  - ruler_id: leo_iii
+    name: "Leo III the Isaurian"
+    dynasty: "Isaurian"
+    reign_start: 717
+    reign_end: 741
+    authority_group: imperial
+    nomisma_uri: "http://nomisma.org/id/leo_iii"
+    notes: "Introduced the silver miliaresion (c. 720)."
+
+  - ruler_id: constantine_v
+    name: "Constantine V"
+    dynasty: "Isaurian"
+    reign_start: 741
+    reign_end: 775
+    authority_group: imperial
+    nomisma_uri: "http://nomisma.org/id/constantine_v"
+
+  - ruler_id: leo_iv
+    name: "Leo IV the Khazar"
+    dynasty: "Isaurian"
+    reign_start: 775
+    reign_end: 780
+    authority_group: imperial
+
+  - ruler_id: constantine_vi
+    name: "Constantine VI & Irene"
+    dynasty: "Isaurian"
+    reign_start: 780
+    reign_end: 797
+    authority_group: imperial
+
+  - ruler_id: irene
+    name: "Irene"
+    dynasty: "Isaurian"
+    reign_start: 797
+    reign_end: 802
+    authority_group: imperial
+
+  - ruler_id: nikephoros_i
+    name: "Nikephoros I"
+    dynasty: "Nikephorian"
+    reign_start: 802
+    reign_end: 811
+    authority_group: imperial
+
+  - ruler_id: michael_i
+    name: "Michael I Rangabe"
+    dynasty: "Nikephorian"
+    reign_start: 811
+    reign_end: 813
+    authority_group: imperial
+
+  - ruler_id: leo_v
+    name: "Leo V the Armenian"
+    dynasty: "Non-dynastic"
+    reign_start: 813
+    reign_end: 820
+    authority_group: imperial
+
+  # --- Amorian ---
+  - ruler_id: michael_ii
+    name: "Michael II"
+    dynasty: "Amorian"
+    reign_start: 820
+    reign_end: 829
+    authority_group: imperial
+
+  - ruler_id: theophilos
+    name: "Theophilos"
+    dynasty: "Amorian"
+    reign_start: 829
+    reign_end: 842
+    authority_group: imperial
+
+  - ruler_id: michael_iii
+    name: "Michael III"
+    dynasty: "Amorian"
+    reign_start: 842
+    reign_end: 867
+    authority_group: imperial
+
+  # --- Macedonian ---
+  - ruler_id: basil_i
+    name: "Basil I"
+    dynasty: "Macedonian"
+    reign_start: 867
+    reign_end: 886
+    authority_group: imperial
+    notes: "Reopened Cherson copper mint; Syracuse fell to Aghlabids in 878."
+
+  - ruler_id: leo_vi
+    name: "Leo VI the Wise"
+    dynasty: "Macedonian"
+    reign_start: 886
+    reign_end: 912
+    authority_group: imperial
+
+  - ruler_id: constantine_vii
+    name: "Constantine VII Porphyrogenitos"
+    dynasty: "Macedonian"
+    reign_start: 913
+    reign_end: 959
+    authority_group: imperial
+
+  - ruler_id: romanos_i
+    name: "Romanos I Lekapenos"
+    dynasty: "Macedonian"
+    reign_start: 920
+    reign_end: 944
+    authority_group: imperial
+
+  - ruler_id: nikephoros_ii
+    name: "Nikephoros II Phokas"
+    dynasty: "Macedonian"
+    reign_start: 963
+    reign_end: 969
+    authority_group: imperial
+
+  - ruler_id: john_i_tzimiskes
+    name: "John I Tzimiskes"
+    dynasty: "Macedonian"
+    reign_start: 969
+    reign_end: 976
+    authority_group: imperial
+    notes: "Introduced the Anonymous Follis (Class A1)."
+
+  - ruler_id: basil_ii
+    name: "Basil II & Constantine VIII"
+    dynasty: "Macedonian"
+    reign_start: 976
+    reign_end: 1025
+    authority_group: imperial
+
+  - ruler_id: constantine_viii
+    name: "Constantine VIII"
+    dynasty: "Macedonian"
+    reign_start: 1025
+    reign_end: 1028
+    authority_group: imperial
+
+  - ruler_id: romanos_iii
+    name: "Romanos III Argyros"
+    dynasty: "Macedonian"
+    reign_start: 1028
+    reign_end: 1034
+    authority_group: imperial
+
+  - ruler_id: michael_iv
+    name: "Michael IV the Paphlagonian"
+    dynasty: "Macedonian"
+    reign_start: 1034
+    reign_end: 1041
+    authority_group: imperial
+
+  - ruler_id: constantine_ix
+    name: "Constantine IX Monomachos"
+    dynasty: "Macedonian"
+    reign_start: 1042
+    reign_end: 1055
+    authority_group: imperial
+
+  - ruler_id: theodora_macedonian
+    name: "Theodora"
+    dynasty: "Macedonian"
+    reign_start: 1055
+    reign_end: 1056
+    authority_group: imperial
+
+  # --- Doukas & Crisis ---
+  - ruler_id: isaac_i
+    name: "Isaac I Komnenos"
+    dynasty: "Komnenos"
+    reign_start: 1057
+    reign_end: 1059
+    authority_group: imperial
+
+  - ruler_id: constantine_x
+    name: "Constantine X Doukas"
+    dynasty: "Doukas"
+    reign_start: 1059
+    reign_end: 1067
+    authority_group: imperial
+
+  - ruler_id: romanos_iv
+    name: "Romanos IV Diogenes"
+    dynasty: "Doukas"
+    reign_start: 1068
+    reign_end: 1071
+    authority_group: imperial
+
+  - ruler_id: michael_vii
+    name: "Michael VII Doukas"
+    dynasty: "Doukas"
+    reign_start: 1071
+    reign_end: 1078
+    authority_group: imperial
+
+  - ruler_id: nikephoros_iii
+    name: "Nikephoros III Botaneiates"
+    dynasty: "Doukas"
+    reign_start: 1078
+    reign_end: 1081
+    authority_group: imperial
+
+  # --- Komnenos & Angelos ---
+  - ruler_id: alexios_i
+    name: "Alexios I Komnenos"
+    dynasty: "Komnenos"
+    reign_start: 1081
+    reign_end: 1118
+    authority_group: imperial
+    notes: "1092 monetary reform introduced hyperpyron, electrum/billon aspron trachy, and tetarteron; reopened Thessalonica."
+
+  - ruler_id: john_ii
+    name: "John II Komnenos"
+    dynasty: "Komnenos"
+    reign_start: 1118
+    reign_end: 1143
+    authority_group: imperial
+
+  - ruler_id: manuel_i
+    name: "Manuel I Komnenos"
+    dynasty: "Komnenos"
+    reign_start: 1143
+    reign_end: 1180
+    authority_group: imperial
+
+  - ruler_id: andronikos_i
+    name: "Andronikos I Komnenos"
+    dynasty: "Komnenos"
+    reign_start: 1183
+    reign_end: 1185
+    authority_group: imperial
+
+  - ruler_id: isaac_ii
+    name: "Isaac II Angelos"
+    dynasty: "Angelos"
+    reign_start: 1185
+    reign_end: 1195
+    authority_group: imperial
+
+  - ruler_id: alexios_iii
+    name: "Alexios III Angelos"
+    dynasty: "Angelos"
+    reign_start: 1195
+    reign_end: 1203
+    authority_group: imperial
+
+  # --- Nicaea (Post-1204 Successor State) ---
+  - ruler_id: theodore_i_laskaris
+    name: "Theodore I Laskaris"
+    dynasty: "Laskaris (Nicaea)"
+    reign_start: 1205
+    reign_end: 1221
+    authority_group: successor_state
+
+  - ruler_id: john_iii_vatatzes
+    name: "John III Doukas Vatatzes"
+    dynasty: "Laskaris (Nicaea)"
+    reign_start: 1222
+    reign_end: 1254
+    authority_group: successor_state
+
+  - ruler_id: theodore_ii_laskaris
+    name: "Theodore II Laskaris"
+    dynasty: "Laskaris (Nicaea)"
+    reign_start: 1254
+    reign_end: 1258
+    authority_group: successor_state
+
+  # --- Palaiologan ---
+  - ruler_id: michael_viii
+    name: "Michael VIII Palaiologos"
+    dynasty: "Palaiologos"
+    reign_start: 1259
+    reign_end: 1282
+    authority_group: imperial
+    notes: "Recaptured Constantinople in 1261 and restored the metropolitan mint."
+
+  - ruler_id: andronikos_ii
+    name: "Andronikos II Palaiologos"
+    dynasty: "Palaiologos"
+    reign_start: 1282
+    reign_end: 1328
+    authority_group: imperial
+    notes: "Introduced the silver basilikon (c. 1304)."
+
+  - ruler_id: andronikos_iii
+    name: "Andronikos III Palaiologos"
+    dynasty: "Palaiologos"
+    reign_start: 1328
+    reign_end: 1341
+    authority_group: imperial
+
+  - ruler_id: john_v
+    name: "John V Palaiologos"
+    dynasty: "Palaiologos"
+    reign_start: 1341
+    reign_end: 1391
+    authority_group: imperial
+    notes: "Last Byzantine gold hyperpyra struck c. 1353; replaced by the silver stavraton (c. 1367)."
+
+  - ruler_id: john_vi
+    name: "John VI Kantakouzenos"
+    dynasty: "Palaiologos"
+    reign_start: 1347
+    reign_end: 1354
+    authority_group: imperial
+
+  - ruler_id: manuel_ii
+    name: "Manuel II Palaiologos"
+    dynasty: "Palaiologos"
+    reign_start: 1391
+    reign_end: 1425
+    authority_group: imperial
+
+  - ruler_id: john_viii
+    name: "John VIII Palaiologos"
+    dynasty: "Palaiologos"
+    reign_start: 1425
+    reign_end: 1448
+    authority_group: imperial
+
+  - ruler_id: constantine_xi
+    name: "Constantine XI Palaiologos"
+    dynasty: "Palaiologos"
+    reign_start: 1449
+    reign_end: 1453
+    authority_group: imperial
+    notes: "Struck rare emergency silver stavrata during the final siege of Constantinople (1453)."

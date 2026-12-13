@@ -1,0 +1,181 @@
+# Curated Sear (SB / SBCV) Byzantine Coin Typology Lookup Registry
+# Based on David R. Sear, "Byzantine Coins and Their Values" (2nd ed., 1987).
+# Two levels of resolution:
+#   1. `ruler_ranges`: Contiguous SB number blocks -> ruler_id & reign dates (covers all ~2,650 SB numbers!)
+#   2. `types`: High-volume / canonical individual SB types -> exact mint_id, metal, denomination, date range
+
+ruler_ranges:
+  - { sb_start: 1, sb_end: 54, ruler_id: anastasius_i, date_from: 491, date_to: 518 }
+  - { sb_start: 55, sb_end: 134, ruler_id: justin_i, date_from: 518, date_to: 527 }
+  - { sb_start: 135, sb_end: 342, ruler_id: justinian_i, date_from: 527, date_to: 565 }
+  - { sb_start: 343, sb_end: 420, ruler_id: justin_ii, date_from: 565, date_to: 578 }
+  - { sb_start: 421, sb_end: 475, ruler_id: tiberius_ii, date_from: 578, date_to: 582 }
+  - { sb_start: 476, sb_end: 615, ruler_id: maurice, date_from: 582, date_to: 602 }
+  - { sb_start: 616, sb_end: 727, ruler_id: phocas, date_from: 602, date_to: 610 }
+  - { sb_start: 728, sb_end: 935, ruler_id: heraclius, date_from: 610, date_to: 641 }
+  - { sb_start: 936, sb_end: 1152, ruler_id: constans_ii, date_from: 641, date_to: 668 }
+  - { sb_start: 1153, sb_end: 1244, ruler_id: constantine_iv, date_from: 668, date_to: 685 }
+  - { sb_start: 1245, sb_end: 1329, ruler_id: justinian_ii_1, date_from: 685, date_to: 695 }
+  - { sb_start: 1330, sb_end: 1359, ruler_id: leontius, date_from: 695, date_to: 698 }
+  - { sb_start: 1360, sb_end: 1412, ruler_id: tiberius_iii, date_from: 698, date_to: 705 }
+  - { sb_start: 1413, sb_end: 1446, ruler_id: justinian_ii_2, date_from: 705, date_to: 711 }
+  - { sb_start: 1447, sb_end: 1465, ruler_id: philippicus, date_from: 711, date_to: 713 }
+  - { sb_start: 1466, sb_end: 1485, ruler_id: anastasius_ii, date_from: 713, date_to: 715 }
+  - { sb_start: 1486, sb_end: 1501, ruler_id: theodosius_iii, date_from: 715, date_to: 717 }
+  - { sb_start: 1502, sb_end: 1546, ruler_id: leo_iii, date_from: 717, date_to: 741 }
+  - { sb_start: 1547, sb_end: 1582, ruler_id: constantine_v, date_from: 741, date_to: 775 }
+  - { sb_start: 1583, sb_end: 1592, ruler_id: leo_iv, date_from: 775, date_to: 780 }
+  - { sb_start: 1593, sb_end: 1598, ruler_id: constantine_vi, date_from: 780, date_to: 797 }
+  - { sb_start: 1599, sb_end: 1602, ruler_id: irene, date_from: 797, date_to: 802 }
+  - { sb_start: 1603, sb_end: 1614, ruler_id: nikephoros_i, date_from: 802, date_to: 811 }
+  - { sb_start: 1615, sb_end: 1624, ruler_id: michael_i, date_from: 811, date_to: 813 }
+  - { sb_start: 1625, sb_end: 1639, ruler_id: leo_v, date_from: 813, date_to: 820 }
+  - { sb_start: 1640, sb_end: 1652, ruler_id: michael_ii, date_from: 820, date_to: 829 }
+  - { sb_start: 1653, sb_end: 1685, ruler_id: theophilos, date_from: 829, date_to: 842 }
+  - { sb_start: 1686, sb_end: 1701, ruler_id: michael_iii, date_from: 842, date_to: 867 }
+  - { sb_start: 1702, sb_end: 1721, ruler_id: basil_i, date_from: 867, date_to: 886 }
+  - { sb_start: 1722, sb_end: 1736, ruler_id: leo_vi, date_from: 886, date_to: 912 }
+  - { sb_start: 1741, sb_end: 1777, ruler_id: constantine_vii, date_from: 913, date_to: 959 }
+  - { sb_start: 1778, sb_end: 1786, ruler_id: nikephoros_ii, date_from: 963, date_to: 969 }
+  - { sb_start: 1787, sb_end: 1794, ruler_id: john_i_tzimiskes, date_from: 969, date_to: 976 }
+  - { sb_start: 1795, sb_end: 1815, ruler_id: basil_ii, date_from: 976, date_to: 1025 }
+  - { sb_start: 1816, sb_end: 1818, ruler_id: constantine_viii, date_from: 1025, date_to: 1028 }
+  - { sb_start: 1819, sb_end: 1823, ruler_id: romanos_iii, date_from: 1028, date_to: 1034 }
+  - { sb_start: 1824, sb_end: 1825, ruler_id: michael_iv, date_from: 1034, date_to: 1041 }
+  - { sb_start: 1828, sb_end: 1836, ruler_id: constantine_ix, date_from: 1042, date_to: 1055 }
+  - { sb_start: 1837, sb_end: 1839, ruler_id: theodora_macedonian, date_from: 1055, date_to: 1056 }
+  - { sb_start: 1843, sb_end: 1846, ruler_id: isaac_i, date_from: 1057, date_to: 1059 }
+  - { sb_start: 1847, sb_end: 1858, ruler_id: constantine_x, date_from: 1059, date_to: 1067 }
+  - { sb_start: 1859, sb_end: 1867, ruler_id: romanos_iv, date_from: 1068, date_to: 1071 }
+  - { sb_start: 1868, sb_end: 1879, ruler_id: michael_vii, date_from: 1071, date_to: 1078 }
+  - { sb_start: 1880, sb_end: 1891, ruler_id: nikephoros_iii, date_from: 1078, date_to: 1081 }
+  - { sb_start: 1892, sb_end: 1937, ruler_id: alexios_i, date_from: 1081, date_to: 1118 }
+  - { sb_start: 1938, sb_end: 1955, ruler_id: john_ii, date_from: 1118, date_to: 1143 }
+  - { sb_start: 1956, sb_end: 1982, ruler_id: manuel_i, date_from: 1143, date_to: 1180 }
+  - { sb_start: 1983, sb_end: 1990, ruler_id: andronikos_i, date_from: 1183, date_to: 1185 }
+  - { sb_start: 2001, sb_end: 2007, ruler_id: isaac_ii, date_from: 1185, date_to: 1195 }
+  - { sb_start: 2008, sb_end: 2016, ruler_id: alexios_iii, date_from: 1195, date_to: 1203 }
+  - { sb_start: 2061, sb_end: 2070, ruler_id: theodore_i_laskaris, date_from: 1205, date_to: 1221 }
+  - { sb_start: 2071, sb_end: 2135, ruler_id: john_iii_vatatzes, date_from: 1222, date_to: 1254 }
+  - { sb_start: 2136, sb_end: 2145, ruler_id: theodore_ii_laskaris, date_from: 1254, date_to: 1258 }
+  - { sb_start: 2242, sb_end: 2324, ruler_id: michael_viii, date_from: 1259, date_to: 1282 }
+  - { sb_start: 2325, sb_end: 2465, ruler_id: andronikos_ii, date_from: 1282, date_to: 1328 }
+  - { sb_start: 2466, sb_end: 2500, ruler_id: andronikos_iii, date_from: 1328, date_to: 1341 }
+  - { sb_start: 2501, sb_end: 2545, ruler_id: john_v, date_from: 1341, date_to: 1391 }
+  - { sb_start: 2546, sb_end: 2562, ruler_id: manuel_ii, date_from: 1391, date_to: 1425 }
+  - { sb_start: 2563, sb_end: 2568, ruler_id: john_viii, date_from: 1425, date_to: 1448 }
+  - { sb_start: 2569, sb_end: 2571, ruler_id: constantine_xi, date_from: 1449, date_to: 1453 }
+
+# High-frequency / benchmark Sear types across major mints & eras
+types:
+  # Anastasius I
+  "5":    { mint_id: constantinople, ruler_id: anastasius_i, metal: AV, denomination: Solidus, date_from: 498, date_to: 518 }
+  "8":    { mint_id: constantinople, ruler_id: anastasius_i, metal: AV, denomination: Tremissis, date_from: 491, date_to: 518 }
+  "19":   { mint_id: constantinople, ruler_id: anastasius_i, metal: AE, denomination: Follis, date_from: 512, date_to: 518 }
+  "34":   { mint_id: nicomedia, ruler_id: anastasius_i, metal: AE, denomination: Follis, date_from: 512, date_to: 518 }
+  "48":   { mint_id: antioch, ruler_id: anastasius_i, metal: AE, denomination: Follis, date_from: 512, date_to: 518 }
+
+  # Justin I
+  "56":   { mint_id: constantinople, ruler_id: justin_i, metal: AV, denomination: Solidus, date_from: 519, date_to: 527 }
+  "62":   { mint_id: constantinople, ruler_id: justin_i, metal: AE, denomination: Follis, date_from: 518, date_to: 527 }
+  "83":   { mint_id: nicomedia, ruler_id: justin_i, metal: AE, denomination: Follis, date_from: 518, date_to: 527 }
+  "87":   { mint_id: cyzicus, ruler_id: justin_i, metal: AE, denomination: Follis, date_from: 518, date_to: 527 }
+  "100":  { mint_id: antioch, ruler_id: justin_i, metal: AE, denomination: Follis, date_from: 518, date_to: 527 }
+
+  # Justinian I
+  "139":  { mint_id: constantinople, ruler_id: justinian_i, metal: AV, denomination: Solidus, date_from: 538, date_to: 545 }
+  "140":  { mint_id: constantinople, ruler_id: justinian_i, metal: AV, denomination: Solidus, date_from: 545, date_to: 565 }
+  "145":  { mint_id: constantinople, ruler_id: justinian_i, metal: AV, denomination: Tremissis, date_from: 527, date_to: 565 }
+  "158":  { mint_id: constantinople, ruler_id: justinian_i, metal: AE, denomination: Follis, date_from: 527, date_to: 538 }
+  "163":  { mint_id: constantinople, ruler_id: justinian_i, metal: AE, denomination: Follis, date_from: 538, date_to: 565 }
+  "165":  { mint_id: constantinople, ruler_id: justinian_i, metal: AE, denomination: Half Follis, date_from: 538, date_to: 565 }
+  "174":  { mint_id: thessalonica, ruler_id: justinian_i, metal: AE, denomination: 16 Nummi, date_from: 538, date_to: 562 }
+  "201":  { mint_id: nicomedia, ruler_id: justinian_i, metal: AE, denomination: Follis, date_from: 538, date_to: 565 }
+  "207":  { mint_id: cyzicus, ruler_id: justinian_i, metal: AE, denomination: Follis, date_from: 539, date_to: 565 }
+  "216":  { mint_id: antioch, ruler_id: justinian_i, metal: AE, denomination: Follis, date_from: 528, date_to: 539 }
+  "218":  { mint_id: antioch, ruler_id: justinian_i, metal: AE, denomination: Follis, date_from: 539, date_to: 546 }
+  "220":  { mint_id: antioch, ruler_id: justinian_i, metal: AE, denomination: Follis, date_from: 546, date_to: 551 }
+  "221":  { mint_id: antioch, ruler_id: justinian_i, metal: AE, denomination: Follis, date_from: 551, date_to: 565 }
+  "247":  { mint_id: alexandria, ruler_id: justinian_i, metal: AE, denomination: 12 Nummi, date_from: 538, date_to: 565 }
+  "261":  { mint_id: carthage, ruler_id: justinian_i, metal: AE, denomination: Follis, date_from: 534, date_to: 539 }
+  "263":  { mint_id: carthage, ruler_id: justinian_i, metal: AE, denomination: Follis, date_from: 539, date_to: 542 }
+  "294":  { mint_id: rome, ruler_id: justinian_i, metal: AE, denomination: Follis, date_from: 542, date_to: 547 }
+  "319":  { mint_id: ravenna, ruler_id: justinian_i, metal: AE, denomination: Follis, date_from: 555, date_to: 565 }
+
+  # Justin II & Maurice & Phocas
+  "345":  { mint_id: constantinople, ruler_id: justin_ii, metal: AV, denomination: Solidus, date_from: 567, date_to: 578 }
+  "360":  { mint_id: constantinople, ruler_id: justin_ii, metal: AE, denomination: Follis, date_from: 565, date_to: 578 }
+  "366":  { mint_id: thessalonica, ruler_id: justin_ii, metal: AE, denomination: Half Follis, date_from: 565, date_to: 578 }
+  "369":  { mint_id: nicomedia, ruler_id: justin_ii, metal: AE, denomination: Follis, date_from: 565, date_to: 578 }
+  "372":  { mint_id: cyzicus, ruler_id: justin_ii, metal: AE, denomination: Follis, date_from: 567, date_to: 578 }
+  "379":  { mint_id: antioch, ruler_id: justin_ii, metal: AE, denomination: Follis, date_from: 565, date_to: 578 }
+  "478":  { mint_id: constantinople, ruler_id: maurice, metal: AV, denomination: Solidus, date_from: 583, date_to: 602 }
+  "494":  { mint_id: constantinople, ruler_id: maurice, metal: AE, denomination: Follis, date_from: 582, date_to: 602 }
+  "512":  { mint_id: nicomedia, ruler_id: maurice, metal: AE, denomination: Follis, date_from: 582, date_to: 602 }
+  "518":  { mint_id: cyzicus, ruler_id: maurice, metal: AE, denomination: Follis, date_from: 582, date_to: 602 }
+  "533":  { mint_id: antioch, ruler_id: maurice, metal: AE, denomination: Follis, date_from: 590, date_to: 602 }
+  "618":  { mint_id: constantinople, ruler_id: phocas, metal: AV, denomination: Solidus, date_from: 603, date_to: 607 }
+  "620":  { mint_id: constantinople, ruler_id: phocas, metal: AV, denomination: Solidus, date_from: 607, date_to: 610 }
+  "640":  { mint_id: constantinople, ruler_id: phocas, metal: AE, denomination: Follis, date_from: 603, date_to: 610 }
+  "671":  { mint_id: antioch, ruler_id: phocas, metal: AE, denomination: Follis, date_from: 602, date_to: 610 }
+
+  # Heraclius & Constans II
+  "731":  { mint_id: constantinople, ruler_id: heraclius, metal: AV, denomination: Solidus, date_from: 610, date_to: 613 }
+  "738":  { mint_id: constantinople, ruler_id: heraclius, metal: AV, denomination: Solidus, date_from: 616, date_to: 625 }
+  "749":  { mint_id: constantinople, ruler_id: heraclius, metal: AV, denomination: Solidus, date_from: 629, date_to: 631 }
+  "764":  { mint_id: constantinople, ruler_id: heraclius, metal: AV, denomination: Solidus, date_from: 632, date_to: 641 }
+  "795":  { mint_id: constantinople, ruler_id: heraclius, metal: AR, denomination: Hexagram, date_from: 615, date_to: 638 }
+  "805":  { mint_id: constantinople, ruler_id: heraclius, metal: AE, denomination: Follis, date_from: 612, date_to: 616 }
+  "808":  { mint_id: constantinople, ruler_id: heraclius, metal: AE, denomination: Follis, date_from: 624, date_to: 629 }
+  "810":  { mint_id: constantinople, ruler_id: heraclius, metal: AE, denomination: Follis, date_from: 629, date_to: 639 }
+  "844":  { mint_id: seleucia_isauriae, ruler_id: heraclius, metal: AE, denomination: Follis, date_from: 615, date_to: 617 }
+  "848":  { mint_id: isaura, ruler_id: heraclius, metal: AE, denomination: Follis, date_from: 617, date_to: 618 }
+  "849":  { mint_id: constantia_cyprus, ruler_id: heraclius, metal: AE, denomination: Follis, date_from: 626, date_to: 629 }
+  "853":  { mint_id: alexandria, ruler_id: heraclius, metal: AE, denomination: 12 Nummi, date_from: 613, date_to: 618 }
+  "859":  { mint_id: alexandria, ruler_id: heraclius, metal: AE, denomination: 12 Nummi, date_from: 632, date_to: 641 }
+  "867":  { mint_id: carthage, ruler_id: heraclius, metal: AV, denomination: Solidus, date_from: 610, date_to: 641 }
+  "938":  { mint_id: constantinople, ruler_id: constans_ii, metal: AV, denomination: Solidus, date_from: 641, date_to: 646 }
+  "956":  { mint_id: constantinople, ruler_id: constans_ii, metal: AV, denomination: Solidus, date_from: 651, date_to: 654 }
+  "964":  { mint_id: constantinople, ruler_id: constans_ii, metal: AV, denomination: Solidus, date_from: 662, date_to: 667 }
+  "1000": { mint_id: constantinople, ruler_id: constans_ii, metal: AE, denomination: Follis, date_from: 641, date_to: 648 }
+  "1005": { mint_id: constantinople, ruler_id: constans_ii, metal: AE, denomination: Follis, date_from: 651, date_to: 658 }
+  "1109": { mint_id: syracuse, ruler_id: constans_ii, metal: AE, denomination: Follis, date_from: 659, date_to: 668 }
+
+  # Middle Byzantine (8th–11th c.)
+  "1504": { mint_id: constantinople, ruler_id: leo_iii, metal: AV, denomination: Solidus, date_from: 720, date_to: 741 }
+  "1512": { mint_id: constantinople, ruler_id: leo_iii, metal: AR, denomination: Miliaresion, date_from: 720, date_to: 741 }
+  "1551": { mint_id: constantinople, ruler_id: constantine_v, metal: AV, denomination: Solidus, date_from: 751, date_to: 775 }
+  "1667": { mint_id: constantinople, ruler_id: theophilos, metal: AE, denomination: Follis, date_from: 830, date_to: 842 }
+  "1712": { mint_id: constantinople, ruler_id: basil_i, metal: AE, denomination: Follis, date_from: 868, date_to: 879 }
+  "1729": { mint_id: constantinople, ruler_id: leo_vi, metal: AE, denomination: Follis, date_from: 886, date_to: 912 }
+  "1761": { mint_id: constantinople, ruler_id: constantine_vii, metal: AE, denomination: Follis, date_from: 945, date_to: 950 }
+  "1793": { mint_id: constantinople, ruler_id: john_i_tzimiskes, metal: AE, denomination: Anonymous Follis Class A1, date_from: 969, date_to: 976 }
+  "1800": { mint_id: constantinople, ruler_id: basil_ii, metal: AV, denomination: Histamenon Nomisma, date_from: 1005, date_to: 1025 }
+  "1813": { mint_id: constantinople, ruler_id: basil_ii, metal: AE, denomination: Anonymous Follis Class A2, date_from: 976, date_to: 1028 }
+  "1818": { mint_id: constantinople, ruler_id: constantine_viii, metal: AE, denomination: Anonymous Follis Class A3, date_from: 1020, date_to: 1028 }
+  "1823": { mint_id: constantinople, ruler_id: romanos_iii, metal: AE, denomination: Anonymous Follis Class B, date_from: 1028, date_to: 1034 }
+  "1825": { mint_id: constantinople, ruler_id: michael_iv, metal: AE, denomination: Anonymous Follis Class C, date_from: 1034, date_to: 1041 }
+  "1830": { mint_id: constantinople, ruler_id: constantine_ix, metal: AV, denomination: Histamenon Nomisma, date_from: 1042, date_to: 1055 }
+  "1836": { mint_id: constantinople, ruler_id: constantine_ix, metal: AE, denomination: Anonymous Follis Class D, date_from: 1042, date_to: 1055 }
+  "1853": { mint_id: constantinople, ruler_id: constantine_x, metal: AE, denomination: Follis, date_from: 1059, date_to: 1067 }
+  "1867": { mint_id: constantinople, ruler_id: romanos_iv, metal: AE, denomination: Anonymous Follis Class G, date_from: 1068, date_to: 1071 }
+  "1889": { mint_id: constantinople, ruler_id: nikephoros_iii, metal: AE, denomination: Anonymous Follis Class I, date_from: 1078, date_to: 1081 }
+
+  # Komnenian, Nicaean & Palaiologan (11th–15th c.)
+  "1912": { mint_id: constantinople, ruler_id: alexios_i, metal: AV, denomination: Hyperpyron, date_from: 1092, date_to: 1118 }
+  "1918": { mint_id: constantinople, ruler_id: alexios_i, metal: BI, denomination: Aspron Trachy, date_from: 1092, date_to: 1118 }
+  "1931": { mint_id: thessalonica, ruler_id: alexios_i, metal: AE, denomination: Tetarteron, date_from: 1092, date_to: 1118 }
+  "1940": { mint_id: constantinople, ruler_id: john_ii, metal: AV, denomination: Hyperpyron, date_from: 1118, date_to: 1143 }
+  "1944": { mint_id: constantinople, ruler_id: john_ii, metal: BI, denomination: Aspron Trachy, date_from: 1118, date_to: 1143 }
+  "1956": { mint_id: constantinople, ruler_id: manuel_i, metal: AV, denomination: Hyperpyron, date_from: 1143, date_to: 1180 }
+  "1966": { mint_id: constantinople, ruler_id: manuel_i, metal: BI, denomination: Aspron Trachy, date_from: 1143, date_to: 1180 }
+  "1975": { mint_id: thessalonica, ruler_id: manuel_i, metal: AE, denomination: Half Tetarteron, date_from: 1143, date_to: 1180 }
+  "1979": { mint_id: thebes, ruler_id: manuel_i, metal: AE, denomination: Half Tetarteron, date_from: 1143, date_to: 1180 }
+  "2003": { mint_id: constantinople, ruler_id: isaac_ii, metal: BI, denomination: Aspron Trachy, date_from: 1185, date_to: 1195 }
+  "2012": { mint_id: constantinople, ruler_id: alexios_iii, metal: BI, denomination: Aspron Trachy, date_from: 1195, date_to: 1203 }
+  "2073": { mint_id: magnesia, ruler_id: john_iii_vatatzes, metal: AV, denomination: Hyperpyron, date_from: 1232, date_to: 1254 }
+  "2242": { mint_id: constantinople, ruler_id: michael_viii, metal: AV, denomination: Hyperpyron, date_from: 1261, date_to: 1282 }
+  "2396": { mint_id: constantinople, ruler_id: andronikos_ii, metal: AV, denomination: Hyperpyron, date_from: 1294, date_to: 1320 }
+  "2402": { mint_id: constantinople, ruler_id: andronikos_ii, metal: AR, denomination: Basilikon, date_from: 1304, date_to: 1320 }
+  "2548": { mint_id: constantinople, ruler_id: manuel_ii, metal: AR, denomination: Stavraton, date_from: 1391, date_to: 1425 }
+  "2563": { mint_id: constantinople, ruler_id: john_viii, metal: AR, denomination: Stavraton, date_from: 1425, date_to: 1448 }

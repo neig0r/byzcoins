@@ -1,0 +1,83 @@
+# Key monetary reforms and geopolitical shocks that directly reshaped the Byzantine mint network.
+
+historical_events:
+  - event_id: anastasian_reform
+    year: 498
+    label: "Anastasian Reform"
+    category: monetary_reform
+    description: "Anastasius I introduced large marked bronze folles (M=40 nummi) and reopened Nicomedia."
+
+  - event_id: justinianic_reconquest
+    year: 533
+    end_year: 554
+    label: "Justinianic Reconquest"
+    category: territorial_gain
+    description: "Reconquest of North Africa, Italy, and Spania added Carthage, Ravenna, Rome, Salona, and Carthagena."
+
+  - event_id: justinian_dated_follis
+    year: 538
+    label: "Regnal-Year Dating (ANNO XII)"
+    category: monetary_reform
+    description: "Justinian I introduced explicit regnal years on copper folles, enabling single-year chronological resolution."
+
+  - event_id: persian_war_crisis
+    year: 610
+    end_year: 629
+    label: "Persian War & Mint Centralization"
+    category: political_shock
+    description: "Antioch closed; emergency mints opened at Seleucia, Isaura, Jerusalem, Cyprus; Heraclius closed eastern provincial mints in 628/629."
+
+  - event_id: fall_of_alexandria
+    year: 642
+    label: "Fall of Alexandria"
+    category: territorial_loss
+    description: "End of Byzantine minting in Egypt (apart from brief 645–646 naval recapture)."
+
+  - event_id: fall_of_carthage
+    year: 695
+    end_year: 698
+    label: "Fall of Carthage"
+    category: territorial_loss
+    description: "Carthage mint evacuated to Sardinia (Cagliari) ahead of Umayyad conquest."
+
+  - event_id: fall_of_ravenna
+    year: 751
+    label: "Fall of Ravenna & Rome"
+    category: territorial_loss
+    description: "Lombards took Ravenna and papal Rome broke with Byzantium, leaving Syracuse as the main western mint."
+
+  - event_id: fall_of_syracuse
+    year: 878
+    label: "Fall of Syracuse"
+    category: territorial_loss
+    description: "Aghlabid capture of Syracuse left Constantinople as the sole gold/silver mint for two centuries."
+
+  - event_id: alexian_reform
+    year: 1092
+    label: "Alexian Monetary Reform"
+    category: monetary_reform
+    description: "Alexios I introduced the hyperpyron, trachea, and tetarteron; reactivated Thessalonica and regional mints."
+
+  - event_id: fourth_crusade
+    year: 1204
+    label: "Fourth Crusade (Fragmentation)"
+    category: political_shock
+    description: "Constantinople fell to Crusaders; Byzantine minting shifted to Nicaea/Magnesia, Trebizond, Arta, and Thessalonica."
+
+  - event_id: palaiologan_restoration
+    year: 1261
+    label: "Restoration of Constantinople"
+    category: territorial_gain
+    description: "Michael VIII recaptured Constantinople and restored imperial coinage in the capital."
+
+  - event_id: end_of_gold_stavraton
+    year: 1367
+    label: "Silver Stavraton Era"
+    category: monetary_reform
+    description: "After gold hyperpyron minting ended (~1353), the heavy silver stavraton became the main imperial coin."
+
+  - event_id: fall_of_constantinople
+    year: 1453
+    label: "Fall of Constantinople"
+    category: territorial_loss
+    description: "Ottoman capture of Constantinople ended imperial Byzantine minting; Trebizond followed in 1461."

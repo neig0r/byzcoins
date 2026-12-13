@@ -1,0 +1,532 @@
+# Canonical registry of known Byzantine mint centers (498–1453 CE, plus post-1204 successor states)
+# Sources: DOC Vols. 1–5 (Bellinger, Grierson, Hendy), Hendy (1985), Grierson (1982, 1999),
+#          MIB/MIBE/MIBEC (Hahn), Sear/Bendall/O'Hara (1987), Kasdagli (2018), Nomisma.org.
+
+mints:
+  # ==========================================================================
+  # Capital & Anatolia
+  # ==========================================================================
+  - mint_id: constantinople
+    name: Constantinople
+    ancient_names: ["Constantinopolis", "Κωνσταντινούπολις"]
+    aliases: ["konstantinopel", "constantinople", "constantinopolis", "istanbul", "byzantium", "costantinopoli"]
+    region: "Capital & Anatolia"
+    modern_country: "Turkey"
+    latitude: 41.0082
+    longitude: 28.9784
+    principal: true
+    nomisma_uri: "http://nomisma.org/id/constantinople"
+    pleiades_uri: "https://pleiades.stoa.org/places/520998"
+    wikidata_qid: "Q16869"
+    mintmarks: ["CON", "CONOB", "CONOS", "COB", "COMOB", "C"]
+    notes: "Primary metropolitan mint of the Byzantine Empire throughout its existence, interrupted only during the Latin Empire (1204–1261)."
+
+  - mint_id: nicomedia
+    name: Nicomedia
+    ancient_names: ["Nicomedia", "Νικομήδεια"]
+    aliases: ["nicomedia", "nikomedeia", "nikomedia", "izmit"]
+    region: "Capital & Anatolia"
+    modern_country: "Turkey"
+    latitude: 40.7654
+    longitude: 29.9408
+    principal: true
+    nomisma_uri: "http://nomisma.org/id/nicomedia"
+    pleiades_uri: "https://pleiades.stoa.org/places/511337"
+    wikidata_qid: "Q192634"
+    mintmarks: ["NIK", "NIKO", "NIC", "NIKM", "NIKOMI", "NI"]
+    notes: "Major early Byzantine copper mint serving the Diocese of Pontus; reopened by Anastasius I in 498 and closed in Heraclius's 628/629 reorganization."
+
+  - mint_id: cyzicus
+    name: Cyzicus
+    ancient_names: ["Cyzicus", "Κύζικος"]
+    aliases: ["cyzicus", "kyzikos", "kyzikus", "cyzique"]
+    region: "Capital & Anatolia"
+    modern_country: "Turkey"
+    latitude: 40.3833
+    longitude: 27.8833
+    principal: true
+    nomisma_uri: "http://nomisma.org/id/cyzicus"
+    pleiades_uri: "https://pleiades.stoa.org/places/511218"
+    wikidata_qid: "Q622668"
+    mintmarks: ["KYZ", "KY", "KVZ"]
+    notes: "Major copper mint serving the Diocese of Asia; reopened under Anastasius I / Justin I and closed under Heraclius in 629/630."
+
+  - mint_id: seleucia_isauriae
+    name: Seleucia Isauriae
+    ancient_names: ["Seleucia ad Calycadnum", "Σελεύκεια"]
+    aliases: ["seleucia isauriae", "seleucia isauria", "seleukia", "seleukeia", "silifke"]
+    region: "Capital & Anatolia"
+    modern_country: "Turkey"
+    latitude: 36.3778
+    longitude: 33.9344
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/seleucia_ad_calycadnum"
+    pleiades_uri: "https://pleiades.stoa.org/places/648766"
+    wikidata_qid: "Q1334510"
+    mintmarks: ["SELISU", "SEL", "SELEUC"]
+    notes: "Temporary emergency military mint opened by Heraclius during the Sassanid war before moving inland to Isaura in 617."
+
+  - mint_id: isaura
+    name: Isaura
+    ancient_names: ["Isaura Palaea", "Ἴσαυρα"]
+    aliases: ["isaura", "isauria", "isauropolis"]
+    region: "Capital & Anatolia"
+    modern_country: "Turkey"
+    latitude: 37.1833
+    longitude: 32.3500
+    principal: false
+    nomisma_uri: null
+    pleiades_uri: "https://pleiades.stoa.org/places/648653"
+    wikidata_qid: "Q1673672"
+    mintmarks: ["ISAVR", "ISAYR"]
+    notes: "Very brief emergency military mint transferred from Seleucia Isauriae in 617/618 to supply Heraclius's armies."
+
+  - mint_id: nicaea
+    name: Nicaea
+    ancient_names: ["Nicaea", "Νίκαια"]
+    aliases: ["nicaea", "nikaia", "iznik", "nicea"]
+    region: "Capital & Anatolia"
+    modern_country: "Turkey"
+    latitude: 40.4286
+    longitude: 29.7211
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/nicaea"
+    pleiades_uri: "https://pleiades.stoa.org/places/511336"
+    wikidata_qid: "Q192647"
+    mintmarks: []
+    notes: "Initial mint of the Empire of Nicaea under Theodore I Laskaris before transfer south to Magnesia around 1214."
+
+  - mint_id: magnesia
+    name: Magnesia
+    ancient_names: ["Magnesia ad Sipylum", "Μαγνησία"]
+    aliases: ["magnesia", "magnesia ad sipylum", "manisa"]
+    region: "Capital & Anatolia"
+    modern_country: "Turkey"
+    latitude: 38.6131
+    longitude: 27.4265
+    principal: true
+    nomisma_uri: "http://nomisma.org/id/magnesia_ad_sipylum"
+    pleiades_uri: "https://pleiades.stoa.org/places/550720"
+    wikidata_qid: "Q147089"
+    mintmarks: []
+    notes: "Principal mint and imperial treasury of the Empire of Nicaea (1214–1261), producing hyperpyra, trachea, and tetartera."
+
+  - mint_id: philadelphia
+    name: Philadelphia
+    ancient_names: ["Philadelphia", "Φιλαδέλφεια"]
+    aliases: ["philadelphia", "philadelpheia", "alasehir"]
+    region: "Capital & Anatolia"
+    modern_country: "Turkey"
+    latitude: 38.3508
+    longitude: 28.5172
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/philadelphia_lydia"
+    pleiades_uri: "https://pleiades.stoa.org/places/550819"
+    wikidata_qid: "Q211819"
+    mintmarks: ["ΦΛΔΦ"]
+    notes: "Struck coins during Theodore Mangaphas's usurpation (1188–1189) and later as a late Byzantine Anatolian exclave."
+
+  - mint_id: trebizond
+    name: Trebizond
+    ancient_names: ["Trapezus", "Τραπεζοῦς"]
+    aliases: ["trebizond", "trapezus", "trapezunt", "trabzon"]
+    region: "Capital & Anatolia"
+    modern_country: "Turkey"
+    latitude: 41.0027
+    longitude: 39.7168
+    principal: true
+    nomisma_uri: "http://nomisma.org/id/trapezus"
+    pleiades_uri: "https://pleiades.stoa.org/places/857359"
+    wikidata_qid: "Q45301"
+    mintmarks: []
+    notes: "Local Gabras copper issues in late 11th–12th c.; major silver aspron and copper mint of the Empire of Trebizond until 1461."
+
+  # ==========================================================================
+  # Balkans & Black Sea
+  # ==========================================================================
+  - mint_id: thessalonica
+    name: Thessalonica
+    ancient_names: ["Thessalonica", "Θεσσαλονίκη"]
+    aliases: ["thessalonica", "thessaloniki", "thessalonike", "salonika", "tessalonica"]
+    region: "Balkans & Black Sea"
+    modern_country: "Greece"
+    latitude: 40.6401
+    longitude: 22.9444
+    principal: true
+    nomisma_uri: "http://nomisma.org/id/thessalonica"
+    pleiades_uri: "https://pleiades.stoa.org/places/491741"
+    wikidata_qid: "Q17151"
+    mintmarks: ["TES", "ΘΕC", "ΘΕS", "THESSOB", "TESOB", "THSOB", "T"]
+    notes: "Second major imperial mint in both the Early Byzantine era (until 629/630) and the Komnenian–Palaiologan eras (c. 1081–1387)."
+
+  - mint_id: cherson
+    name: Cherson
+    ancient_names: ["Chersonesus Taurica", "Χερσών"]
+    aliases: ["cherson", "chersonesus", "kherson", "chersonesos"]
+    region: "Balkans & Black Sea"
+    modern_country: "Ukraine (Crimea)"
+    latitude: 44.6117
+    longitude: 33.4933
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/chersonesus_taurica"
+    pleiades_uri: "https://pleiades.stoa.org/places/226577"
+    wikidata_qid: "Q620525"
+    mintmarks: ["ΧΕΡCWΝΟC", "ΧΕΡCΟΝΟC", "XEP", "X"]
+    notes: "Crimean provincial copper mint operating in two distinct phases: 6th–7th century struck coins and 9th–11th century cast folles."
+
+  - mint_id: salona
+    name: Salona
+    ancient_names: ["Salona", "Σάλωνα"]
+    aliases: ["salona", "solin"]
+    region: "Balkans & Black Sea"
+    modern_country: "Croatia"
+    latitude: 43.5394
+    longitude: 16.4831
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/salona"
+    pleiades_uri: "https://pleiades.stoa.org/places/197488"
+    wikidata_qid: "Q726921"
+    mintmarks: []
+    notes: "Probable Dalmatian military copper mint operating during Justinian I's Gothic War campaigns."
+
+  - mint_id: philippopolis
+    name: Philippopolis
+    ancient_names: ["Philippopolis", "Φιλιππούπολις"]
+    aliases: ["philippopolis", "plovdiv"]
+    region: "Balkans & Black Sea"
+    modern_country: "Bulgaria"
+    latitude: 42.1354
+    longitude: 24.7453
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/philippopolis_thrace"
+    pleiades_uri: "https://pleiades.stoa.org/places/216927"
+    wikidata_qid: "Q459"
+    mintmarks: []
+    notes: "Brief Thracian mint operating during the early phase of Alexios I Komnenos's 1092 reform (Adrianople proposed as alternative)."
+
+  - mint_id: adrianople
+    name: Adrianople
+    ancient_names: ["Hadrianopolis", "Ἀδριανούπολις"]
+    aliases: ["adrianople", "hadrianopolis", "edirne", "didymoteichon"]
+    region: "Balkans & Black Sea"
+    modern_country: "Turkey"
+    latitude: 41.6771
+    longitude: 26.5557
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/hadrianopolis_thrace"
+    pleiades_uri: "https://pleiades.stoa.org/places/501425"
+    wikidata_qid: "Q43382"
+    mintmarks: []
+    notes: "Late Palaiologan Thracian mint attributed to co-emperor Matthew Kantakouzenos (1354–1356); Didymoteichon is an alternative attribution."
+
+  - mint_id: thebes
+    name: Thebes (Central Greece)
+    ancient_names: ["Thebae", "Θῆβαι"]
+    aliases: ["thebes", "corinth", "athens", "uncertain greek mint", "central greece"]
+    region: "Balkans & Black Sea"
+    modern_country: "Greece"
+    latitude: 38.3226
+    longitude: 23.3177
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/thebes"
+    pleiades_uri: "https://pleiades.stoa.org/places/541138"
+    wikidata_qid: "Q189166"
+    mintmarks: []
+    notes: "Conjectural Komnenian provincial mint striking copper half-tetartera for Hellas and the Peloponnese (Corinth/Athens also proposed)."
+
+  - mint_id: arta
+    name: Arta
+    ancient_names: ["Arta", "Ἄρτα"]
+    aliases: ["arta", "epirus", "epiros"]
+    region: "Balkans & Black Sea"
+    modern_country: "Greece"
+    latitude: 39.1606
+    longitude: 20.9853
+    principal: false
+    nomisma_uri: null
+    pleiades_uri: "https://pleiades.stoa.org/places/530789"
+    wikidata_qid: "Q211880"
+    mintmarks: []
+    notes: "Probable primary mint of the Despotate of Epirus (1204–1271), producing billon trachea and rare silver/gold issues."
+
+  # ==========================================================================
+  # Levant & Egypt
+  # ==========================================================================
+  - mint_id: antioch
+    name: Antioch (Theoupolis)
+    ancient_names: ["Antiochia", "Theoupolis", "Θεούπολις", "Ἀντιόχεια"]
+    aliases: ["antioch", "theoupolis", "theupolis", "antiochia", "antioche", "antakya"]
+    region: "Levant & Egypt"
+    modern_country: "Turkey"
+    latitude: 36.2021
+    longitude: 36.1601
+    principal: true
+    nomisma_uri: "http://nomisma.org/id/antioch_syria"
+    pleiades_uri: "https://pleiades.stoa.org/places/658381"
+    wikidata_qid: "Q200441"
+    mintmarks: ["ANT", "ANTX", "ANTIX", "ANTIK", "THUP", "THEUP", "THEUPO", "ΘVΠOΛS", "P"]
+    notes: "Premier mint of the Diocese of the East; renamed Theoupolis after the 526/528 earthquakes and ceased operation around 610."
+
+  - mint_id: alexandria
+    name: Alexandria
+    ancient_names: ["Alexandria", "Ἀλεξάνδρεια"]
+    aliases: ["alexandria", "alexandreia", "alexandrie"]
+    region: "Levant & Egypt"
+    modern_country: "Egypt"
+    latitude: 31.2001
+    longitude: 29.9187
+    principal: true
+    nomisma_uri: "http://nomisma.org/id/alexandria"
+    pleiades_uri: "https://pleiades.stoa.org/places/727070"
+    wikidata_qid: "Q87"
+    mintmarks: ["ΑΛΕΞ", "ALEΞ", "ALEZ", "ΑΛΞΟΒ", "AΛEΞ"]
+    notes: "Unique Egyptian dodecanummium (12-nummi, IB) copper mint; active from Justin I/Justinian I until the Arab conquest and 645–646 reconquest."
+
+  - mint_id: alexandretta
+    name: Alexandretta
+    ancient_names: ["Alexandria ad Issum", "Ἀλεξανδρέττα"]
+    aliases: ["alexandretta", "iskenderun", "alexandria ad issum"]
+    region: "Levant & Egypt"
+    modern_country: "Turkey"
+    latitude: 36.5872
+    longitude: 36.1735
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/alexandria_ad_issum"
+    pleiades_uri: "https://pleiades.stoa.org/places/658374"
+    wikidata_qid: "Q189506"
+    mintmarks: ["ΑΛΕΞΑΝΔ", "ALEXAND"]
+    notes: "Brief rebel mint operated by the Heraclii during their revolt against Phocas (609–610)."
+
+  - mint_id: jerusalem
+    name: Jerusalem
+    ancient_names: ["Hierosolyma", "Ἱεροσόλυμα"]
+    aliases: ["jerusalem", "hierosolyma", "aelia capitolina"]
+    region: "Levant & Egypt"
+    modern_country: "Israel / Palestine"
+    latitude: 31.7767
+    longitude: 35.2345
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/jerusalem"
+    pleiades_uri: "https://pleiades.stoa.org/places/687928"
+    wikidata_qid: "Q1218"
+    mintmarks: ["ΙΠ", "ΙΧ", "IEΡOCO", "XC NIKA"]
+    notes: "Short-lived mint established during the 608–610 civil war (likely relocating Antioch staff) until the Sassanid capture in 614/615."
+
+  # ==========================================================================
+  # Aegean & Cyprus
+  # ==========================================================================
+  - mint_id: constantia_cyprus
+    name: Constantia (Cyprus)
+    ancient_names: ["Constantia", "Salamis", "Κωνσταντία"]
+    aliases: ["constantia", "cyprus", "constantia in cyprus", "salamis cyprus", "kypros", "kyp"]
+    region: "Aegean & Cyprus"
+    modern_country: "Cyprus"
+    latitude: 35.1847
+    longitude: 33.9025
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/salamis_cyprus"
+    pleiades_uri: "https://pleiades.stoa.org/places/707625"
+    wikidata_qid: "Q1351435"
+    mintmarks: ["ΚΥΠΡΟV", "ΚΥΠΡΕ", "KYΠΡ", "CΠΡ", "KYΠP"]
+    notes: "Emergency military copper mint active in 610 (Heraclius's revolt) and again in 626–629 during the climax of the Persian War."
+
+  - mint_id: nicosia
+    name: Nicosia (Cyprus)
+    ancient_names: ["Leukosia", "Λευκωσία"]
+    aliases: ["nicosia", "leukosia", "isaac komnenos cyprus"]
+    region: "Aegean & Cyprus"
+    modern_country: "Cyprus"
+    latitude: 35.1856
+    longitude: 33.3823
+    principal: false
+    nomisma_uri: null
+    pleiades_uri: "https://pleiades.stoa.org/places/707563"
+    wikidata_qid: "Q3856"
+    mintmarks: []
+    notes: "Primary mint of the Cypriot usurper Isaac Komnenos (1184–1191), producing electrum trachea, billon trachea, and tetartera."
+
+  - mint_id: rhodes
+    name: Rhodes
+    ancient_names: ["Rhodos", "Ῥόδος"]
+    aliases: ["rhodes", "rhodos", "rodos"]
+    region: "Aegean & Cyprus"
+    modern_country: "Greece"
+    latitude: 36.4341
+    longitude: 28.2176
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/rhodes"
+    pleiades_uri: "https://pleiades.stoa.org/places/590031"
+    wikidata_qid: "Q43048"
+    mintmarks: []
+    notes: "Autonomous Gabalas brothers copper mint from c. 1225 and late imperial Palaiologan mint until the Hospitaller conquest (c. 1307)."
+
+  # ==========================================================================
+  # North Africa & Spain
+  # ==========================================================================
+  - mint_id: carthage
+    name: Carthage
+    ancient_names: ["Carthago", "Καρχηδών"]
+    aliases: ["carthage", "carthago", "karthago", "cartagine"]
+    region: "North Africa & Spain"
+    modern_country: "Tunisia"
+    latitude: 36.8528
+    longitude: 10.3233
+    principal: true
+    nomisma_uri: "http://nomisma.org/id/carthage"
+    pleiades_uri: "https://pleiades.stoa.org/places/314921"
+    wikidata_qid: "Q2429397"
+    mintmarks: ["CAR", "KAR", "KART", "CT", "CRTG", "KRTG", "KTG"]
+    notes: "Major western tri-metallic mint (famous for globular gold solidi and indiction dating) from Belisarius's reconquest (533) until c. 695."
+
+  - mint_id: carthagena
+    name: Carthagena (Spania)
+    ancient_names: ["Carthago Spartaria", "Carthago Nova"]
+    aliases: ["carthagena", "cartagena", "carthago spartaria", "spania", "spain"]
+    region: "North Africa & Spain"
+    modern_country: "Spain"
+    latitude: 37.6056
+    longitude: -0.9913
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/carthago_nova"
+    pleiades_uri: "https://pleiades.stoa.org/places/265849"
+    wikidata_qid: "Q162615"
+    mintmarks: []
+    notes: "Provincial mint of Byzantine Spania striking gold tremisses and small copper until the Visigothic conquest (c. 624)."
+
+  - mint_id: constantina_numidia
+    name: Constantina in Numidia
+    ancient_names: ["Cirta", "Constantina"]
+    aliases: ["constantina in numidia", "constantina", "cirta", "numidia"]
+    region: "North Africa & Spain"
+    modern_country: "Algeria"
+    latitude: 36.3650
+    longitude: 6.6147
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/cirta"
+    pleiades_uri: "https://pleiades.stoa.org/places/305064"
+    wikidata_qid: "Q187346"
+    mintmarks: ["CON"]
+    notes: "Older catalog attribution for certain North African 'CON' copper issues (540–593); now largely dismissed by Hendy/MIB as Carthage or irregular issues."
+
+  # ==========================================================================
+  # Italy & Sicily
+  # ==========================================================================
+  - mint_id: ravenna
+    name: Ravenna
+    ancient_names: ["Ravenna", "Ῥαβέννα"]
+    aliases: ["ravenna", "ravenne"]
+    region: "Italy & Sicily"
+    modern_country: "Italy"
+    latitude: 44.4184
+    longitude: 12.2035
+    principal: true
+    nomisma_uri: "http://nomisma.org/id/ravenna"
+    pleiades_uri: "https://pleiades.stoa.org/places/393480"
+    wikidata_qid: "Q13364"
+    mintmarks: ["RAV", "RA", "RAB", "RAVEN", "RAVENNA"]
+    notes: "Primary mint of the Exarchate of Ravenna from Belisarius's capture (540) until the Lombard conquest (751), striking AV, AR, and AE."
+
+  - mint_id: rome
+    name: Rome
+    ancient_names: ["Roma", "Ῥώμη"]
+    aliases: ["rome", "roma", "rom"]
+    region: "Italy & Sicily"
+    modern_country: "Italy"
+    latitude: 41.9028
+    longitude: 12.4964
+    principal: true
+    nomisma_uri: "http://nomisma.org/id/rome"
+    pleiades_uri: "https://pleiades.stoa.org/places/423025"
+    wikidata_qid: "Q220"
+    mintmarks: ["ROM", "ROMA", "ROMOB", "RM"]
+    notes: "Imperial mint after the Gothic War (c. 540–751), gradually transitioning into quasi-papal control during the late 7th–8th centuries."
+
+  - mint_id: syracuse
+    name: Syracuse
+    ancient_names: ["Syracusae", "Συράκουσαι"]
+    aliases: ["syracuse", "siracusa", "syrakus", "sicily", "sicilia"]
+    region: "Italy & Sicily"
+    modern_country: "Italy"
+    latitude: 37.0755
+    longitude: 15.2866
+    principal: true
+    nomisma_uri: "http://nomisma.org/id/syracuse"
+    pleiades_uri: "https://pleiades.stoa.org/places/462503"
+    wikidata_qid: "Q13670"
+    mintmarks: ["SCL", "SC", "SECILIA", "CVΡΑΚΟVCI"]
+    notes: "Last major western imperial mint (AV, AR, AE), serving as imperial seat under Constans II and operating until the Aghlabid sack of 878."
+
+  - mint_id: catania
+    name: Catania
+    ancient_names: ["Catina", "Κατάνη"]
+    aliases: ["catania", "catina", "katane"]
+    region: "Italy & Sicily"
+    modern_country: "Italy"
+    latitude: 37.5079
+    longitude: 15.0830
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/catana"
+    pleiades_uri: "https://pleiades.stoa.org/places/462153"
+    wikidata_qid: "Q1903"
+    mintmarks: ["CAT"]
+    notes: "Early Sicilian Byzantine mint established under Maurice (582/583) for copper (and early Sicilian issues) before mint operations centralized at Syracuse."
+
+  - mint_id: naples
+    name: Naples
+    ancient_names: ["Neapolis", "Νεάπολις"]
+    aliases: ["naples", "neapolis", "napoli", "neapel"]
+    region: "Italy & Sicily"
+    modern_country: "Italy"
+    latitude: 40.8518
+    longitude: 14.2681
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/neapolis_campania"
+    pleiades_uri: "https://pleiades.stoa.org/places/433015"
+    wikidata_qid: "Q2634"
+    mintmarks: ["NE"]
+    notes: "Opened under Constans II / Constantine IV (c. 661/662); increasingly autonomous under local dukes until c. 830–840."
+
+  - mint_id: sardinia
+    name: Sardinia (Cagliari)
+    ancient_names: ["Caralis", "Κάραλις"]
+    aliases: ["sardinia", "cagliari", "caralis", "sardinien", "sardegna"]
+    region: "Italy & Sicily"
+    modern_country: "Italy"
+    latitude: 39.2238
+    longitude: 9.1217
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/caralis"
+    pleiades_uri: "https://pleiades.stoa.org/places/472014"
+    wikidata_qid: "Q1897"
+    mintmarks: ["S"]
+    notes: "Continuation of the Carthage mint relocated to Sardinia (almost certainly Cagliari) around 695 until the reign of Leo III (c. 720)."
+
+  - mint_id: reggio_calabria
+    name: Reggio Calabria
+    ancient_names: ["Rhegium", "Ῥήγιον"]
+    aliases: ["reggio calabria", "reggio", "rhegium", "calabria"]
+    region: "Italy & Sicily"
+    modern_country: "Italy"
+    latitude: 38.1113
+    longitude: 15.6476
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/rhegium"
+    pleiades_uri: "https://pleiades.stoa.org/places/452427"
+    wikidata_qid: "Q8471"
+    mintmarks: []
+    notes: "Brief mainland Italian successor mint to Syracuse after 878 under Basil I and Leo VI, closed by Leo VI (c. 912)."
+
+  - mint_id: perugia
+    name: Perugia
+    ancient_names: ["Perusia"]
+    aliases: ["perugia", "perusia"]
+    region: "Italy & Sicily"
+    modern_country: "Italy"
+    latitude: 43.1107
+    longitude: 12.3908
+    principal: false
+    nomisma_uri: "http://nomisma.org/id/perusia"
+    pleiades_uri: "https://pleiades.stoa.org/places/413254"
+    wikidata_qid: "Q3437"
+    mintmarks: ["P"]
+    notes: "Conjectural 552/553 Justinianic attribution for 'P'-marked copper; now generally dismissed in modern scholarship (Hendy 1985)."

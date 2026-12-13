@@ -1,0 +1,2555 @@
+{
+  "meta": {
+    "min_year": 498,
+    "max_year": 1461,
+    "mint_count": 34,
+    "period_count": 47,
+    "emperor_count": 62,
+    "event_count": 13,
+    "region_order": [
+      "Capital & Anatolia",
+      "Balkans & Black Sea",
+      "Levant & Egypt",
+      "Aegean & Cyprus",
+      "North Africa & Spain",
+      "Italy & Sicily"
+    ],
+    "peak_imperial_active": {
+      "year": 560,
+      "imperial": 12,
+      "all": 12
+    },
+    "peak_all_active": {
+      "year": 610,
+      "imperial": 12,
+      "all": 14
+    }
+  },
+  "mints": [
+    {
+      "mint_id": "constantinople",
+      "name": "Constantinople",
+      "ancient_names": [
+        "Constantinopolis",
+        "Κωνσταντινούπολις"
+      ],
+      "region": "Capital & Anatolia",
+      "modern_country": "Turkey",
+      "latitude": 41.0082,
+      "longitude": 28.9784,
+      "principal": true,
+      "nomisma_uri": "http://nomisma.org/id/constantinople",
+      "pleiades_uri": "https://pleiades.stoa.org/places/520998",
+      "wikidata_qid": "Q16869",
+      "mintmarks": [
+        "CON",
+        "CONOB",
+        "CONOS",
+        "COB",
+        "COMOB",
+        "C"
+      ],
+      "notes": "Primary metropolitan mint of the Byzantine Empire throughout its existence, interrupted only during the Latin Empire (1204–1261).",
+      "first_year": 498,
+      "periods": [
+        {
+          "period_id": "constantinople_1_imperial_early_middle",
+          "mint_id": "constantinople",
+          "start_year": 498,
+          "end_year": 1204,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AV",
+            "AR",
+            "AE",
+            "EL",
+            "BI"
+          ],
+          "officina_count": 10,
+          "status": "confirmed",
+          "citations": [
+            "DOC I-IV",
+            "Hendy 1985",
+            "MIB",
+            "Sear"
+          ],
+          "notes": "Uninterrupted metropolitan mint from Anastasius I's 498 reform until the Fourth Crusade sack in April 1204."
+        },
+        {
+          "period_id": "constantinople_2_latin_empire",
+          "mint_id": "constantinople",
+          "start_year": 1204,
+          "end_year": 1261,
+          "date_precision": "exact",
+          "authority_group": "latin_imitative",
+          "authority_label": "Latin Empire of Constantinople",
+          "metals": [
+            "AV",
+            "BI",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC IV",
+            "Hendy 1985"
+          ],
+          "notes": "Struck Byzantine-style imitative hyperpyra and billon trachea under the Latin Emperors."
+        },
+        {
+          "period_id": "constantinople_3_palaiologan",
+          "mint_id": "constantinople",
+          "start_year": 1261,
+          "end_year": 1453,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire (Palaiologan)",
+          "metals": [
+            "AV",
+            "AR",
+            "BI",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC V",
+            "Hendy 1985",
+            "Sear"
+          ],
+          "notes": "Restored by Michael VIII Palaiologos; transitioned from gold hyperpyra to silver stavrata in the late 14th century until 1453."
+        }
+      ]
+    },
+    {
+      "mint_id": "nicomedia",
+      "name": "Nicomedia",
+      "ancient_names": [
+        "Nicomedia",
+        "Νικομήδεια"
+      ],
+      "region": "Capital & Anatolia",
+      "modern_country": "Turkey",
+      "latitude": 40.7654,
+      "longitude": 29.9408,
+      "principal": true,
+      "nomisma_uri": "http://nomisma.org/id/nicomedia",
+      "pleiades_uri": "https://pleiades.stoa.org/places/511337",
+      "wikidata_qid": "Q192634",
+      "mintmarks": [
+        "NIK",
+        "NIKO",
+        "NIC",
+        "NIKM",
+        "NIKOMI",
+        "NI"
+      ],
+      "notes": "Major early Byzantine copper mint serving the Diocese of Pontus; reopened by Anastasius I in 498 and closed in Heraclius's 628/629 reorganization.",
+      "first_year": 498,
+      "periods": [
+        {
+          "period_id": "nicomedia_1_early",
+          "mint_id": "nicomedia",
+          "start_year": 498,
+          "end_year": 617,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": 2,
+          "status": "confirmed",
+          "citations": [
+            "DOC I-II",
+            "MIB",
+            "Hendy 1985"
+          ],
+          "notes": "Reopened in 498 by Anastasius I; operated two officinae (A, B) until disrupted by Sassanid raids in 617/618."
+        },
+        {
+          "period_id": "nicomedia_2_heraclius_revival",
+          "mint_id": "nicomedia",
+          "start_year": 626,
+          "end_year": 629,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": 2,
+          "status": "confirmed",
+          "citations": [
+            "DOC II",
+            "MIB III",
+            "Hendy 1985"
+          ],
+          "notes": "Briefly reopened in Heraclius's regnal years 16–18 before permanent closure in the 628/629 mint centralization."
+        }
+      ]
+    },
+    {
+      "mint_id": "cyzicus",
+      "name": "Cyzicus",
+      "ancient_names": [
+        "Cyzicus",
+        "Κύζικος"
+      ],
+      "region": "Capital & Anatolia",
+      "modern_country": "Turkey",
+      "latitude": 40.3833,
+      "longitude": 27.8833,
+      "principal": true,
+      "nomisma_uri": "http://nomisma.org/id/cyzicus",
+      "pleiades_uri": "https://pleiades.stoa.org/places/511218",
+      "wikidata_qid": "Q622668",
+      "mintmarks": [
+        "KYZ",
+        "KY",
+        "KVZ"
+      ],
+      "notes": "Major copper mint serving the Diocese of Asia; reopened under Anastasius I / Justin I and closed under Heraclius in 629/630.",
+      "first_year": 518,
+      "periods": [
+        {
+          "period_id": "cyzicus_1_early",
+          "mint_id": "cyzicus",
+          "start_year": 518,
+          "end_year": 615,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": 2,
+          "status": "confirmed",
+          "citations": [
+            "DOC I-II",
+            "MIB",
+            "Hendy 1985"
+          ],
+          "notes": "Major Diocese of Asia copper mint (officinae A, B) from Justin I until interrupted by Sassanid raids in 614/615."
+        },
+        {
+          "period_id": "cyzicus_2_heraclius_revival",
+          "mint_id": "cyzicus",
+          "start_year": 626,
+          "end_year": 629,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": 2,
+          "status": "confirmed",
+          "citations": [
+            "DOC II",
+            "MIB III",
+            "Hendy 1985"
+          ],
+          "notes": "Final brief reopening under Heraclius before permanent closure in 629/630."
+        }
+      ]
+    },
+    {
+      "mint_id": "trebizond",
+      "name": "Trebizond",
+      "ancient_names": [
+        "Trapezus",
+        "Τραπεζοῦς"
+      ],
+      "region": "Capital & Anatolia",
+      "modern_country": "Turkey",
+      "latitude": 41.0027,
+      "longitude": 39.7168,
+      "principal": true,
+      "nomisma_uri": "http://nomisma.org/id/trapezus",
+      "pleiades_uri": "https://pleiades.stoa.org/places/857359",
+      "wikidata_qid": "Q45301",
+      "mintmarks": [],
+      "notes": "Local Gabras copper issues in late 11th–12th c.; major silver aspron and copper mint of the Empire of Trebizond until 1461.",
+      "first_year": 1081,
+      "periods": [
+        {
+          "period_id": "trebizond_1_gabras",
+          "mint_id": "trebizond",
+          "start_year": 1081,
+          "end_year": 1140,
+          "date_precision": "decade",
+          "authority_group": "usurper_autonomous",
+          "authority_label": "Gabras Family (Chaldia)",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC IV",
+            "Hendy 1985"
+          ],
+          "notes": "Semi-autonomous copper folles struck by Theodore and Constantine Gabras in Chaldia."
+        },
+        {
+          "period_id": "trebizond_2_empire",
+          "mint_id": "trebizond",
+          "start_year": 1222,
+          "end_year": 1461,
+          "date_precision": "exact",
+          "authority_group": "successor_state",
+          "authority_label": "Empire of Trebizond",
+          "metals": [
+            "AR",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "Retowski",
+            "Hendy 1985",
+            "Sear"
+          ],
+          "notes": "Prolific silver aspron (asper) and copper coinage of the Grand Komnenoi until Ottoman conquest in 1461."
+        }
+      ]
+    },
+    {
+      "mint_id": "magnesia",
+      "name": "Magnesia",
+      "ancient_names": [
+        "Magnesia ad Sipylum",
+        "Μαγνησία"
+      ],
+      "region": "Capital & Anatolia",
+      "modern_country": "Turkey",
+      "latitude": 38.6131,
+      "longitude": 27.4265,
+      "principal": true,
+      "nomisma_uri": "http://nomisma.org/id/magnesia_ad_sipylum",
+      "pleiades_uri": "https://pleiades.stoa.org/places/550720",
+      "wikidata_qid": "Q147089",
+      "mintmarks": [],
+      "notes": "Principal mint and imperial treasury of the Empire of Nicaea (1214–1261), producing hyperpyra, trachea, and tetartera.",
+      "first_year": 1214,
+      "periods": [
+        {
+          "period_id": "magnesia_1_nicaea",
+          "mint_id": "magnesia",
+          "start_year": 1214,
+          "end_year": 1261,
+          "date_precision": "exact",
+          "authority_group": "successor_state",
+          "authority_label": "Empire of Nicaea",
+          "metals": [
+            "AV",
+            "AR",
+            "BI",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC IV",
+            "Hendy 1985",
+            "Sear"
+          ],
+          "notes": "Main imperial treasury and mint of Nicaea under John III Vatatzes, Theodore II, and early Michael VIII until 1261."
+        }
+      ]
+    },
+    {
+      "mint_id": "seleucia_isauriae",
+      "name": "Seleucia Isauriae",
+      "ancient_names": [
+        "Seleucia ad Calycadnum",
+        "Σελεύκεια"
+      ],
+      "region": "Capital & Anatolia",
+      "modern_country": "Turkey",
+      "latitude": 36.3778,
+      "longitude": 33.9344,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/seleucia_ad_calycadnum",
+      "pleiades_uri": "https://pleiades.stoa.org/places/648766",
+      "wikidata_qid": "Q1334510",
+      "mintmarks": [
+        "SELISU",
+        "SEL",
+        "SELEUC"
+      ],
+      "notes": "Temporary emergency military mint opened by Heraclius during the Sassanid war before moving inland to Isaura in 617.",
+      "first_year": 615,
+      "periods": [
+        {
+          "period_id": "seleucia_isauriae_1_persian_war",
+          "mint_id": "seleucia_isauriae",
+          "start_year": 615,
+          "end_year": 617,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": 5,
+          "status": "mobile_emergency",
+          "citations": [
+            "DOC II",
+            "MIB III",
+            "Hendy 1985"
+          ],
+          "notes": "Emergency military copper mint established under Heraclius (regnal years 6–7) to supply Anatolian forces."
+        }
+      ]
+    },
+    {
+      "mint_id": "isaura",
+      "name": "Isaura",
+      "ancient_names": [
+        "Isaura Palaea",
+        "Ἴσαυρα"
+      ],
+      "region": "Capital & Anatolia",
+      "modern_country": "Turkey",
+      "latitude": 37.1833,
+      "longitude": 32.35,
+      "principal": false,
+      "nomisma_uri": null,
+      "pleiades_uri": "https://pleiades.stoa.org/places/648653",
+      "wikidata_qid": "Q1673672",
+      "mintmarks": [
+        "ISAVR",
+        "ISAYR"
+      ],
+      "notes": "Very brief emergency military mint transferred from Seleucia Isauriae in 617/618 to supply Heraclius's armies.",
+      "first_year": 617,
+      "periods": [
+        {
+          "period_id": "isaura_1_persian_war",
+          "mint_id": "isaura",
+          "start_year": 617,
+          "end_year": 619,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": 1,
+          "status": "mobile_emergency",
+          "citations": [
+            "DOC II",
+            "MIB III",
+            "Hendy 1985"
+          ],
+          "notes": "Inland evacuation of the Seleucia Isauriae mint (Heraclius regnal years 8–9), closed shortly thereafter."
+        }
+      ]
+    },
+    {
+      "mint_id": "philadelphia",
+      "name": "Philadelphia",
+      "ancient_names": [
+        "Philadelphia",
+        "Φιλαδέλφεια"
+      ],
+      "region": "Capital & Anatolia",
+      "modern_country": "Turkey",
+      "latitude": 38.3508,
+      "longitude": 28.5172,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/philadelphia_lydia",
+      "pleiades_uri": "https://pleiades.stoa.org/places/550819",
+      "wikidata_qid": "Q211819",
+      "mintmarks": [
+        "ΦΛΔΦ"
+      ],
+      "notes": "Struck coins during Theodore Mangaphas's usurpation (1188–1189) and later as a late Byzantine Anatolian exclave.",
+      "first_year": 1188,
+      "periods": [
+        {
+          "period_id": "philadelphia_1_mangaphas",
+          "mint_id": "philadelphia",
+          "start_year": 1188,
+          "end_year": 1189,
+          "date_precision": "exact",
+          "authority_group": "usurper_autonomous",
+          "authority_label": "Theodore Mangaphas (Usurper)",
+          "metals": [
+            "BI",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC IV",
+            "Hendy 1985"
+          ],
+          "notes": "Short-lived rebellion coinage of Theodore Mangaphas during the reign of Isaac II Angelos."
+        },
+        {
+          "period_id": "philadelphia_2_late_exclave",
+          "mint_id": "philadelphia",
+          "start_year": 1300,
+          "end_year": 1350,
+          "date_precision": "decade",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire (Philadelphia Exclave)",
+          "metals": [
+            "BI",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "probable",
+          "citations": [
+            "DOC V",
+            "Hendy 1985"
+          ],
+          "notes": "Late Byzantine exclave issues bearing ΦΛΔΦ under Andronikos II / Andronikos III."
+        }
+      ]
+    },
+    {
+      "mint_id": "nicaea",
+      "name": "Nicaea",
+      "ancient_names": [
+        "Nicaea",
+        "Νίκαια"
+      ],
+      "region": "Capital & Anatolia",
+      "modern_country": "Turkey",
+      "latitude": 40.4286,
+      "longitude": 29.7211,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/nicaea",
+      "pleiades_uri": "https://pleiades.stoa.org/places/511336",
+      "wikidata_qid": "Q192647",
+      "mintmarks": [],
+      "notes": "Initial mint of the Empire of Nicaea under Theodore I Laskaris before transfer south to Magnesia around 1214.",
+      "first_year": 1208,
+      "periods": [
+        {
+          "period_id": "nicaea_1_laskaris",
+          "mint_id": "nicaea",
+          "start_year": 1208,
+          "end_year": 1214,
+          "date_precision": "circa",
+          "authority_group": "successor_state",
+          "authority_label": "Empire of Nicaea",
+          "metals": [
+            "EL",
+            "AR",
+            "BI",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC IV",
+            "Hendy 1985"
+          ],
+          "notes": "First mint of Theodore I Laskaris following the Fourth Crusade before relocation to Magnesia."
+        }
+      ]
+    },
+    {
+      "mint_id": "thessalonica",
+      "name": "Thessalonica",
+      "ancient_names": [
+        "Thessalonica",
+        "Θεσσαλονίκη"
+      ],
+      "region": "Balkans & Black Sea",
+      "modern_country": "Greece",
+      "latitude": 40.6401,
+      "longitude": 22.9444,
+      "principal": true,
+      "nomisma_uri": "http://nomisma.org/id/thessalonica",
+      "pleiades_uri": "https://pleiades.stoa.org/places/491741",
+      "wikidata_qid": "Q17151",
+      "mintmarks": [
+        "TES",
+        "ΘΕC",
+        "ΘΕS",
+        "THESSOB",
+        "TESOB",
+        "THSOB",
+        "T"
+      ],
+      "notes": "Second major imperial mint in both the Early Byzantine era (until 629/630) and the Komnenian–Palaiologan eras (c. 1081–1387).",
+      "first_year": 498,
+      "periods": [
+        {
+          "period_id": "thessalonica_1_early",
+          "mint_id": "thessalonica",
+          "start_year": 498,
+          "end_year": 630,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AV",
+            "AR",
+            "AE"
+          ],
+          "officina_count": 1,
+          "status": "confirmed",
+          "citations": [
+            "DOC I-II",
+            "MIB",
+            "Hendy 1985"
+          ],
+          "notes": "Major Illyricum mint; distinctive 16-nummi (IS) and half-follis (K) bronze series plus occasional gold solidi until 629/630."
+        },
+        {
+          "period_id": "thessalonica_2_komnenian",
+          "mint_id": "thessalonica",
+          "start_year": 1081,
+          "end_year": 1204,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AV",
+            "EL",
+            "BI",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC IV",
+            "Hendy 1985",
+            "Sear"
+          ],
+          "notes": "Reopened by Alexios I Komnenos; major secondary imperial mint for hyperpyra, electrum, billon trachea, and tetartera."
+        },
+        {
+          "period_id": "thessalonica_3_latin_kingdom",
+          "mint_id": "thessalonica",
+          "start_year": 1204,
+          "end_year": 1224,
+          "date_precision": "exact",
+          "authority_group": "latin_imitative",
+          "authority_label": "Kingdom of Thessalonica (Latin)",
+          "metals": [
+            "BI",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC IV",
+            "Hendy 1985"
+          ],
+          "notes": "Latin imitative billon trachea struck under Boniface of Montferrat and Demetrius."
+        },
+        {
+          "period_id": "thessalonica_4_empire_of_thessalonica",
+          "mint_id": "thessalonica",
+          "start_year": 1224,
+          "end_year": 1246,
+          "date_precision": "exact",
+          "authority_group": "successor_state",
+          "authority_label": "Empire of Thessalonica",
+          "metals": [
+            "AR",
+            "BI",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC IV",
+            "Hendy 1985",
+            "Sear"
+          ],
+          "notes": "Active mint of Theodore, Manuel, and John Komnenos Doukas until Nicaean annexation in 1246."
+        },
+        {
+          "period_id": "thessalonica_5_nicaean_palaiologan",
+          "mint_id": "thessalonica",
+          "start_year": 1246,
+          "end_year": 1387,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Nicaea / Palaiologan Empire",
+          "metals": [
+            "AR",
+            "BI",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC IV-V",
+            "Hendy 1985",
+            "Sear"
+          ],
+          "notes": "Important late Byzantine regional mint striking trachea, assaria, and tornesi until the first Ottoman capture in 1387."
+        }
+      ]
+    },
+    {
+      "mint_id": "cherson",
+      "name": "Cherson",
+      "ancient_names": [
+        "Chersonesus Taurica",
+        "Χερσών"
+      ],
+      "region": "Balkans & Black Sea",
+      "modern_country": "Ukraine (Crimea)",
+      "latitude": 44.6117,
+      "longitude": 33.4933,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/chersonesus_taurica",
+      "pleiades_uri": "https://pleiades.stoa.org/places/226577",
+      "wikidata_qid": "Q620525",
+      "mintmarks": [
+        "ΧΕΡCWΝΟC",
+        "ΧΕΡCΟΝΟC",
+        "XEP",
+        "X"
+      ],
+      "notes": "Crimean provincial copper mint operating in two distinct phases: 6th–7th century struck coins and 9th–11th century cast folles.",
+      "first_year": 527,
+      "periods": [
+        {
+          "period_id": "cherson_1_justinian_maurice",
+          "mint_id": "cherson",
+          "start_year": 527,
+          "end_year": 602,
+          "date_precision": "reign",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC I",
+            "MIB",
+            "Sear"
+          ],
+          "notes": "Struck distinctive local copper pentanummia, 4-pentanummia (Δ), and 8-pentanummia (H) denominations under Justinian I and Maurice."
+        },
+        {
+          "period_id": "cherson_2_macedonian",
+          "mint_id": "cherson",
+          "start_year": 867,
+          "end_year": 1025,
+          "date_precision": "reign",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC III",
+            "Grierson 1982",
+            "Sear"
+          ],
+          "notes": "Major revival producing cast bronze monogram folles from Basil I through Basil II."
+        }
+      ]
+    },
+    {
+      "mint_id": "salona",
+      "name": "Salona",
+      "ancient_names": [
+        "Salona",
+        "Σάλωνα"
+      ],
+      "region": "Balkans & Black Sea",
+      "modern_country": "Croatia",
+      "latitude": 43.5394,
+      "longitude": 16.4831,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/salona",
+      "pleiades_uri": "https://pleiades.stoa.org/places/197488",
+      "wikidata_qid": "Q726921",
+      "mintmarks": [],
+      "notes": "Probable Dalmatian military copper mint operating during Justinian I's Gothic War campaigns.",
+      "first_year": 535,
+      "periods": [
+        {
+          "period_id": "salona_1_justinian",
+          "mint_id": "salona",
+          "start_year": 535,
+          "end_year": 565,
+          "date_precision": "circa",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "probable",
+          "citations": [
+            "DOC I",
+            "MIB I",
+            "Hendy 1985"
+          ],
+          "notes": "Attributed to Justinian I's Gothic War staging base in Dalmatia."
+        }
+      ]
+    },
+    {
+      "mint_id": "philippopolis",
+      "name": "Philippopolis",
+      "ancient_names": [
+        "Philippopolis",
+        "Φιλιππούπολις"
+      ],
+      "region": "Balkans & Black Sea",
+      "modern_country": "Bulgaria",
+      "latitude": 42.1354,
+      "longitude": 24.7453,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/philippopolis_thrace",
+      "pleiades_uri": "https://pleiades.stoa.org/places/216927",
+      "wikidata_qid": "Q459",
+      "mintmarks": [],
+      "notes": "Brief Thracian mint operating during the early phase of Alexios I Komnenos's 1092 reform (Adrianople proposed as alternative).",
+      "first_year": 1092,
+      "periods": [
+        {
+          "period_id": "philippopolis_1_alexios",
+          "mint_id": "philippopolis",
+          "start_year": 1092,
+          "end_year": 1096,
+          "date_precision": "circa",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "BI",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "probable",
+          "citations": [
+            "DOC IV",
+            "Hendy 1985"
+          ],
+          "notes": "Temporary Thracian mint during the initial rollout of Alexios I's 1092 coinage reform."
+        }
+      ]
+    },
+    {
+      "mint_id": "thebes",
+      "name": "Thebes (Central Greece)",
+      "ancient_names": [
+        "Thebae",
+        "Θῆβαι"
+      ],
+      "region": "Balkans & Black Sea",
+      "modern_country": "Greece",
+      "latitude": 38.3226,
+      "longitude": 23.3177,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/thebes",
+      "pleiades_uri": "https://pleiades.stoa.org/places/541138",
+      "wikidata_qid": "Q189166",
+      "mintmarks": [],
+      "notes": "Conjectural Komnenian provincial mint striking copper half-tetartera for Hellas and the Peloponnese (Corinth/Athens also proposed).",
+      "first_year": 1143,
+      "periods": [
+        {
+          "period_id": "thebes_1_komnenian",
+          "mint_id": "thebes",
+          "start_year": 1143,
+          "end_year": 1195,
+          "date_precision": "reign",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "disputed",
+          "citations": [
+            "DOC IV",
+            "Hendy 1985"
+          ],
+          "notes": "Provincial half-tetarteron mint for Hellas/Peloponnese; solidly attested from Manuel I to Isaac II, though exact city (Thebes vs. Corinth/Athens) is debated."
+        }
+      ]
+    },
+    {
+      "mint_id": "arta",
+      "name": "Arta",
+      "ancient_names": [
+        "Arta",
+        "Ἄρτα"
+      ],
+      "region": "Balkans & Black Sea",
+      "modern_country": "Greece",
+      "latitude": 39.1606,
+      "longitude": 20.9853,
+      "principal": false,
+      "nomisma_uri": null,
+      "pleiades_uri": "https://pleiades.stoa.org/places/530789",
+      "wikidata_qid": "Q211880",
+      "mintmarks": [],
+      "notes": "Probable primary mint of the Despotate of Epirus (1204–1271), producing billon trachea and rare silver/gold issues.",
+      "first_year": 1204,
+      "periods": [
+        {
+          "period_id": "arta_1_epirus",
+          "mint_id": "arta",
+          "start_year": 1204,
+          "end_year": 1271,
+          "date_precision": "circa",
+          "authority_group": "successor_state",
+          "authority_label": "Despotate of Epirus",
+          "metals": [
+            "AR",
+            "BI",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "probable",
+          "citations": [
+            "DOC IV",
+            "Hendy 1985"
+          ],
+          "notes": "Conjectural but probable capital mint for Michael I, Theodore, and Michael II Komnenos Doukas."
+        }
+      ]
+    },
+    {
+      "mint_id": "adrianople",
+      "name": "Adrianople",
+      "ancient_names": [
+        "Hadrianopolis",
+        "Ἀδριανούπολις"
+      ],
+      "region": "Balkans & Black Sea",
+      "modern_country": "Turkey",
+      "latitude": 41.6771,
+      "longitude": 26.5557,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/hadrianopolis_thrace",
+      "pleiades_uri": "https://pleiades.stoa.org/places/501425",
+      "wikidata_qid": "Q43382",
+      "mintmarks": [],
+      "notes": "Late Palaiologan Thracian mint attributed to co-emperor Matthew Kantakouzenos (1354–1356); Didymoteichon is an alternative attribution.",
+      "first_year": 1354,
+      "periods": [
+        {
+          "period_id": "adrianople_1_kantakouzenos",
+          "mint_id": "adrianople",
+          "start_year": 1354,
+          "end_year": 1356,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire (Matthew Kantakouzenos)",
+          "metals": [
+            "AR",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "probable",
+          "citations": [
+            "DOC V",
+            "Hendy 1985"
+          ],
+          "notes": "Brief Thracian mint during the civil war of Matthew Kantakouzenos (Didymoteichon alternative)."
+        }
+      ]
+    },
+    {
+      "mint_id": "antioch",
+      "name": "Antioch (Theoupolis)",
+      "ancient_names": [
+        "Antiochia",
+        "Theoupolis",
+        "Θεούπολις",
+        "Ἀντιόχεια"
+      ],
+      "region": "Levant & Egypt",
+      "modern_country": "Turkey",
+      "latitude": 36.2021,
+      "longitude": 36.1601,
+      "principal": true,
+      "nomisma_uri": "http://nomisma.org/id/antioch_syria",
+      "pleiades_uri": "https://pleiades.stoa.org/places/658381",
+      "wikidata_qid": "Q200441",
+      "mintmarks": [
+        "ANT",
+        "ANTX",
+        "ANTIX",
+        "ANTIK",
+        "THUP",
+        "THEUP",
+        "THEUPO",
+        "ΘVΠOΛS",
+        "P"
+      ],
+      "notes": "Premier mint of the Diocese of the East; renamed Theoupolis after the 526/528 earthquakes and ceased operation around 610.",
+      "first_year": 512,
+      "periods": [
+        {
+          "period_id": "antioch_1_early",
+          "mint_id": "antioch",
+          "start_year": 512,
+          "end_year": 610,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AV",
+            "AE"
+          ],
+          "officina_count": 5,
+          "status": "confirmed",
+          "citations": [
+            "DOC I-II",
+            "MIB",
+            "Hendy 1985"
+          ],
+          "notes": "Reopened late in Anastasius I's reign; prolific copper mint (officinae A–E) renamed Theoupolis after 526/528; closed c. 610 on the eve of Persian invasion."
+        }
+      ]
+    },
+    {
+      "mint_id": "alexandria",
+      "name": "Alexandria",
+      "ancient_names": [
+        "Alexandria",
+        "Ἀλεξάνδρεια"
+      ],
+      "region": "Levant & Egypt",
+      "modern_country": "Egypt",
+      "latitude": 31.2001,
+      "longitude": 29.9187,
+      "principal": true,
+      "nomisma_uri": "http://nomisma.org/id/alexandria",
+      "pleiades_uri": "https://pleiades.stoa.org/places/727070",
+      "wikidata_qid": "Q87",
+      "mintmarks": [
+        "ΑΛΕΞ",
+        "ALEΞ",
+        "ALEZ",
+        "ΑΛΞΟΒ",
+        "AΛEΞ"
+      ],
+      "notes": "Unique Egyptian dodecanummium (12-nummi, IB) copper mint; active from Justin I/Justinian I until the Arab conquest and 645–646 reconquest.",
+      "first_year": 525,
+      "periods": [
+        {
+          "period_id": "alexandria_1_early",
+          "mint_id": "alexandria",
+          "start_year": 525,
+          "end_year": 642,
+          "date_precision": "circa",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AV",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC I-II",
+            "MIB",
+            "Hendy 1985"
+          ],
+          "notes": "Massive production of 12-nummi (IB) and 6-nummi (S) copper pieces (including under brief Sassanid occupation 618–628) until the Arab conquest of 642."
+        },
+        {
+          "period_id": "alexandria_2_reconquest",
+          "mint_id": "alexandria",
+          "start_year": 645,
+          "end_year": 646,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC II",
+            "Hendy 1985"
+          ],
+          "notes": "Brief final Byzantine issue during Manuel's short-lived naval recapture of Alexandria under Constans II."
+        }
+      ]
+    },
+    {
+      "mint_id": "jerusalem",
+      "name": "Jerusalem",
+      "ancient_names": [
+        "Hierosolyma",
+        "Ἱεροσόλυμα"
+      ],
+      "region": "Levant & Egypt",
+      "modern_country": "Israel / Palestine",
+      "latitude": 31.7767,
+      "longitude": 35.2345,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/jerusalem",
+      "pleiades_uri": "https://pleiades.stoa.org/places/687928",
+      "wikidata_qid": "Q1218",
+      "mintmarks": [
+        "ΙΠ",
+        "ΙΧ",
+        "IEΡOCO",
+        "XC NIKA"
+      ],
+      "notes": "Short-lived mint established during the 608–610 civil war (likely relocating Antioch staff) until the Sassanid capture in 614/615.",
+      "first_year": 608,
+      "periods": [
+        {
+          "period_id": "jerusalem_1_civil_persian_war",
+          "mint_id": "jerusalem",
+          "start_year": 608,
+          "end_year": 615,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": 1,
+          "status": "mobile_emergency",
+          "citations": [
+            "DOC II",
+            "MIB II",
+            "Hendy 1985"
+          ],
+          "notes": "Opened by Phocas loyalists in 608/609 (probably relocating Antioch staff) and struck under Heraclius until the Sassanid sack of 614/615."
+        }
+      ]
+    },
+    {
+      "mint_id": "alexandretta",
+      "name": "Alexandretta",
+      "ancient_names": [
+        "Alexandria ad Issum",
+        "Ἀλεξανδρέττα"
+      ],
+      "region": "Levant & Egypt",
+      "modern_country": "Turkey",
+      "latitude": 36.5872,
+      "longitude": 36.1735,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/alexandria_ad_issum",
+      "pleiades_uri": "https://pleiades.stoa.org/places/658374",
+      "wikidata_qid": "Q189506",
+      "mintmarks": [
+        "ΑΛΕΞΑΝΔ",
+        "ALEXAND"
+      ],
+      "notes": "Brief rebel mint operated by the Heraclii during their revolt against Phocas (609–610).",
+      "first_year": 609,
+      "periods": [
+        {
+          "period_id": "alexandretta_1_heraclii_revolt",
+          "mint_id": "alexandretta",
+          "start_year": 609,
+          "end_year": 610,
+          "date_precision": "exact",
+          "authority_group": "usurper_autonomous",
+          "authority_label": "Revolt of the Heraclii",
+          "metals": [
+            "AV",
+            "AE"
+          ],
+          "officina_count": 1,
+          "status": "mobile_emergency",
+          "citations": [
+            "DOC II",
+            "MIB II",
+            "Hendy 1985"
+          ],
+          "notes": "Struck rare consular folles and solidi during the Heraclian advance against Phocas."
+        }
+      ]
+    },
+    {
+      "mint_id": "constantia_cyprus",
+      "name": "Constantia (Cyprus)",
+      "ancient_names": [
+        "Constantia",
+        "Salamis",
+        "Κωνσταντία"
+      ],
+      "region": "Aegean & Cyprus",
+      "modern_country": "Cyprus",
+      "latitude": 35.1847,
+      "longitude": 33.9025,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/salamis_cyprus",
+      "pleiades_uri": "https://pleiades.stoa.org/places/707625",
+      "wikidata_qid": "Q1351435",
+      "mintmarks": [
+        "ΚΥΠΡΟV",
+        "ΚΥΠΡΕ",
+        "KYΠΡ",
+        "CΠΡ",
+        "KYΠP"
+      ],
+      "notes": "Emergency military copper mint active in 610 (Heraclius's revolt) and again in 626–629 during the climax of the Persian War.",
+      "first_year": 610,
+      "periods": [
+        {
+          "period_id": "constantia_cyprus_1_revolt",
+          "mint_id": "constantia_cyprus",
+          "start_year": 610,
+          "end_year": 610,
+          "date_precision": "exact",
+          "authority_group": "usurper_autonomous",
+          "authority_label": "Revolt of the Heraclii",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": 1,
+          "status": "mobile_emergency",
+          "citations": [
+            "DOC II",
+            "MIB II"
+          ],
+          "notes": "Temporary base for Nicetas/Heraclius forces during the 610 revolt."
+        },
+        {
+          "period_id": "constantia_cyprus_2_persian_war",
+          "mint_id": "constantia_cyprus",
+          "start_year": 626,
+          "end_year": 629,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": 1,
+          "status": "mobile_emergency",
+          "citations": [
+            "DOC II",
+            "MIB III",
+            "Hendy 1985"
+          ],
+          "notes": "Reopened in Heraclius regnal years 17–19 (ΚΥΠΡ) to finance final campaigns against Sassanid Persia."
+        }
+      ]
+    },
+    {
+      "mint_id": "nicosia",
+      "name": "Nicosia (Cyprus)",
+      "ancient_names": [
+        "Leukosia",
+        "Λευκωσία"
+      ],
+      "region": "Aegean & Cyprus",
+      "modern_country": "Cyprus",
+      "latitude": 35.1856,
+      "longitude": 33.3823,
+      "principal": false,
+      "nomisma_uri": null,
+      "pleiades_uri": "https://pleiades.stoa.org/places/707563",
+      "wikidata_qid": "Q3856",
+      "mintmarks": [],
+      "notes": "Primary mint of the Cypriot usurper Isaac Komnenos (1184–1191), producing electrum trachea, billon trachea, and tetartera.",
+      "first_year": 1184,
+      "periods": [
+        {
+          "period_id": "nicosia_1_isaac_komnenos",
+          "mint_id": "nicosia",
+          "start_year": 1184,
+          "end_year": 1191,
+          "date_precision": "exact",
+          "authority_group": "usurper_autonomous",
+          "authority_label": "Isaac Komnenos of Cyprus",
+          "metals": [
+            "EL",
+            "BI",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC IV",
+            "Hendy 1985",
+            "Sear"
+          ],
+          "notes": "Separatist Cypriot coinage until Richard I of England conquered the island in 1191."
+        }
+      ]
+    },
+    {
+      "mint_id": "rhodes",
+      "name": "Rhodes",
+      "ancient_names": [
+        "Rhodos",
+        "Ῥόδος"
+      ],
+      "region": "Aegean & Cyprus",
+      "modern_country": "Greece",
+      "latitude": 36.4341,
+      "longitude": 28.2176,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/rhodes",
+      "pleiades_uri": "https://pleiades.stoa.org/places/590031",
+      "wikidata_qid": "Q43048",
+      "mintmarks": [],
+      "notes": "Autonomous Gabalas brothers copper mint from c. 1225 and late imperial Palaiologan mint until the Hospitaller conquest (c. 1307).",
+      "first_year": 1225,
+      "periods": [
+        {
+          "period_id": "rhodes_1_gabalas_and_palaiologan",
+          "mint_id": "rhodes",
+          "start_year": 1225,
+          "end_year": 1307,
+          "date_precision": "circa",
+          "authority_group": "usurper_autonomous",
+          "authority_label": "Gabalas Rulers / Later Imperial Rhodes",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "Kasdagli 2018",
+            "Hendy 1985"
+          ],
+          "notes": "Autonomous copper issues of Leo and John Gabalas transitioning into late imperial issues under Andronikos II until Hospitaller conquest."
+        }
+      ]
+    },
+    {
+      "mint_id": "carthage",
+      "name": "Carthage",
+      "ancient_names": [
+        "Carthago",
+        "Καρχηδών"
+      ],
+      "region": "North Africa & Spain",
+      "modern_country": "Tunisia",
+      "latitude": 36.8528,
+      "longitude": 10.3233,
+      "principal": true,
+      "nomisma_uri": "http://nomisma.org/id/carthage",
+      "pleiades_uri": "https://pleiades.stoa.org/places/314921",
+      "wikidata_qid": "Q2429397",
+      "mintmarks": [
+        "CAR",
+        "KAR",
+        "KART",
+        "CT",
+        "CRTG",
+        "KRTG",
+        "KTG"
+      ],
+      "notes": "Major western tri-metallic mint (famous for globular gold solidi and indiction dating) from Belisarius's reconquest (533) until c. 695.",
+      "first_year": 533,
+      "periods": [
+        {
+          "period_id": "carthage_1_exarchate",
+          "mint_id": "carthage",
+          "start_year": 533,
+          "end_year": 695,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire (Exarchate of Africa)",
+          "metals": [
+            "AV",
+            "AR",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC I-II",
+            "MIB",
+            "Hendy 1985",
+            "Sear"
+          ],
+          "notes": "Major western tri-metallic mint from Justinian's Vandal War until evacuation to Sardinia ahead of the Umayyad capture (695–698)."
+        }
+      ]
+    },
+    {
+      "mint_id": "constantina_numidia",
+      "name": "Constantina in Numidia",
+      "ancient_names": [
+        "Cirta",
+        "Constantina"
+      ],
+      "region": "North Africa & Spain",
+      "modern_country": "Algeria",
+      "latitude": 36.365,
+      "longitude": 6.6147,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/cirta",
+      "pleiades_uri": "https://pleiades.stoa.org/places/305064",
+      "wikidata_qid": "Q187346",
+      "mintmarks": [
+        "CON"
+      ],
+      "notes": "Older catalog attribution for certain North African 'CON' copper issues (540–593); now largely dismissed by Hendy/MIB as Carthage or irregular issues.",
+      "first_year": 540,
+      "periods": [
+        {
+          "period_id": "constantina_numidia_1_disputed",
+          "mint_id": "constantina_numidia",
+          "start_year": 540,
+          "end_year": 593,
+          "date_precision": "circa",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "dismissed",
+          "citations": [
+            "DOC I",
+            "Hendy 1985"
+          ],
+          "notes": "Retained with status='dismissed' so legacy museum/shop records attributing 'CON' African coppers to Constantina still reconcile cleanly."
+        }
+      ]
+    },
+    {
+      "mint_id": "carthagena",
+      "name": "Carthagena (Spania)",
+      "ancient_names": [
+        "Carthago Spartaria",
+        "Carthago Nova"
+      ],
+      "region": "North Africa & Spain",
+      "modern_country": "Spain",
+      "latitude": 37.6056,
+      "longitude": -0.9913,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/carthago_nova",
+      "pleiades_uri": "https://pleiades.stoa.org/places/265849",
+      "wikidata_qid": "Q162615",
+      "mintmarks": [],
+      "notes": "Provincial mint of Byzantine Spania striking gold tremisses and small copper until the Visigothic conquest (c. 624).",
+      "first_year": 560,
+      "periods": [
+        {
+          "period_id": "carthagena_1_spania",
+          "mint_id": "carthagena",
+          "start_year": 560,
+          "end_year": 624,
+          "date_precision": "circa",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire (Spania)",
+          "metals": [
+            "AV",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC I-II",
+            "MIB",
+            "Hendy 1985"
+          ],
+          "notes": "Struck gold tremisses and small bronze in Byzantine southern Spain until the Visigothic conquest."
+        }
+      ]
+    },
+    {
+      "mint_id": "ravenna",
+      "name": "Ravenna",
+      "ancient_names": [
+        "Ravenna",
+        "Ῥαβέννα"
+      ],
+      "region": "Italy & Sicily",
+      "modern_country": "Italy",
+      "latitude": 44.4184,
+      "longitude": 12.2035,
+      "principal": true,
+      "nomisma_uri": "http://nomisma.org/id/ravenna",
+      "pleiades_uri": "https://pleiades.stoa.org/places/393480",
+      "wikidata_qid": "Q13364",
+      "mintmarks": [
+        "RAV",
+        "RA",
+        "RAB",
+        "RAVEN",
+        "RAVENNA"
+      ],
+      "notes": "Primary mint of the Exarchate of Ravenna from Belisarius's capture (540) until the Lombard conquest (751), striking AV, AR, and AE.",
+      "first_year": 540,
+      "periods": [
+        {
+          "period_id": "ravenna_1_exarchate",
+          "mint_id": "ravenna",
+          "start_year": 540,
+          "end_year": 751,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire (Exarchate of Ravenna)",
+          "metals": [
+            "AV",
+            "AR",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC I-III",
+            "MIB",
+            "Hendy 1985",
+            "Sear"
+          ],
+          "notes": "Premier Italian tri-metallic mint from Belisarius's capture until King Aistulf's Lombard conquest in 751."
+        }
+      ]
+    },
+    {
+      "mint_id": "rome",
+      "name": "Rome",
+      "ancient_names": [
+        "Roma",
+        "Ῥώμη"
+      ],
+      "region": "Italy & Sicily",
+      "modern_country": "Italy",
+      "latitude": 41.9028,
+      "longitude": 12.4964,
+      "principal": true,
+      "nomisma_uri": "http://nomisma.org/id/rome",
+      "pleiades_uri": "https://pleiades.stoa.org/places/423025",
+      "wikidata_qid": "Q220",
+      "mintmarks": [
+        "ROM",
+        "ROMA",
+        "ROMOB",
+        "RM"
+      ],
+      "notes": "Imperial mint after the Gothic War (c. 540–751), gradually transitioning into quasi-papal control during the late 7th–8th centuries.",
+      "first_year": 540,
+      "periods": [
+        {
+          "period_id": "rome_1_imperial_papal",
+          "mint_id": "rome",
+          "start_year": 540,
+          "end_year": 751,
+          "date_precision": "circa",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire / Autonomous Duchy of Rome",
+          "metals": [
+            "AV",
+            "AR",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC I-III",
+            "MIB",
+            "Hendy 1985"
+          ],
+          "notes": "Operated continuously in the imperial name from Justinian I until the mid-8th-century rupture with Byzantium."
+        }
+      ]
+    },
+    {
+      "mint_id": "syracuse",
+      "name": "Syracuse",
+      "ancient_names": [
+        "Syracusae",
+        "Συράκουσαι"
+      ],
+      "region": "Italy & Sicily",
+      "modern_country": "Italy",
+      "latitude": 37.0755,
+      "longitude": 15.2866,
+      "principal": true,
+      "nomisma_uri": "http://nomisma.org/id/syracuse",
+      "pleiades_uri": "https://pleiades.stoa.org/places/462503",
+      "wikidata_qid": "Q13670",
+      "mintmarks": [
+        "SCL",
+        "SC",
+        "SECILIA",
+        "CVΡΑΚΟVCI"
+      ],
+      "notes": "Last major western imperial mint (AV, AR, AE), serving as imperial seat under Constans II and operating until the Aghlabid sack of 878.",
+      "first_year": 643,
+      "periods": [
+        {
+          "period_id": "syracuse_1_sicily",
+          "mint_id": "syracuse",
+          "start_year": 643,
+          "end_year": 878,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire (Theme of Sicily)",
+          "metals": [
+            "AV",
+            "AR",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC II-III",
+            "Hendy 1985",
+            "Sear"
+          ],
+          "notes": "Dominant western Byzantine mint after Carthage/Ravenna fell; struck large volumes of gold solidi and bronze folles until 878."
+        }
+      ]
+    },
+    {
+      "mint_id": "perugia",
+      "name": "Perugia",
+      "ancient_names": [
+        "Perusia"
+      ],
+      "region": "Italy & Sicily",
+      "modern_country": "Italy",
+      "latitude": 43.1107,
+      "longitude": 12.3908,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/perusia",
+      "pleiades_uri": "https://pleiades.stoa.org/places/413254",
+      "wikidata_qid": "Q3437",
+      "mintmarks": [
+        "P"
+      ],
+      "notes": "Conjectural 552/553 Justinianic attribution for 'P'-marked copper; now generally dismissed in modern scholarship (Hendy 1985).",
+      "first_year": 552,
+      "periods": [
+        {
+          "period_id": "perugia_1_disputed",
+          "mint_id": "perugia",
+          "start_year": 552,
+          "end_year": 553,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "dismissed",
+          "citations": [
+            "DOC I",
+            "Hendy 1985"
+          ],
+          "notes": "Retained with status='dismissed' for compatibility with older catalogs citing Perugia for 'P'-marked Justinianic copper."
+        }
+      ]
+    },
+    {
+      "mint_id": "catania",
+      "name": "Catania",
+      "ancient_names": [
+        "Catina",
+        "Κατάνη"
+      ],
+      "region": "Italy & Sicily",
+      "modern_country": "Italy",
+      "latitude": 37.5079,
+      "longitude": 15.083,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/catana",
+      "pleiades_uri": "https://pleiades.stoa.org/places/462153",
+      "wikidata_qid": "Q1903",
+      "mintmarks": [
+        "CAT"
+      ],
+      "notes": "Early Sicilian Byzantine mint established under Maurice (582/583) for copper (and early Sicilian issues) before mint operations centralized at Syracuse.",
+      "first_year": 582,
+      "periods": [
+        {
+          "period_id": "catania_1_early_sicily",
+          "mint_id": "catania",
+          "start_year": 582,
+          "end_year": 629,
+          "date_precision": "exact",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire",
+          "metals": [
+            "AV",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC I-II",
+            "MIB",
+            "Hendy 1985"
+          ],
+          "notes": "Established under Maurice (582/583) for Sicilian decanummia/folles until 628/629."
+        }
+      ]
+    },
+    {
+      "mint_id": "naples",
+      "name": "Naples",
+      "ancient_names": [
+        "Neapolis",
+        "Νεάπολις"
+      ],
+      "region": "Italy & Sicily",
+      "modern_country": "Italy",
+      "latitude": 40.8518,
+      "longitude": 14.2681,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/neapolis_campania",
+      "pleiades_uri": "https://pleiades.stoa.org/places/433015",
+      "wikidata_qid": "Q2634",
+      "mintmarks": [
+        "NE"
+      ],
+      "notes": "Opened under Constans II / Constantine IV (c. 661/662); increasingly autonomous under local dukes until c. 830–840.",
+      "first_year": 661,
+      "periods": [
+        {
+          "period_id": "naples_1_duchy",
+          "mint_id": "naples",
+          "start_year": 661,
+          "end_year": 840,
+          "date_precision": "circa",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire / Duchy of Naples",
+          "metals": [
+            "AV",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC II-III",
+            "Hendy 1985"
+          ],
+          "notes": "Active from Constans II / Constantine IV through Theophilos, becoming progressively autonomous under local dukes."
+        }
+      ]
+    },
+    {
+      "mint_id": "sardinia",
+      "name": "Sardinia (Cagliari)",
+      "ancient_names": [
+        "Caralis",
+        "Κάραλις"
+      ],
+      "region": "Italy & Sicily",
+      "modern_country": "Italy",
+      "latitude": 39.2238,
+      "longitude": 9.1217,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/caralis",
+      "pleiades_uri": "https://pleiades.stoa.org/places/472014",
+      "wikidata_qid": "Q1897",
+      "mintmarks": [
+        "S"
+      ],
+      "notes": "Continuation of the Carthage mint relocated to Sardinia (almost certainly Cagliari) around 695 until the reign of Leo III (c. 720).",
+      "first_year": 695,
+      "periods": [
+        {
+          "period_id": "sardinia_1_carthage_successor",
+          "mint_id": "sardinia",
+          "start_year": 695,
+          "end_year": 720,
+          "date_precision": "circa",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire (Sardinia)",
+          "metals": [
+            "AV",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "confirmed",
+          "citations": [
+            "DOC II-III",
+            "Hendy 1985",
+            "Morrisson"
+          ],
+          "notes": "Direct successor to the Carthage mint transferred to Cagliari under Leontius, Tiberius III, Justinian II, Anastasius II, and Leo III."
+        }
+      ]
+    },
+    {
+      "mint_id": "reggio_calabria",
+      "name": "Reggio Calabria",
+      "ancient_names": [
+        "Rhegium",
+        "Ῥήγιον"
+      ],
+      "region": "Italy & Sicily",
+      "modern_country": "Italy",
+      "latitude": 38.1113,
+      "longitude": 15.6476,
+      "principal": false,
+      "nomisma_uri": "http://nomisma.org/id/rhegium",
+      "pleiades_uri": "https://pleiades.stoa.org/places/452427",
+      "wikidata_qid": "Q8471",
+      "mintmarks": [],
+      "notes": "Brief mainland Italian successor mint to Syracuse after 878 under Basil I and Leo VI, closed by Leo VI (c. 912).",
+      "first_year": 878,
+      "periods": [
+        {
+          "period_id": "reggio_calabria_1_post_syracuse",
+          "mint_id": "reggio_calabria",
+          "start_year": 878,
+          "end_year": 912,
+          "date_precision": "circa",
+          "authority_group": "imperial",
+          "authority_label": "Byzantine Empire (Calabria)",
+          "metals": [
+            "AV",
+            "AE"
+          ],
+          "officina_count": null,
+          "status": "probable",
+          "citations": [
+            "Prigent",
+            "Morrisson",
+            "DOC III"
+          ],
+          "notes": "Short-lived mainland successor mint after the fall of Syracuse in 878, closed under Leo VI."
+        }
+      ]
+    }
+  ],
+  "emperors": [
+    {
+      "ruler_id": "anastasius_i",
+      "name": "Anastasius I",
+      "dynasty": "Leonid",
+      "reign_start": 491,
+      "reign_end": 518,
+      "authority_group": "imperial",
+      "nomisma_uri": "http://nomisma.org/id/anastasius_i",
+      "notes": "498 copper coinage reform marks the conventional start of Byzantine numismatics."
+    },
+    {
+      "ruler_id": "justin_i",
+      "name": "Justin I",
+      "dynasty": "Justinianic",
+      "reign_start": 518,
+      "reign_end": 527,
+      "authority_group": "imperial",
+      "nomisma_uri": "http://nomisma.org/id/justin_i",
+      "notes": ""
+    },
+    {
+      "ruler_id": "justinian_i",
+      "name": "Justinian I",
+      "dynasty": "Justinianic",
+      "reign_start": 527,
+      "reign_end": 565,
+      "authority_group": "imperial",
+      "nomisma_uri": "http://nomisma.org/id/justinian_i",
+      "notes": "538/539 reform introduced regnal-year dating (ANNO XII+) on bronze folles; peak geographic expansion of mints."
+    },
+    {
+      "ruler_id": "justin_ii",
+      "name": "Justin II",
+      "dynasty": "Justinianic",
+      "reign_start": 565,
+      "reign_end": 578,
+      "authority_group": "imperial",
+      "nomisma_uri": "http://nomisma.org/id/justin_ii",
+      "notes": ""
+    },
+    {
+      "ruler_id": "tiberius_ii",
+      "name": "Tiberius II Constantine",
+      "dynasty": "Justinianic",
+      "reign_start": 578,
+      "reign_end": 582,
+      "authority_group": "imperial",
+      "nomisma_uri": "http://nomisma.org/id/tiberius_ii_constantine",
+      "notes": ""
+    },
+    {
+      "ruler_id": "maurice",
+      "name": "Maurice Tiberius",
+      "dynasty": "Justinianic",
+      "reign_start": 582,
+      "reign_end": 602,
+      "authority_group": "imperial",
+      "nomisma_uri": "http://nomisma.org/id/maurice_tiberius",
+      "notes": ""
+    },
+    {
+      "ruler_id": "phocas",
+      "name": "Phocas",
+      "dynasty": "Non-dynastic",
+      "reign_start": 602,
+      "reign_end": 610,
+      "authority_group": "imperial",
+      "nomisma_uri": "http://nomisma.org/id/phocas",
+      "notes": ""
+    },
+    {
+      "ruler_id": "heraclius",
+      "name": "Heraclius",
+      "dynasty": "Heraclian",
+      "reign_start": 610,
+      "reign_end": 641,
+      "authority_group": "imperial",
+      "nomisma_uri": "http://nomisma.org/id/heraclius",
+      "notes": "Introduced silver hexagram (615); closed most eastern provincial mints in 628/629."
+    },
+    {
+      "ruler_id": "constans_ii",
+      "name": "Constans II",
+      "dynasty": "Heraclian",
+      "reign_start": 641,
+      "reign_end": 668,
+      "authority_group": "imperial",
+      "nomisma_uri": "http://nomisma.org/id/constans_ii",
+      "notes": ""
+    },
+    {
+      "ruler_id": "constantine_iv",
+      "name": "Constantine IV",
+      "dynasty": "Heraclian",
+      "reign_start": 668,
+      "reign_end": 685,
+      "authority_group": "imperial",
+      "nomisma_uri": "http://nomisma.org/id/constantine_iv",
+      "notes": ""
+    },
+    {
+      "ruler_id": "justinian_ii_1",
+      "name": "Justinian II (1st reign)",
+      "dynasty": "Heraclian",
+      "reign_start": 685,
+      "reign_end": 695,
+      "authority_group": "imperial",
+      "nomisma_uri": "http://nomisma.org/id/justinian_ii",
+      "notes": ""
+    },
+    {
+      "ruler_id": "leontius",
+      "name": "Leontius",
+      "dynasty": "Twenty Years' Anarchy",
+      "reign_start": 695,
+      "reign_end": 698,
+      "authority_group": "imperial",
+      "nomisma_uri": "http://nomisma.org/id/leontius",
+      "notes": ""
+    },
+    {
+      "ruler_id": "tiberius_iii",
+      "name": "Tiberius III Apsimar",
+      "dynasty": "Twenty Years' Anarchy",
+      "reign_start": 698,
+      "reign_end": 705,
+      "authority_group": "imperial",
+      "nomisma_uri": "http://nomisma.org/id/tiberius_iii",
+      "notes": ""
+    },
+    {
+      "ruler_id": "justinian_ii_2",
+      "name": "Justinian II (2nd reign)",
+      "dynasty": "Heraclian",
+      "reign_start": 705,
+      "reign_end": 711,
+      "authority_group": "imperial",
+      "nomisma_uri": "http://nomisma.org/id/justinian_ii",
+      "notes": ""
+    },
+    {
+      "ruler_id": "philippicus",
+      "name": "Philippicus Bardanes",
+      "dynasty": "Twenty Years' Anarchy",
+      "reign_start": 711,
+      "reign_end": 713,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "anastasius_ii",
+      "name": "Anastasius II",
+      "dynasty": "Twenty Years' Anarchy",
+      "reign_start": 713,
+      "reign_end": 715,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "theodosius_iii",
+      "name": "Theodosius III",
+      "dynasty": "Twenty Years' Anarchy",
+      "reign_start": 715,
+      "reign_end": 717,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "leo_iii",
+      "name": "Leo III the Isaurian",
+      "dynasty": "Isaurian",
+      "reign_start": 717,
+      "reign_end": 741,
+      "authority_group": "imperial",
+      "nomisma_uri": "http://nomisma.org/id/leo_iii",
+      "notes": "Introduced the silver miliaresion (c. 720)."
+    },
+    {
+      "ruler_id": "constantine_v",
+      "name": "Constantine V",
+      "dynasty": "Isaurian",
+      "reign_start": 741,
+      "reign_end": 775,
+      "authority_group": "imperial",
+      "nomisma_uri": "http://nomisma.org/id/constantine_v",
+      "notes": ""
+    },
+    {
+      "ruler_id": "leo_iv",
+      "name": "Leo IV the Khazar",
+      "dynasty": "Isaurian",
+      "reign_start": 775,
+      "reign_end": 780,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "constantine_vi",
+      "name": "Constantine VI & Irene",
+      "dynasty": "Isaurian",
+      "reign_start": 780,
+      "reign_end": 797,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "irene",
+      "name": "Irene",
+      "dynasty": "Isaurian",
+      "reign_start": 797,
+      "reign_end": 802,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "nikephoros_i",
+      "name": "Nikephoros I",
+      "dynasty": "Nikephorian",
+      "reign_start": 802,
+      "reign_end": 811,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "michael_i",
+      "name": "Michael I Rangabe",
+      "dynasty": "Nikephorian",
+      "reign_start": 811,
+      "reign_end": 813,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "leo_v",
+      "name": "Leo V the Armenian",
+      "dynasty": "Non-dynastic",
+      "reign_start": 813,
+      "reign_end": 820,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "michael_ii",
+      "name": "Michael II",
+      "dynasty": "Amorian",
+      "reign_start": 820,
+      "reign_end": 829,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "theophilos",
+      "name": "Theophilos",
+      "dynasty": "Amorian",
+      "reign_start": 829,
+      "reign_end": 842,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "michael_iii",
+      "name": "Michael III",
+      "dynasty": "Amorian",
+      "reign_start": 842,
+      "reign_end": 867,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "basil_i",
+      "name": "Basil I",
+      "dynasty": "Macedonian",
+      "reign_start": 867,
+      "reign_end": 886,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": "Reopened Cherson copper mint; Syracuse fell to Aghlabids in 878."
+    },
+    {
+      "ruler_id": "leo_vi",
+      "name": "Leo VI the Wise",
+      "dynasty": "Macedonian",
+      "reign_start": 886,
+      "reign_end": 912,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "constantine_vii",
+      "name": "Constantine VII Porphyrogenitos",
+      "dynasty": "Macedonian",
+      "reign_start": 913,
+      "reign_end": 959,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "romanos_i",
+      "name": "Romanos I Lekapenos",
+      "dynasty": "Macedonian",
+      "reign_start": 920,
+      "reign_end": 944,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "nikephoros_ii",
+      "name": "Nikephoros II Phokas",
+      "dynasty": "Macedonian",
+      "reign_start": 963,
+      "reign_end": 969,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "john_i_tzimiskes",
+      "name": "John I Tzimiskes",
+      "dynasty": "Macedonian",
+      "reign_start": 969,
+      "reign_end": 976,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": "Introduced the Anonymous Follis (Class A1)."
+    },
+    {
+      "ruler_id": "basil_ii",
+      "name": "Basil II & Constantine VIII",
+      "dynasty": "Macedonian",
+      "reign_start": 976,
+      "reign_end": 1025,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "constantine_viii",
+      "name": "Constantine VIII",
+      "dynasty": "Macedonian",
+      "reign_start": 1025,
+      "reign_end": 1028,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "romanos_iii",
+      "name": "Romanos III Argyros",
+      "dynasty": "Macedonian",
+      "reign_start": 1028,
+      "reign_end": 1034,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "michael_iv",
+      "name": "Michael IV the Paphlagonian",
+      "dynasty": "Macedonian",
+      "reign_start": 1034,
+      "reign_end": 1041,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "constantine_ix",
+      "name": "Constantine IX Monomachos",
+      "dynasty": "Macedonian",
+      "reign_start": 1042,
+      "reign_end": 1055,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "theodora_macedonian",
+      "name": "Theodora",
+      "dynasty": "Macedonian",
+      "reign_start": 1055,
+      "reign_end": 1056,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "isaac_i",
+      "name": "Isaac I Komnenos",
+      "dynasty": "Komnenos",
+      "reign_start": 1057,
+      "reign_end": 1059,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "constantine_x",
+      "name": "Constantine X Doukas",
+      "dynasty": "Doukas",
+      "reign_start": 1059,
+      "reign_end": 1067,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "romanos_iv",
+      "name": "Romanos IV Diogenes",
+      "dynasty": "Doukas",
+      "reign_start": 1068,
+      "reign_end": 1071,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "michael_vii",
+      "name": "Michael VII Doukas",
+      "dynasty": "Doukas",
+      "reign_start": 1071,
+      "reign_end": 1078,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "nikephoros_iii",
+      "name": "Nikephoros III Botaneiates",
+      "dynasty": "Doukas",
+      "reign_start": 1078,
+      "reign_end": 1081,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "alexios_i",
+      "name": "Alexios I Komnenos",
+      "dynasty": "Komnenos",
+      "reign_start": 1081,
+      "reign_end": 1118,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": "1092 monetary reform introduced hyperpyron, electrum/billon aspron trachy, and tetarteron; reopened Thessalonica."
+    },
+    {
+      "ruler_id": "john_ii",
+      "name": "John II Komnenos",
+      "dynasty": "Komnenos",
+      "reign_start": 1118,
+      "reign_end": 1143,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "manuel_i",
+      "name": "Manuel I Komnenos",
+      "dynasty": "Komnenos",
+      "reign_start": 1143,
+      "reign_end": 1180,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "andronikos_i",
+      "name": "Andronikos I Komnenos",
+      "dynasty": "Komnenos",
+      "reign_start": 1183,
+      "reign_end": 1185,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "isaac_ii",
+      "name": "Isaac II Angelos",
+      "dynasty": "Angelos",
+      "reign_start": 1185,
+      "reign_end": 1195,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "alexios_iii",
+      "name": "Alexios III Angelos",
+      "dynasty": "Angelos",
+      "reign_start": 1195,
+      "reign_end": 1203,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "theodore_i_laskaris",
+      "name": "Theodore I Laskaris",
+      "dynasty": "Laskaris (Nicaea)",
+      "reign_start": 1205,
+      "reign_end": 1221,
+      "authority_group": "successor_state",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "john_iii_vatatzes",
+      "name": "John III Doukas Vatatzes",
+      "dynasty": "Laskaris (Nicaea)",
+      "reign_start": 1222,
+      "reign_end": 1254,
+      "authority_group": "successor_state",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "theodore_ii_laskaris",
+      "name": "Theodore II Laskaris",
+      "dynasty": "Laskaris (Nicaea)",
+      "reign_start": 1254,
+      "reign_end": 1258,
+      "authority_group": "successor_state",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "michael_viii",
+      "name": "Michael VIII Palaiologos",
+      "dynasty": "Palaiologos",
+      "reign_start": 1259,
+      "reign_end": 1282,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": "Recaptured Constantinople in 1261 and restored the metropolitan mint."
+    },
+    {
+      "ruler_id": "andronikos_ii",
+      "name": "Andronikos II Palaiologos",
+      "dynasty": "Palaiologos",
+      "reign_start": 1282,
+      "reign_end": 1328,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": "Introduced the silver basilikon (c. 1304)."
+    },
+    {
+      "ruler_id": "andronikos_iii",
+      "name": "Andronikos III Palaiologos",
+      "dynasty": "Palaiologos",
+      "reign_start": 1328,
+      "reign_end": 1341,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "john_v",
+      "name": "John V Palaiologos",
+      "dynasty": "Palaiologos",
+      "reign_start": 1341,
+      "reign_end": 1391,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": "Last Byzantine gold hyperpyra struck c. 1353; replaced by the silver stavraton (c. 1367)."
+    },
+    {
+      "ruler_id": "john_vi",
+      "name": "John VI Kantakouzenos",
+      "dynasty": "Palaiologos",
+      "reign_start": 1347,
+      "reign_end": 1354,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "manuel_ii",
+      "name": "Manuel II Palaiologos",
+      "dynasty": "Palaiologos",
+      "reign_start": 1391,
+      "reign_end": 1425,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "john_viii",
+      "name": "John VIII Palaiologos",
+      "dynasty": "Palaiologos",
+      "reign_start": 1425,
+      "reign_end": 1448,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": ""
+    },
+    {
+      "ruler_id": "constantine_xi",
+      "name": "Constantine XI Palaiologos",
+      "dynasty": "Palaiologos",
+      "reign_start": 1449,
+      "reign_end": 1453,
+      "authority_group": "imperial",
+      "nomisma_uri": null,
+      "notes": "Struck rare emergency silver stavrata during the final siege of Constantinople (1453)."
+    }
+  ],
+  "events": [
+    {
+      "event_id": "anastasian_reform",
+      "year": 498,
+      "end_year": null,
+      "label": "Anastasian Reform",
+      "category": "monetary_reform",
+      "description": "Anastasius I introduced large marked bronze folles (M=40 nummi) and reopened Nicomedia."
+    },
+    {
+      "event_id": "justinianic_reconquest",
+      "year": 533,
+      "end_year": 554,
+      "label": "Justinianic Reconquest",
+      "category": "territorial_gain",
+      "description": "Reconquest of North Africa, Italy, and Spania added Carthage, Ravenna, Rome, Salona, and Carthagena."
+    },
+    {
+      "event_id": "justinian_dated_follis",
+      "year": 538,
+      "end_year": null,
+      "label": "Regnal-Year Dating (ANNO XII)",
+      "category": "monetary_reform",
+      "description": "Justinian I introduced explicit regnal years on copper folles, enabling single-year chronological resolution."
+    },
+    {
+      "event_id": "persian_war_crisis",
+      "year": 610,
+      "end_year": 629,
+      "label": "Persian War & Mint Centralization",
+      "category": "political_shock",
+      "description": "Antioch closed; emergency mints opened at Seleucia, Isaura, Jerusalem, Cyprus; Heraclius closed eastern provincial mints in 628/629."
+    },
+    {
+      "event_id": "fall_of_alexandria",
+      "year": 642,
+      "end_year": null,
+      "label": "Fall of Alexandria",
+      "category": "territorial_loss",
+      "description": "End of Byzantine minting in Egypt (apart from brief 645–646 naval recapture)."
+    },
+    {
+      "event_id": "fall_of_carthage",
+      "year": 695,
+      "end_year": 698,
+      "label": "Fall of Carthage",
+      "category": "territorial_loss",
+      "description": "Carthage mint evacuated to Sardinia (Cagliari) ahead of Umayyad conquest."
+    },
+    {
+      "event_id": "fall_of_ravenna",
+      "year": 751,
+      "end_year": null,
+      "label": "Fall of Ravenna & Rome",
+      "category": "territorial_loss",
+      "description": "Lombards took Ravenna and papal Rome broke with Byzantium, leaving Syracuse as the main western mint."
+    },
+    {
+      "event_id": "fall_of_syracuse",
+      "year": 878,
+      "end_year": null,
+      "label": "Fall of Syracuse",
+      "category": "territorial_loss",
+      "description": "Aghlabid capture of Syracuse left Constantinople as the sole gold/silver mint for two centuries."
+    },
+    {
+      "event_id": "alexian_reform",
+      "year": 1092,
+      "end_year": null,
+      "label": "Alexian Monetary Reform",
+      "category": "monetary_reform",
+      "description": "Alexios I introduced the hyperpyron, trachea, and tetarteron; reactivated Thessalonica and regional mints."
+    },
+    {
+      "event_id": "fourth_crusade",
+      "year": 1204,
+      "end_year": null,
+      "label": "Fourth Crusade (Fragmentation)",
+      "category": "political_shock",
+      "description": "Constantinople fell to Crusaders; Byzantine minting shifted to Nicaea/Magnesia, Trebizond, Arta, and Thessalonica."
+    },
+    {
+      "event_id": "palaiologan_restoration",
+      "year": 1261,
+      "end_year": null,
+      "label": "Restoration of Constantinople",
+      "category": "territorial_gain",
+      "description": "Michael VIII recaptured Constantinople and restored imperial coinage in the capital."
+    },
+    {
+      "event_id": "end_of_gold_stavraton",
+      "year": 1367,
+      "end_year": null,
+      "label": "Silver Stavraton Era",
+      "category": "monetary_reform",
+      "description": "After gold hyperpyron minting ended (~1353), the heavy silver stavraton became the main imperial coin."
+    },
+    {
+      "event_id": "fall_of_constantinople",
+      "year": 1453,
+      "end_year": null,
+      "label": "Fall of Constantinople",
+      "category": "territorial_loss",
+      "description": "Ottoman capture of Constantinople ended imperial Byzantine minting; Trebizond followed in 1461."
+    }
+  ]
+}

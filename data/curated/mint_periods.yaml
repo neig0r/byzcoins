@@ -1,0 +1,634 @@
+# Discontinuous operating intervals for Byzantine mints (498–1461 CE)
+# Modeling intervals separately from mint entities accurately captures multi-century gaps,
+# Persian/Arab war interruptions, and transitions between imperial and successor-state control.
+
+mint_periods:
+  # --- Constantinople ---
+  - period_id: constantinople_1_imperial_early_middle
+    mint_id: constantinople
+    start_year: 498
+    end_year: 1204
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AV", "AR", "AE", "EL", "BI"]
+    officina_count: 10
+    status: confirmed
+    citations: ["DOC I-IV", "Hendy 1985", "MIB", "Sear"]
+    notes: "Uninterrupted metropolitan mint from Anastasius I's 498 reform until the Fourth Crusade sack in April 1204."
+
+  - period_id: constantinople_2_latin_empire
+    mint_id: constantinople
+    start_year: 1204
+    end_year: 1261
+    date_precision: exact
+    authority_group: latin_imitative
+    authority_label: "Latin Empire of Constantinople"
+    metals: ["AV", "BI", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC IV", "Hendy 1985"]
+    notes: "Struck Byzantine-style imitative hyperpyra and billon trachea under the Latin Emperors."
+
+  - period_id: constantinople_3_palaiologan
+    mint_id: constantinople
+    start_year: 1261
+    end_year: 1453
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire (Palaiologan)"
+    metals: ["AV", "AR", "BI", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC V", "Hendy 1985", "Sear"]
+    notes: "Restored by Michael VIII Palaiologos; transitioned from gold hyperpyra to silver stavrata in the late 14th century until 1453."
+
+  # --- Nicomedia ---
+  - period_id: nicomedia_1_early
+    mint_id: nicomedia
+    start_year: 498
+    end_year: 617
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AE"]
+    officina_count: 2
+    status: confirmed
+    citations: ["DOC I-II", "MIB", "Hendy 1985"]
+    notes: "Reopened in 498 by Anastasius I; operated two officinae (A, B) until disrupted by Sassanid raids in 617/618."
+
+  - period_id: nicomedia_2_heraclius_revival
+    mint_id: nicomedia
+    start_year: 626
+    end_year: 629
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AE"]
+    officina_count: 2
+    status: confirmed
+    citations: ["DOC II", "MIB III", "Hendy 1985"]
+    notes: "Briefly reopened in Heraclius's regnal years 16–18 before permanent closure in the 628/629 mint centralization."
+
+  # --- Cyzicus ---
+  - period_id: cyzicus_1_early
+    mint_id: cyzicus
+    start_year: 518
+    end_year: 615
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AE"]
+    officina_count: 2
+    status: confirmed
+    citations: ["DOC I-II", "MIB", "Hendy 1985"]
+    notes: "Major Diocese of Asia copper mint (officinae A, B) from Justin I until interrupted by Sassanid raids in 614/615."
+
+  - period_id: cyzicus_2_heraclius_revival
+    mint_id: cyzicus
+    start_year: 626
+    end_year: 629
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AE"]
+    officina_count: 2
+    status: confirmed
+    citations: ["DOC II", "MIB III", "Hendy 1985"]
+    notes: "Final brief reopening under Heraclius before permanent closure in 629/630."
+
+  # --- Seleucia Isauriae & Isaura ---
+  - period_id: seleucia_isauriae_1_persian_war
+    mint_id: seleucia_isauriae
+    start_year: 615
+    end_year: 617
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AE"]
+    officina_count: 5
+    status: mobile_emergency
+    citations: ["DOC II", "MIB III", "Hendy 1985"]
+    notes: "Emergency military copper mint established under Heraclius (regnal years 6–7) to supply Anatolian forces."
+
+  - period_id: isaura_1_persian_war
+    mint_id: isaura
+    start_year: 617
+    end_year: 619
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AE"]
+    officina_count: 1
+    status: mobile_emergency
+    citations: ["DOC II", "MIB III", "Hendy 1985"]
+    notes: "Inland evacuation of the Seleucia Isauriae mint (Heraclius regnal years 8–9), closed shortly thereafter."
+
+  # --- Nicaea & Magnesia ---
+  - period_id: nicaea_1_laskaris
+    mint_id: nicaea
+    start_year: 1208
+    end_year: 1214
+    date_precision: circa
+    authority_group: successor_state
+    authority_label: "Empire of Nicaea"
+    metals: ["EL", "AR", "BI", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC IV", "Hendy 1985"]
+    notes: "First mint of Theodore I Laskaris following the Fourth Crusade before relocation to Magnesia."
+
+  - period_id: magnesia_1_nicaea
+    mint_id: magnesia
+    start_year: 1214
+    end_year: 1261
+    date_precision: exact
+    authority_group: successor_state
+    authority_label: "Empire of Nicaea"
+    metals: ["AV", "AR", "BI", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC IV", "Hendy 1985", "Sear"]
+    notes: "Main imperial treasury and mint of Nicaea under John III Vatatzes, Theodore II, and early Michael VIII until 1261."
+
+  # --- Philadelphia ---
+  - period_id: philadelphia_1_mangaphas
+    mint_id: philadelphia
+    start_year: 1188
+    end_year: 1189
+    date_precision: exact
+    authority_group: usurper_autonomous
+    authority_label: "Theodore Mangaphas (Usurper)"
+    metals: ["BI", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC IV", "Hendy 1985"]
+    notes: "Short-lived rebellion coinage of Theodore Mangaphas during the reign of Isaac II Angelos."
+
+  - period_id: philadelphia_2_late_exclave
+    mint_id: philadelphia
+    start_year: 1300
+    end_year: 1350
+    date_precision: decade
+    authority_group: imperial
+    authority_label: "Byzantine Empire (Philadelphia Exclave)"
+    metals: ["BI", "AE"]
+    officina_count: null
+    status: probable
+    citations: ["DOC V", "Hendy 1985"]
+    notes: "Late Byzantine exclave issues bearing ΦΛΔΦ under Andronikos II / Andronikos III."
+
+  # --- Trebizond ---
+  - period_id: trebizond_1_gabras
+    mint_id: trebizond
+    start_year: 1081
+    end_year: 1140
+    date_precision: decade
+    authority_group: usurper_autonomous
+    authority_label: "Gabras Family (Chaldia)"
+    metals: ["AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC IV", "Hendy 1985"]
+    notes: "Semi-autonomous copper folles struck by Theodore and Constantine Gabras in Chaldia."
+
+  - period_id: trebizond_2_empire
+    mint_id: trebizond
+    start_year: 1222
+    end_year: 1461
+    date_precision: exact
+    authority_group: successor_state
+    authority_label: "Empire of Trebizond"
+    metals: ["AR", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["Retowski", "Hendy 1985", "Sear"]
+    notes: "Prolific silver aspron (asper) and copper coinage of the Grand Komnenoi until Ottoman conquest in 1461."
+
+  # --- Thessalonica ---
+  - period_id: thessalonica_1_early
+    mint_id: thessalonica
+    start_year: 498
+    end_year: 630
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AV", "AR", "AE"]
+    officina_count: 1
+    status: confirmed
+    citations: ["DOC I-II", "MIB", "Hendy 1985"]
+    notes: "Major Illyricum mint; distinctive 16-nummi (IS) and half-follis (K) bronze series plus occasional gold solidi until 629/630."
+
+  - period_id: thessalonica_2_komnenian
+    mint_id: thessalonica
+    start_year: 1081
+    end_year: 1204
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AV", "EL", "BI", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC IV", "Hendy 1985", "Sear"]
+    notes: "Reopened by Alexios I Komnenos; major secondary imperial mint for hyperpyra, electrum, billon trachea, and tetartera."
+
+  - period_id: thessalonica_3_latin_kingdom
+    mint_id: thessalonica
+    start_year: 1204
+    end_year: 1224
+    date_precision: exact
+    authority_group: latin_imitative
+    authority_label: "Kingdom of Thessalonica (Latin)"
+    metals: ["BI", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC IV", "Hendy 1985"]
+    notes: "Latin imitative billon trachea struck under Boniface of Montferrat and Demetrius."
+
+  - period_id: thessalonica_4_empire_of_thessalonica
+    mint_id: thessalonica
+    start_year: 1224
+    end_year: 1246
+    date_precision: exact
+    authority_group: successor_state
+    authority_label: "Empire of Thessalonica"
+    metals: ["AR", "BI", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC IV", "Hendy 1985", "Sear"]
+    notes: "Active mint of Theodore, Manuel, and John Komnenos Doukas until Nicaean annexation in 1246."
+
+  - period_id: thessalonica_5_nicaean_palaiologan
+    mint_id: thessalonica
+    start_year: 1246
+    end_year: 1387
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Nicaea / Palaiologan Empire"
+    metals: ["AR", "BI", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC IV-V", "Hendy 1985", "Sear"]
+    notes: "Important late Byzantine regional mint striking trachea, assaria, and tornesi until the first Ottoman capture in 1387."
+
+  # --- Cherson ---
+  - period_id: cherson_1_justinian_maurice
+    mint_id: cherson
+    start_year: 527
+    end_year: 602
+    date_precision: reign
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC I", "MIB", "Sear"]
+    notes: "Struck distinctive local copper pentanummia, 4-pentanummia (Δ), and 8-pentanummia (H) denominations under Justinian I and Maurice."
+
+  - period_id: cherson_2_macedonian
+    mint_id: cherson
+    start_year: 867
+    end_year: 1025
+    date_precision: reign
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC III", "Grierson 1982", "Sear"]
+    notes: "Major revival producing cast bronze monogram folles from Basil I through Basil II."
+
+  # --- Salona ---
+  - period_id: salona_1_justinian
+    mint_id: salona
+    start_year: 535
+    end_year: 565
+    date_precision: circa
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AE"]
+    officina_count: null
+    status: probable
+    citations: ["DOC I", "MIB I", "Hendy 1985"]
+    notes: "Attributed to Justinian I's Gothic War staging base in Dalmatia."
+
+  # --- Philippopolis & Adrianople ---
+  - period_id: philippopolis_1_alexios
+    mint_id: philippopolis
+    start_year: 1092
+    end_year: 1096
+    date_precision: circa
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["BI", "AE"]
+    officina_count: null
+    status: probable
+    citations: ["DOC IV", "Hendy 1985"]
+    notes: "Temporary Thracian mint during the initial rollout of Alexios I's 1092 coinage reform."
+
+  - period_id: adrianople_1_kantakouzenos
+    mint_id: adrianople
+    start_year: 1354
+    end_year: 1356
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire (Matthew Kantakouzenos)"
+    metals: ["AR", "AE"]
+    officina_count: null
+    status: probable
+    citations: ["DOC V", "Hendy 1985"]
+    notes: "Brief Thracian mint during the civil war of Matthew Kantakouzenos (Didymoteichon alternative)."
+
+  # --- Thebes (Central Greece) ---
+  - period_id: thebes_1_komnenian
+    mint_id: thebes
+    start_year: 1143
+    end_year: 1195
+    date_precision: reign
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AE"]
+    officina_count: null
+    status: disputed
+    citations: ["DOC IV", "Hendy 1985"]
+    notes: "Provincial half-tetarteron mint for Hellas/Peloponnese; solidly attested from Manuel I to Isaac II, though exact city (Thebes vs. Corinth/Athens) is debated."
+
+  # --- Arta ---
+  - period_id: arta_1_epirus
+    mint_id: arta
+    start_year: 1204
+    end_year: 1271
+    date_precision: circa
+    authority_group: successor_state
+    authority_label: "Despotate of Epirus"
+    metals: ["AR", "BI", "AE"]
+    officina_count: null
+    status: probable
+    citations: ["DOC IV", "Hendy 1985"]
+    notes: "Conjectural but probable capital mint for Michael I, Theodore, and Michael II Komnenos Doukas."
+
+  # --- Antioch (Theoupolis) ---
+  - period_id: antioch_1_early
+    mint_id: antioch
+    start_year: 512
+    end_year: 610
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AV", "AE"]
+    officina_count: 5
+    status: confirmed
+    citations: ["DOC I-II", "MIB", "Hendy 1985"]
+    notes: "Reopened late in Anastasius I's reign; prolific copper mint (officinae A–E) renamed Theoupolis after 526/528; closed c. 610 on the eve of Persian invasion."
+
+  # --- Alexandria ---
+  - period_id: alexandria_1_early
+    mint_id: alexandria
+    start_year: 525
+    end_year: 642
+    date_precision: circa
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AV", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC I-II", "MIB", "Hendy 1985"]
+    notes: "Massive production of 12-nummi (IB) and 6-nummi (S) copper pieces (including under brief Sassanid occupation 618–628) until the Arab conquest of 642."
+
+  - period_id: alexandria_2_reconquest
+    mint_id: alexandria
+    start_year: 645
+    end_year: 646
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC II", "Hendy 1985"]
+    notes: "Brief final Byzantine issue during Manuel's short-lived naval recapture of Alexandria under Constans II."
+
+  # --- Alexandretta & Jerusalem ---
+  - period_id: alexandretta_1_heraclii_revolt
+    mint_id: alexandretta
+    start_year: 609
+    end_year: 610
+    date_precision: exact
+    authority_group: usurper_autonomous
+    authority_label: "Revolt of the Heraclii"
+    metals: ["AV", "AE"]
+    officina_count: 1
+    status: mobile_emergency
+    citations: ["DOC II", "MIB II", "Hendy 1985"]
+    notes: "Struck rare consular folles and solidi during the Heraclian advance against Phocas."
+
+  - period_id: jerusalem_1_civil_persian_war
+    mint_id: jerusalem
+    start_year: 608
+    end_year: 615
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AE"]
+    officina_count: 1
+    status: mobile_emergency
+    citations: ["DOC II", "MIB II", "Hendy 1985"]
+    notes: "Opened by Phocas loyalists in 608/609 (probably relocating Antioch staff) and struck under Heraclius until the Sassanid sack of 614/615."
+
+  # --- Constantia (Cyprus), Nicosia, Rhodes ---
+  - period_id: constantia_cyprus_1_revolt
+    mint_id: constantia_cyprus
+    start_year: 610
+    end_year: 610
+    date_precision: exact
+    authority_group: usurper_autonomous
+    authority_label: "Revolt of the Heraclii"
+    metals: ["AE"]
+    officina_count: 1
+    status: mobile_emergency
+    citations: ["DOC II", "MIB II"]
+    notes: "Temporary base for Nicetas/Heraclius forces during the 610 revolt."
+
+  - period_id: constantia_cyprus_2_persian_war
+    mint_id: constantia_cyprus
+    start_year: 626
+    end_year: 629
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AE"]
+    officina_count: 1
+    status: mobile_emergency
+    citations: ["DOC II", "MIB III", "Hendy 1985"]
+    notes: "Reopened in Heraclius regnal years 17–19 (ΚΥΠΡ) to finance final campaigns against Sassanid Persia."
+
+  - period_id: nicosia_1_isaac_komnenos
+    mint_id: nicosia
+    start_year: 1184
+    end_year: 1191
+    date_precision: exact
+    authority_group: usurper_autonomous
+    authority_label: "Isaac Komnenos of Cyprus"
+    metals: ["EL", "BI", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC IV", "Hendy 1985", "Sear"]
+    notes: "Separatist Cypriot coinage until Richard I of England conquered the island in 1191."
+
+  - period_id: rhodes_1_gabalas_and_palaiologan
+    mint_id: rhodes
+    start_year: 1225
+    end_year: 1307
+    date_precision: circa
+    authority_group: usurper_autonomous
+    authority_label: "Gabalas Rulers / Later Imperial Rhodes"
+    metals: ["AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["Kasdagli 2018", "Hendy 1985"]
+    notes: "Autonomous copper issues of Leo and John Gabalas transitioning into late imperial issues under Andronikos II until Hospitaller conquest."
+
+  # --- Carthage, Carthagena, Constantina ---
+  - period_id: carthage_1_exarchate
+    mint_id: carthage
+    start_year: 533
+    end_year: 695
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire (Exarchate of Africa)"
+    metals: ["AV", "AR", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC I-II", "MIB", "Hendy 1985", "Sear"]
+    notes: "Major western tri-metallic mint from Justinian's Vandal War until evacuation to Sardinia ahead of the Umayyad capture (695–698)."
+
+  - period_id: carthagena_1_spania
+    mint_id: carthagena
+    start_year: 560
+    end_year: 624
+    date_precision: circa
+    authority_group: imperial
+    authority_label: "Byzantine Empire (Spania)"
+    metals: ["AV", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC I-II", "MIB", "Hendy 1985"]
+    notes: "Struck gold tremisses and small bronze in Byzantine southern Spain until the Visigothic conquest."
+
+  - period_id: constantina_numidia_1_disputed
+    mint_id: constantina_numidia
+    start_year: 540
+    end_year: 593
+    date_precision: circa
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AE"]
+    officina_count: null
+    status: dismissed
+    citations: ["DOC I", "Hendy 1985"]
+    notes: "Retained with status='dismissed' so legacy museum/shop records attributing 'CON' African coppers to Constantina still reconcile cleanly."
+
+  # --- Ravenna, Rome, Syracuse, Catania, Naples, Sardinia, Reggio, Perugia ---
+  - period_id: ravenna_1_exarchate
+    mint_id: ravenna
+    start_year: 540
+    end_year: 751
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire (Exarchate of Ravenna)"
+    metals: ["AV", "AR", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC I-III", "MIB", "Hendy 1985", "Sear"]
+    notes: "Premier Italian tri-metallic mint from Belisarius's capture until King Aistulf's Lombard conquest in 751."
+
+  - period_id: rome_1_imperial_papal
+    mint_id: rome
+    start_year: 540
+    end_year: 751
+    date_precision: circa
+    authority_group: imperial
+    authority_label: "Byzantine Empire / Autonomous Duchy of Rome"
+    metals: ["AV", "AR", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC I-III", "MIB", "Hendy 1985"]
+    notes: "Operated continuously in the imperial name from Justinian I until the mid-8th-century rupture with Byzantium."
+
+  - period_id: catania_1_early_sicily
+    mint_id: catania
+    start_year: 582
+    end_year: 629
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AV", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC I-II", "MIB", "Hendy 1985"]
+    notes: "Established under Maurice (582/583) for Sicilian decanummia/folles until 628/629."
+
+  - period_id: syracuse_1_sicily
+    mint_id: syracuse
+    start_year: 643
+    end_year: 878
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire (Theme of Sicily)"
+    metals: ["AV", "AR", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC II-III", "Hendy 1985", "Sear"]
+    notes: "Dominant western Byzantine mint after Carthage/Ravenna fell; struck large volumes of gold solidi and bronze folles until 878."
+
+  - period_id: naples_1_duchy
+    mint_id: naples
+    start_year: 661
+    end_year: 840
+    date_precision: circa
+    authority_group: imperial
+    authority_label: "Byzantine Empire / Duchy of Naples"
+    metals: ["AV", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC II-III", "Hendy 1985"]
+    notes: "Active from Constans II / Constantine IV through Theophilos, becoming progressively autonomous under local dukes."
+
+  - period_id: sardinia_1_carthage_successor
+    mint_id: sardinia
+    start_year: 695
+    end_year: 720
+    date_precision: circa
+    authority_group: imperial
+    authority_label: "Byzantine Empire (Sardinia)"
+    metals: ["AV", "AE"]
+    officina_count: null
+    status: confirmed
+    citations: ["DOC II-III", "Hendy 1985", "Morrisson"]
+    notes: "Direct successor to the Carthage mint transferred to Cagliari under Leontius, Tiberius III, Justinian II, Anastasius II, and Leo III."
+
+  - period_id: reggio_calabria_1_post_syracuse
+    mint_id: reggio_calabria
+    start_year: 878
+    end_year: 912
+    date_precision: circa
+    authority_group: imperial
+    authority_label: "Byzantine Empire (Calabria)"
+    metals: ["AV", "AE"]
+    officina_count: null
+    status: probable
+    citations: ["Prigent", "Morrisson", "DOC III"]
+    notes: "Short-lived mainland successor mint after the fall of Syracuse in 878, closed under Leo VI."
+
+  - period_id: perugia_1_disputed
+    mint_id: perugia
+    start_year: 552
+    end_year: 553
+    date_precision: exact
+    authority_group: imperial
+    authority_label: "Byzantine Empire"
+    metals: ["AE"]
+    officina_count: null
+    status: dismissed
+    citations: ["DOC I", "Hendy 1985"]
+    notes: "Retained with status='dismissed' for compatibility with older catalogs citing Perugia for 'P'-marked Justinianic copper."
