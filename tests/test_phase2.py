@@ -338,3 +338,29 @@ def test_flame_csv_import_and_qa_anomalies(seeded_project: ProjectPaths, tmp_pat
     assert qa.coverage["mint_mapped_pct"] == 100.0
     assert len(qa.out_of_period_anomalies) == 1
     assert qa.out_of_period_anomalies[0]["source_record_id"] == "G2"
+
+
+def test_met_museum_csv_importer(seeded_project: ProjectPaths, tmp_path: Path) -> None:
+    from byzcoins.connectors.met_museum import import_met_csv
+
+    met_csv = tmp_path / "MetObjects.csv"
+    met_csv.write_text(
+        "Object Number,Is Public Domain,Object ID,Department,Object Name,Title,Culture,Period,Reign,Object Date,Object Begin Date,Object End Date,Medium,Dimensions,Credit Line,City,Region,Classification,Link Resource\n"
+        "17.190.167,True,467431,Medieval Art,Histamenon,Histamenon of Constantine IX Monomachos (1042-55),Byzantine,,,1042-55,1042,1055,Gold,Overall: 1 1/8 x 1/16 in. (2.8 x 0.1 cm),Gift of J. Pierpont Morgan,Constantinople,,Coins,http://www.metmuseum.org/art/collection/search/467431\n"
+        "17.190.999,True,462704,Medieval Art,Solidus,Gold Solidus of Constantine II,Byzantine,,,337-361,337,361,Gold,(2.1 cm),Gift,Constantinople,,Coins,http://www.metmuseum.org/art/collection/search/462704\n"
+        "17.190.888,True,999999,Medieval Art,Coin pendant,Gold Pendant with Solidus,Byzantine,,,610-641,610,641,Gold,(3.0 cm),Gift,Constantinople,,Jewelry,http://www.metmuseum.org/art/collection/search/999999\n",
+        encoding="utf-8",
+    )
+    stats = import_met_csv(seeded_project, csv_path=met_csv)
+    assert stats.records_inserted == 1
+    assert stats.errors == 0
+    with open_db(seeded_project.coins_db) as conn:
+        row = conn.execute(
+            "SELECT mint_id, ruler_id, metal, denomination, diameter_mm FROM coin_records WHERE source_id = 'met_museum'"
+        ).fetchone()
+        assert row["mint_id"] == "constantinople"
+        assert row["ruler_id"] == "constantine_ix"
+        assert row["metal"] == "AV"
+        assert row["denomination"] == "Histamenon"
+        assert row["diameter_mm"] == pytest.approx(28.0)
+

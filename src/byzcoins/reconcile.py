@@ -137,6 +137,39 @@ _RULER_SYNONYMS: dict[str, str] = {
     "john viii": "john_viii",
     "constantine xi": "constantine_xi",
     "konstantin xi": "constantine_xi",
+    "constantinus vii": "constantine_vii",
+    "constantinus vii porphyrogenitus": "constantine_vii",
+    "konstantin vii porphyrogennetos": "constantine_vii",
+    "heraklonas": "heraklonas",
+    "heraclonas": "heraklonas",
+    "heraclius constantine": "constantine_iii",
+    "herakalios constantine": "constantine_iii",
+    "constantine iii": "constantine_iii",
+    "artabasdos": "artabasdos",
+    "artabasdus": "artabasdos",
+    "alexander": "alexander",
+    "alexandros": "alexander",
+    "zoe porphyrogenita": "zoe_porphyrogenita",
+    "zoe": "zoe_porphyrogenita",
+    "michael vi": "michael_vi",
+    "michael vi bringas": "michael_vi",
+    "michael vi stratiotikos": "michael_vi",
+    "eudokia makrembolitissa": "eudokia_makrembolitissa",
+    "eudocia makrembolitissa": "eudokia_makrembolitissa",
+    "isaac komnenos of cyprus": "isaac_komnenos_cyprus",
+    "issac komnenos of cyprus": "isaac_komnenos_cyprus",
+    "isaac of cyprus": "isaac_komnenos_cyprus",
+    "theodore komnenos doukas": "theodore_komnenos_doukas",
+    "theodore comnenus ducas": "theodore_komnenos_doukas",
+    "theodoros komnenos doukas": "theodore_komnenos_doukas",
+    "alexios ii of trebizond": "alexios_ii_trebizond",
+    "alexius ii of trebizond": "alexios_ii_trebizond",
+    "manuel iii of trebizond": "manuel_iii_trebizond",
+    "alexios iv of trebizond": "alexios_iv_trebizond",
+    "alexius iv of trebizond": "alexios_iv_trebizond",
+    "alexius ix": "alexios_iv_trebizond",
+    "anonymous follis": "anonymous_folles",
+    "anonymous folles": "anonymous_folles",
 }
 
 
@@ -279,6 +312,30 @@ def resolve_ruler(
     norm = normalize_token(cleaned)
     if not norm:
         return None
+
+    # 1b. Contextual anonymous folles (Classes A–N, c. 970–1092 CE) & Justin II's co-depicted empress Sophia
+    if norm == "anonymous" and (year is None or 960 <= year <= 1105):
+        row = conn.execute(
+            "SELECT ruler_id, name FROM emperors WHERE ruler_id = 'anonymous_folles'"
+        ).fetchone()
+        if row:
+            return RulerMatch(
+                ruler_id=row["ruler_id"],
+                ruler_name=row["name"],
+                match_type="alias",
+                confidence=0.95,
+            )
+    if norm == "sophia" and year is not None and 565 <= year <= 578:
+        row = conn.execute(
+            "SELECT ruler_id, name FROM emperors WHERE ruler_id = 'justin_ii'"
+        ).fetchone()
+        if row:
+            return RulerMatch(
+                ruler_id=row["ruler_id"],
+                ruler_name=row["name"],
+                match_type="alias",
+                confidence=0.90,
+            )
 
     # 2. Exact match against emperors.name
     all_emperors = conn.execute(

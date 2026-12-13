@@ -239,7 +239,7 @@ def parse_commercial_row(
         if mint_id is None and hit.mint_id:
             mint_id = hit.mint_id
             mint_certainty = "inferred_from_ref"
-        if ruler_id is None and hit.ruler_id:
+        if (ruler_id is None or ruler_id == "anonymous_folles") and hit.ruler_id:
             ruler_id = hit.ruler_id
         if metal is None and hit.metal:
             metal = hit.metal

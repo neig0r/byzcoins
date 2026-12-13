@@ -471,3 +471,105 @@ emperors:
     reign_end: 1453
     authority_group: imperial
     notes: "Struck rare emergency silver stavrata during the final siege of Constantinople (1453)."
+
+  - ruler_id: anonymous_folles
+    name: "Anonymous Folles (Classes A–N)"
+    dynasty: "Macedonian / Doukas / Komnenian"
+    reign_start: 970
+    reign_end: 1092
+    authority_group: imperial
+    notes: "Religious copper folles bearing Christ Pantokrator rather than an imperial portrait (John I through Alexios I, DOC III.2); struck at Constantinople."
+
+  - ruler_id: constantine_iii
+    name: "Constantine III (Heraclius Constantine)"
+    dynasty: "Heraclian"
+    reign_start: 641
+    reign_end: 641
+    authority_group: imperial
+    notes: "Co-emperor from 613 and sole senior emperor briefly in 641."
+
+  - ruler_id: heraklonas
+    name: "Heraklonas"
+    dynasty: "Heraclian"
+    reign_start: 641
+    reign_end: 641
+    authority_group: imperial
+    notes: "Co-emperor from 638 and briefly senior emperor in 641."
+
+  - ruler_id: artabasdos
+    name: "Artabasdos"
+    dynasty: "Isaurian (Usurper)"
+    reign_start: 742
+    reign_end: 743
+    authority_group: usurper_autonomous
+    notes: "Iconodule usurper who held Constantinople and struck rare gold solidi and silver miliaresia."
+
+  - ruler_id: alexander
+    name: "Alexander"
+    dynasty: "Macedonian"
+    reign_start: 912
+    reign_end: 913
+    authority_group: imperial
+    notes: "Brother of Leo VI; struck rare Constantinople solidi and folles."
+
+  - ruler_id: zoe_porphyrogenita
+    name: "Zoe & Theodora Porphyrogenita"
+    dynasty: "Macedonian"
+    reign_start: 1042
+    reign_end: 1042
+    authority_group: imperial
+    notes: "Joint empresses regnant in spring 1042; struck histamena at Constantinople."
+
+  - ruler_id: michael_vi
+    name: "Michael VI Bringas"
+    dynasty: "Macedonian / Transition"
+    reign_start: 1056
+    reign_end: 1057
+    authority_group: imperial
+
+  - ruler_id: eudokia_makrembolitissa
+    name: "Eudokia Makrembolitissa"
+    dynasty: "Doukas"
+    reign_start: 1067
+    reign_end: 1067
+    authority_group: imperial
+    notes: "Empress regent in 1067 between Constantine X and Romanos IV."
+
+  - ruler_id: isaac_komnenos_cyprus
+    name: "Isaac Komnenos of Cyprus"
+    dynasty: "Komnenian (Usurper)"
+    reign_start: 1184
+    reign_end: 1191
+    authority_group: usurper_autonomous
+    notes: "Autonomous ruler of Cyprus who struck electrum trachea, billon trachea, and copper tetartera at Nicosia."
+
+  - ruler_id: theodore_komnenos_doukas
+    name: "Theodore Komnenos Doukas"
+    dynasty: "Komnenos Doukas (Thessalonica)"
+    reign_start: 1224
+    reign_end: 1230
+    authority_group: successor_state
+    notes: "Ruler of Epiros and Emperor of Thessalonica (1224–1230)."
+
+  - ruler_id: alexios_ii_trebizond
+    name: "Alexios II Grand Komnenos"
+    dynasty: "Grand Komnenoi (Trebizond)"
+    reign_start: 1297
+    reign_end: 1330
+    authority_group: successor_state
+    notes: "Empire of Trebizond; struck silver aspers and copper folles."
+
+  - ruler_id: manuel_iii_trebizond
+    name: "Manuel III Grand Komnenos"
+    dynasty: "Grand Komnenoi (Trebizond)"
+    reign_start: 1390
+    reign_end: 1417
+    authority_group: successor_state
+
+  - ruler_id: alexios_iv_trebizond
+    name: "Alexios IV Grand Komnenos"
+    dynasty: "Grand Komnenoi (Trebizond)"
+    reign_start: 1417
+    reign_end: 1429
+    authority_group: successor_state
+

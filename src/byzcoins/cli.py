@@ -18,6 +18,7 @@ from byzcoins.connectors.commercial import import_commercial_file
 from byzcoins.connectors.ebay import sync_ebay
 from byzcoins.connectors.flame_csv import import_flame_csv, import_flame_xlsx
 from byzcoins.connectors.ikmk import IKMK_PORTALS, reparse_ikmk, sync_ikmk
+from byzcoins.connectors.met_museum import import_met_csv
 from byzcoins.connectors.nomisma_sparql import sync_nomisma_sparql
 from byzcoins.connectors.wildwinds import import_wildwinds_txt, sync_wildwinds
 from byzcoins.db import init_databases, open_db
@@ -415,6 +416,23 @@ def cmd_import_wildwinds(
     stats = import_wildwinds_txt(paths, txt_path=txt_path)
     console.print(
         f"[green]Wildwinds import complete (run #{stats.run_id}):[/green] "
+        f"fetched={stats.records_fetched:,}, inserted={stats.records_inserted:,}, "
+        f"updated={stats.records_updated:,}, unchanged={stats.records_unchanged:,}, errors={stats.errors}"
+    )
+
+
+@app.command("import-met")
+def cmd_import_met(
+    csv_path: Path = typer.Argument(..., help="Path to Met Open Access MetObjects.csv file."),
+    all_eras: bool = typer.Option(False, help="Do not restrict to 491–1465 CE."),
+    root: Optional[Path] = typer.Option(None, help="Override project root directory."),
+) -> None:
+    """Filter and import Byzantine coins from the Met Museum Open Access CC0 CSV."""
+    paths = _paths(root)
+    seed_curated_database(paths)
+    stats = import_met_csv(paths, csv_path=csv_path, byzantine_era_only=not all_eras)
+    console.print(
+        f"[green]Met Museum import complete (run #{stats.run_id}):[/green] "
         f"fetched={stats.records_fetched:,}, inserted={stats.records_inserted:,}, "
         f"updated={stats.records_updated:,}, unchanged={stats.records_unchanged:,}, errors={stats.errors}"
     )

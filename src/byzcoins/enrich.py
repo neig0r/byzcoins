@@ -166,4 +166,68 @@ def enrich_corpus_from_sear(
                 seen_coins.add(cid)
                 stats["coins_enriched"] += 1
 
+        # Pass 2: Offline ruler recovery against expanded emperors.yaml & synonyms
+        r_where = "WHERE ruler_id IS NULL AND ruler_raw IS NOT NULL"
+        r_params: list[Any] = []
+        if source_id:
+            r_where += " AND source_id = ?"
+            r_params.append(source_id)
+
+        from byzcoins.reconcile import resolve_ruler
+
+        emp_dates = {
+            r["ruler_id"]: (r["reign_start"], r["reign_end"])
+            for r in conn.execute("SELECT ruler_id, reign_start, reign_end FROM emperors").fetchall()
+        }
+        unmapped_rulers = conn.execute(
+            f"SELECT coin_id, ruler_raw, date_from, date_to FROM coin_records {r_where}",
+            r_params,
+        ).fetchall()
+        for row in unmapped_rulers:
+            d_from, d_to = row["date_from"], row["date_to"]
+            mid_y = (d_from + d_to) // 2 if (d_from is not None and d_to is not None) else d_from
+            rm = resolve_ruler(conn, str(row["ruler_raw"]), year=mid_y)
+            if rm is None:
+                continue
+            updates = ["ruler_id = ?"]
+            u_params: list[Any] = [rm.ruler_id]
+            stats["rulers_inferred"] += 1
+            if d_from is None and rm.ruler_id in emp_dates:
+                rs, re_ = emp_dates[rm.ruler_id]
+                updates.extend(["date_from = ?", "date_to = ?", "date_certainty = 'reign'"])
+                u_params.extend([rs, re_])
+                stats["dates_inferred"] += 1
+            u_params.append(int(row["coin_id"]))
+            conn.execute(
+                f"UPDATE coin_records SET {', '.join(updates)} WHERE coin_id = ?",
+                u_params,
+            )
+            if int(row["coin_id"]) not in seen_coins:
+                seen_coins.add(int(row["coin_id"]))
+                stats["coins_enriched"] += 1
+
+        # Pass 3: Attribute unattributed Class A–N Anonymous Folles (969–1095 CE, AE) to Constantinople (DOC III.2)
+        a_where = (
+            "WHERE ruler_id = 'anonymous_folles' AND mint_id IS NULL "
+            "AND (metal = 'AE' OR lower(COALESCE(denomination, '')) LIKE '%follis%') "
+            "AND (date_from IS NULL OR (date_from >= 960 AND date_from <= 1105))"
+        )
+        a_params: list[Any] = []
+        if source_id:
+            a_where += " AND source_id = ?"
+            a_params.append(source_id)
+        anon_rows = conn.execute(
+            f"SELECT coin_id FROM coin_records {a_where}", a_params
+        ).fetchall()
+        for row in anon_rows:
+            cid = int(row["coin_id"])
+            conn.execute(
+                "UPDATE coin_records SET mint_id = 'constantinople', mint_certainty = 'probable' WHERE coin_id = ?",
+                (cid,),
+            )
+            stats["mints_inferred"] += 1
+            if cid not in seen_coins:
+                seen_coins.add(cid)
+                stats["coins_enriched"] += 1
+
     return stats
