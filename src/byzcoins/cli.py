@@ -17,7 +17,7 @@ from byzcoins.connectors.cng import sync_cng
 from byzcoins.connectors.commercial import import_commercial_file
 from byzcoins.connectors.ebay import sync_ebay
 from byzcoins.connectors.flame_csv import import_flame_csv, import_flame_xlsx
-from byzcoins.connectors.ikmk import reparse_ikmk, sync_ikmk
+from byzcoins.connectors.ikmk import IKMK_PORTALS, reparse_ikmk, sync_ikmk
 from byzcoins.connectors.nomisma_sparql import sync_nomisma_sparql
 from byzcoins.connectors.wildwinds import import_wildwinds_txt, sync_wildwinds
 from byzcoins.db import init_databases, open_db
@@ -243,11 +243,12 @@ def cmd_resolve_ruler(
 @app.command("sync")
 def cmd_sync(
     source: str = typer.Argument(
-        ..., help="Source to sync incrementally: ans_mantis | ikmk | nomisma_lod | cng | wildwinds | ebay"
+        ...,
+        help="Source to sync incrementally: ans_mantis | ikmk | ikmk_vienna | ikmk_winterthur | numid | nomisma_lod | cng | wildwinds | ebay",
     ),
     limit: int = typer.Option(50, "--limit", "-n", help="Max records to process in this batch."),
     delay: Optional[float] = typer.Option(None, help="Polite delay in seconds (defaults to each source's robots.txt Crawl-delay)."),
-    workers: int = typer.Option(1, "--workers", "-w", help="Polite concurrent fetch workers (1–6, ans_mantis)."),
+    workers: int = typer.Option(1, "--workers", "-w", help="Polite concurrent fetch workers (1–6 ans_mantis; 1–4 ikmk/numid)."),
     resume: bool = typer.Option(True, "--resume/--from-start", help="Resume from saved watermark."),
     start_offset: Optional[int] = typer.Option(None, help="Explicit start offset override (ans_mantis)."),
     refresh: bool = typer.Option(False, help="Re-fetch records already present locally."),
@@ -275,10 +276,12 @@ def cmd_sync(
         if query:
             kwargs["query"] = query
         stats = sync_ans_mantis(paths, **kwargs)
-    elif source == "ikmk":
+    elif source in IKMK_PORTALS:
         kwargs = dict(
+            portal=source,
             limit=limit,
-            delay_s=delay if delay is not None else 0.25,
+            delay_s=delay if delay is not None else 0.2,
+            workers=workers,
             resume=resume,
             refresh_existing=refresh,
             on_progress=_prog,
@@ -329,7 +332,8 @@ def cmd_sync(
         stats = sync_ebay(paths, **kwargs)
     else:
         console.print(
-            f"[red]Unknown sync source '{source}'. Choose: ans_mantis, ikmk, nomisma_lod, cng, wildwinds, ebay.[/red]"
+            "[red]Unknown sync source "
+            f"'{source}'. Choose: ans_mantis, {', '.join(sorted(IKMK_PORTALS))}, nomisma_lod, cng, wildwinds, ebay.[/red]"
         )
         raise typer.Exit(code=1)
 
@@ -494,17 +498,21 @@ def cmd_dedupe(
 
 @app.command("reparse")
 def cmd_reparse(
-    source: str = typer.Argument(..., help="Archived source to re-parse offline: ans_mantis | ikmk"),
+    source: str = typer.Argument(
+        ..., help="Archived source to re-parse offline: ans_mantis | ikmk | ikmk_vienna | ikmk_winterthur | numid"
+    ),
     root: Optional[Path] = typer.Option(None, help="Override project root directory."),
 ) -> None:
     """Re-parse locally archived raw payloads offline without hitting upstream servers."""
     paths = _paths(root)
     if source == "ans_mantis":
         res = reparse_ans_mantis(paths)
-    elif source == "ikmk":
-        res = reparse_ikmk(paths)
+    elif source in IKMK_PORTALS:
+        res = reparse_ikmk(paths, portal=source)
     else:
-        console.print(f"[red]Offline reparse supports: ans_mantis, ikmk (got '{source}').[/red]")
+        console.print(
+            f"[red]Offline reparse supports: ans_mantis, {', '.join(sorted(IKMK_PORTALS))} (got '{source}').[/red]"
+        )
         raise typer.Exit(code=1)
     console.print(
         f"[green]Offline reparse ({source}):[/green] reparsed={res['reparsed']}, errors={res['errors']}"

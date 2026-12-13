@@ -247,6 +247,37 @@ def test_ikmk_parser_and_reparse(seeded_project: ProjectPaths) -> None:
 
     assert reparse_ikmk(seeded_project) == {"reparsed": 1, "errors": 0}
 
+    # Federation tests: ID-prefixed sequential pagination (Vienna) & federated cross-cabinet URLs (NUMiD)
+    from byzcoins.connectors.ikmk import extract_ikmk_page_items
+
+    vienna_html = (
+        "<a href='object?lang=en&id=ID127402'>A</a>"
+        "<a href='object?lang=en&id=ID81870'>B</a>"
+        "<li class='active'><a href='?lang=en&id=ID127402'>1</a></li>"
+        "<li><a href='?lang=en&id=ID82065'>2</a></li>"
+        "<li><a href='?lang=en&id=ID353256' aria-label='Next'>Next</a></li>"
+    )
+    v_items, v_nxt = extract_ikmk_page_items(vienna_html, base_url="https://www.ikmk.at")
+    assert [i.record_id for i in v_items] == ["ID127402", "ID81870"]
+    assert v_items[0].json_url == "https://www.ikmk.at/object?id=ID127402&download=json_ext"
+    assert v_nxt == "ID82065"  # sequential page 2, NOT skipping to page 6
+
+    numid_html = (
+        "<a href='https://ikmk.uni-freiburg.de/object?id=ID10614'>Freiburg</a>"
+        "<a href='https://archaeologie.uni-muenster.de/ikmk/object?id=ID3642'>Muenster</a>"
+        "<li class='active'><a href='?lang=en&id=ID39035'>5</a></li>"
+        "<li><a href='?lang=en&id=ID99999' aria-label='Next'>Next</a></li>"
+    )
+    n_items, n_nxt = extract_ikmk_page_items(
+        numid_html, base_url="https://numid.online", federated=True
+    )
+    assert [i.record_id for i in n_items] == [
+        "ikmk.uni-freiburg.de:ID10614",
+        "archaeologie.uni-muenster.de:ID3642",
+    ]
+    assert n_items[0].json_url == "https://ikmk.uni-freiburg.de/object?id=ID10614&download=json_ext"
+    assert n_nxt == "ID99999"
+
 
 def test_nomisma_sparql_binding_parser(seeded_project: ProjectPaths) -> None:
     binding = {

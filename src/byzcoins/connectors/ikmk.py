@@ -1,16 +1,20 @@
-"""Münzkabinett Berlin / IKMK live connector & JSON-IKMK parser.
+"""IKMK & NUMiD European Museum Federation live connector & JSON-IKMK parser.
 
-Uses the official `ikmk.smb.museum` session search (`quick_search?lang=en`) for cursor-paginated
-discovery and downloads canonical JSON-IKMK records (`object?id=<id>&download=json_ext`).
+Supports Münzkabinett Berlin (`ikmk`), Kunsthistorisches Museum Wien (`ikmk_vienna`),
+Münzkabinett Winterthur (`ikmk_winterthur`), and the 40+ German university cabinet
+NUMiD network (`numid`) via canonical JSON-IKMK (`object?id=<id>&download=json_ext`).
 """
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 import json
 import re
 import sqlite3
 import time
 from typing import Any, Callable
+from urllib.parse import parse_qs, urljoin, urlparse
 
 from byzcoins.config import ProjectPaths
 from byzcoins.connectors import fetch_url, make_http_client
@@ -38,29 +42,160 @@ SOURCE_ID = "ikmk"
 BASE_URL = "https://ikmk.smb.museum"
 DEFAULT_QUERY = "Byzanz"
 
-_OBJECT_ID_RE = re.compile(r"object\?(?:lang=en&amp;|lang=en&)?id=(\d+)")
+
+@dataclass(frozen=True)
+class IKMKPortal:
+    source_id: str
+    name: str
+    base_url: str
+    default_owner: str
+    license: str
+    notes: str
+    federated: bool = False
+
+
+IKMK_PORTALS: dict[str, IKMKPortal] = {
+    "ikmk": IKMKPortal(
+        source_id="ikmk",
+        name="Münzkabinett Berlin (IKMK)",
+        base_url="https://ikmk.smb.museum",
+        default_owner="Münzkabinett Berlin (IKMK)",
+        license="CC BY-SA 4.0 / Public Domain",
+        notes="Staatliche Museen zu Berlin interactive coin catalog (JSON-IKMK).",
+        federated=False,
+    ),
+    "ikmk_vienna": IKMKPortal(
+        source_id="ikmk_vienna",
+        name="Kunsthistorisches Museum Wien (IKMK)",
+        base_url="https://www.ikmk.at",
+        default_owner="Kunsthistorisches Museum Wien",
+        license="Open Access / CC BY-SA (KHM)",
+        notes="Münzkabinett des Kunsthistorischen Museums Wien Byzantine holdings (JSON-IKMK).",
+        federated=False,
+    ),
+    "ikmk_winterthur": IKMKPortal(
+        source_id="ikmk_winterthur",
+        name="Münzkabinett Winterthur (IKMK)",
+        base_url="https://www.ikmk-win.ch",
+        default_owner="Münzkabinett und Antikensammlung der Stadt Winterthur",
+        license="Open Access / CC BY-SA",
+        notes="Münzkabinett Winterthur Byzantine holdings (JSON-IKMK).",
+        federated=False,
+    ),
+    "numid": IKMKPortal(
+        source_id="numid",
+        name="NUMiD German University Coin Cabinets Network",
+        base_url="https://numid.online",
+        default_owner="NUMiD University Collection",
+        license="Open Access / CC BY-SA (varies by university cabinet)",
+        notes="Federated portal across 40+ German university coin cabinets (Freiburg, Münster, Tübingen, Göttingen, etc.) via JSON-IKMK.",
+        federated=True,
+    ),
+}
+
+
+@dataclass(frozen=True)
+class IKMKTrayItem:
+    record_id: str
+    raw_id: str
+    object_url: str
+    json_url: str
+
+
+_OBJECT_HREF_RE = re.compile(
+    r"href=['\"]((?:https?://[^'\"\s]+/)?object\?[^'\"\s]*id=([A-Za-z0-9_-]+)[^'\"\s]*)['\"]",
+    re.IGNORECASE,
+)
+_OBJECT_ID_RE = re.compile(r"object\?(?:lang=en&amp;|lang=en&)?id=([A-Za-z0-9_-]+)")
 _NEXT_LINK_RE = re.compile(
-    r"<a\s+href=['\"]\?lang=en(?:&amp;|&)id=(\d+)['\"][^>]*aria-label=['\"]Next['\"]",
+    r"<a\s+href=['\"]\?lang=en(?:&amp;|&)id=([A-Za-z0-9_-]+)['\"][^>]*aria-label=['\"]Next['\"]",
     re.IGNORECASE,
 )
-
-
 _ACTIVE_PAGE_RE = re.compile(
-    r"<li\s+class=['\"]active['\"]>\s*<a\s+href=['\"]\?lang=en(?:&amp;|&)id=\d+['\"]>(\d+)</a>",
+    r"<li\s+class=['\"]active['\"]>\s*<a\s+href=['\"]\?lang=en(?:&amp;|&)id=([A-Za-z0-9_-]+)['\"]>(\d+)</a>",
     re.IGNORECASE,
 )
+_PAG_LINK_RE = re.compile(
+    r"<a\s+href=['\"]\?lang=en(?:&amp;|&)id=([A-Za-z0-9_-]+)['\"]>(\d+)</a>",
+    re.IGNORECASE,
+)
+
+
+def _extract_next_cursor(
+    html: str,
+    first_cursor: str | None,
+    visited: set[str],
+) -> str | None:
+    active_m = _ACTIVE_PAGE_RE.search(html)
+    active_cursor = active_m.group(1) if active_m else None
+    active_page = int(active_m.group(2)) if active_m else None
+
+    seen_pnums: dict[int, str] = {}
+    for tid, pnum_str in _PAG_LINK_RE.findall(html):
+        seen_pnums.setdefault(int(pnum_str), tid)
+
+    skip = {c for c in (first_cursor, active_cursor) if c}
+
+    if active_page is not None:
+        for pnum in sorted(seen_pnums):
+            tid = seen_pnums[pnum]
+            if pnum > active_page and tid not in skip and tid not in visited:
+                return tid
+
+    next_m = _NEXT_LINK_RE.search(html)
+    if next_m and next_m.group(1) not in visited and next_m.group(1) not in skip:
+        return next_m.group(1)
+
+    for pnum in sorted(seen_pnums):
+        tid = seen_pnums[pnum]
+        if tid not in skip and tid not in visited:
+            return tid
+    return None
+
+
+def extract_ikmk_page_items(
+    html: str,
+    base_url: str = BASE_URL,
+    *,
+    federated: bool = False,
+    visited_cursors: set[str] | None = None,
+) -> tuple[list[IKMKTrayItem], str | None]:
+    """Extract unique tray items (including cross-cabinet federated URLs) and sequential next cursor."""
+    visited = visited_cursors or set()
+    seen: set[str] = set()
+    items: list[IKMKTrayItem] = []
+
+    for m in _OBJECT_HREF_RE.finditer(html):
+        href_raw = m.group(1).replace("&amp;", "&")
+        raw_id = m.group(2)
+        abs_url = urljoin(base_url.rstrip("/") + "/", href_raw)
+        parsed = urlparse(abs_url)
+        q = parse_qs(parsed.query)
+        oid = (q.get("id") or [raw_id])[0]
+        clean_obj_url = f"{parsed.scheme}://{parsed.netloc}{parsed.path}?id={oid}"
+        json_url = f"{clean_obj_url}&download=json_ext"
+        rec_id = f"{parsed.netloc}:{oid}" if federated else oid
+        if rec_id in seen:
+            continue
+        seen.add(rec_id)
+        items.append(
+            IKMKTrayItem(
+                record_id=rec_id,
+                raw_id=oid,
+                object_url=clean_obj_url,
+                json_url=json_url,
+            )
+        )
+
+    first_cursor = items[0].raw_id if items else None
+    next_cursor = _extract_next_cursor(html, first_cursor, visited)
+    return items, next_cursor
 
 
 def extract_ikmk_page_ids(
     html: str, visited_cursors: set[str] | None = None
 ) -> tuple[list[str], str | None]:
-    """Extract unique object IDs and the sequential next-page cursor ID from an IKMK tray page.
-
-    IKMK renders pagination in 5-page windows (e.g. 1..5) where `aria-label="Next"` jumps to the
-    next 5-page block (page 6). To visit every single page without skipping 4 out of 5 pages,
-    prefer the numbered page immediately following the active page, and fall back to `Next` only
-    at the end of a 5-page block.
-    """
+    """Extract unique object IDs and the sequential next-page cursor ID from an IKMK tray page."""
     visited = visited_cursors or set()
     seen: set[str] = set()
     ids: list[str] = []
@@ -69,37 +204,8 @@ def extract_ikmk_page_ids(
         if oid not in seen:
             seen.add(oid)
             ids.append(oid)
-
     first_id = ids[0] if ids else None
-    active_m = _ACTIVE_PAGE_RE.search(html)
-    active_page = int(active_m.group(1)) if active_m else None
-
-    pag_links = [
-        (int(pnum), target_id)
-        for target_id, pnum in re.findall(
-            r"<a\s+href=['\"]\?lang=en(?:&amp;|&)id=(\d+)['\"]>(\d+)</a>", html
-        )
-    ]
-    # Deduplicate and sort by page number ascending
-    seen_pnums: dict[int, str] = {}
-    for pnum, tid in pag_links:
-        seen_pnums.setdefault(pnum, tid)
-
-    if active_page is not None:
-        for pnum in sorted(seen_pnums):
-            tid = seen_pnums[pnum]
-            if pnum > active_page and tid != first_id and tid not in visited:
-                return ids, tid
-
-    next_m = _NEXT_LINK_RE.search(html)
-    if next_m and next_m.group(1) not in visited:
-        return ids, next_m.group(1)
-
-    for pnum in sorted(seen_pnums):
-        tid = seen_pnums[pnum]
-        if tid != first_id and tid not in visited:
-            return ids, tid
-    return ids, None
+    return ids, _extract_next_cursor(html, first_id, visited)
 
 
 def parse_ikmk_json(
@@ -107,13 +213,18 @@ def parse_ikmk_json(
     json_bytes: bytes,
     *,
     source_url: str | None = None,
+    source_id: str = SOURCE_ID,
+    record_id_override: str | None = None,
+    default_owner: str = "Münzkabinett Berlin (IKMK)",
+    base_url: str = BASE_URL,
 ) -> NormalizedCoin:
     """Parse an official IKMK JSON-IKMK (`download=json_ext`) object into a NormalizedCoin."""
     data: dict[str, Any] = json.loads(json_bytes.decode("utf-8"))
 
-    record_id = str(data.get("ikmk_mds_id") or data.get("ikmk_id") or "").strip()
+    raw_record_id = str(data.get("ikmk_mds_id") or data.get("ikmk_id") or "").strip()
+    record_id = (record_id_override or raw_record_id).strip()
     if not record_id:
-        raise ValueError("IKMK JSON missing ikmk_mds_id")
+        raise ValueError("IKMK JSON missing ikmk_mds_id / ikmk_id")
 
     title = str(data.get("title") or "").strip()
     date_from = parse_year_int(data.get("year_start"))
@@ -261,8 +372,8 @@ def parse_ikmk_json(
     catalog_refs = extract_catalog_refs([lit_raw]) if lit_raw else []
 
     owner_obj = data.get("owner") or {}
-    owner_name = (owner_obj.get("owner_name") or "Münzkabinett Berlin (IKMK)").strip()
-    inv_no = str(data.get("inventory_number") or record_id).strip()
+    owner_name = (owner_obj.get("owner_name") or default_owner).strip()
+    inv_no = str(data.get("inventory_number") or raw_record_id or record_id).strip()
 
     extra = {
         "title": title,
@@ -276,9 +387,9 @@ def parse_ikmk_json(
     extra = {k: v for k, v in extra.items() if v}
 
     return NormalizedCoin(
-        source_id=SOURCE_ID,
+        source_id=source_id,
         source_record_id=record_id,
-        source_url=source_url or data.get("permalink") or f"{BASE_URL}/object?id={record_id}",
+        source_url=source_url or data.get("permalink") or f"{base_url}/object?id={raw_record_id or record_id}",
         institution_or_dealer=owner_name,
         accession_or_lot_no=inv_no,
         mint_id=mint_id,
@@ -316,33 +427,108 @@ def _is_byzantine_era(coin: NormalizedCoin) -> bool:
     return True
 
 
+def _ensure_portal_source(conn: sqlite3.Connection, portal: IKMKPortal) -> None:
+    conn.execute(
+        """
+        INSERT OR IGNORE INTO sources (source_id, name, source_type, base_url, license, notes)
+        VALUES (?, ?, 'museum', ?, ?, ?)
+        """,
+        (portal.source_id, portal.name, portal.base_url, portal.license, portal.notes),
+    )
+
+
+def _fetch_ikmk_json_item(
+    client, item: IKMKTrayItem, delay_s: float
+) -> tuple[IKMKTrayItem, bytes, int, str | None, str | None]:
+    j_resp = fetch_url(client, item.json_url)
+    if delay_s > 0:
+        time.sleep(delay_s)
+    return (
+        item,
+        j_resp.content,
+        j_resp.status_code,
+        j_resp.headers.get("etag"),
+        j_resp.headers.get("last-modified"),
+    )
+
+
 def sync_ikmk(
     paths: ProjectPaths,
     *,
+    portal: str = SOURCE_ID,
     limit: int = 30,
     delay_s: float = 0.25,
+    workers: int = 1,
     resume: bool = True,
     refresh_existing: bool = False,
     query: str = DEFAULT_QUERY,
     byzantine_era_only: bool = True,
     on_progress: Callable[[int, int, str], None] | None = None,
 ) -> SyncStats:
-    """Incrementally fetch Byzantine coins from Münzkabinett Berlin (IKMK) via JSON-IKMK."""
+    """Incrementally fetch Byzantine coins from any IKMK / NUMiD federation portal via JSON-IKMK."""
+    if portal not in IKMK_PORTALS:
+        raise ValueError(f"Unknown IKMK portal {portal!r}; choose from {sorted(IKMK_PORTALS)}")
+    cfg = IKMK_PORTALS[portal]
+    workers = max(1, min(workers, 4))
+
     with open_db(paths.coins_db) as coins_conn, open_db(paths.raw_archive_db) as raw_conn:
-        run_id = start_ingestion_run(coins_conn, SOURCE_ID)
-        stats = SyncStats(run_id=run_id, source_id=SOURCE_ID)
-        start_cursor = get_source_watermark(coins_conn, SOURCE_ID) if resume else None
+        _ensure_portal_source(coins_conn, cfg)
+        run_id = start_ingestion_run(coins_conn, cfg.source_id)
+        stats = SyncStats(run_id=run_id, source_id=cfg.source_id)
+        start_cursor = get_source_watermark(coins_conn, cfg.source_id) if resume else None
         coins_conn.commit()
 
         status = "completed"
         error_msg: str | None = None
         seen_pages: set[str] = set()
 
+        def _ingest_item(
+            item: IKMKTrayItem,
+            content: bytes,
+            code: int,
+            etag: str | None,
+            last_mod: str | None,
+        ) -> None:
+            # Verify response is JSON (some partner cabinets may return HTML for disabled records)
+            if not content.lstrip().startswith(b"{"):
+                stats.errors += 1
+                return
+            coin = parse_ikmk_json(
+                coins_conn,
+                content,
+                source_url=item.object_url,
+                source_id=cfg.source_id,
+                record_id_override=item.record_id if cfg.source_id != SOURCE_ID else None,
+                default_owner=cfg.default_owner,
+                base_url=cfg.base_url,
+            )
+            if byzantine_era_only and not _is_byzantine_era(coin):
+                return
+            outcome = archive_and_upsert(
+                coins_conn,
+                raw_conn,
+                coin=coin,
+                raw_bytes=content,
+                content_type="application/json",
+                http_status=code,
+                http_etag=etag,
+                http_last_modified=last_mod,
+            )
+            stats.records_fetched += 1
+            if outcome == "inserted":
+                stats.records_inserted += 1
+            elif outcome == "updated":
+                stats.records_updated += 1
+            else:
+                stats.records_unchanged += 1
+            if on_progress:
+                on_progress(stats.records_fetched, limit, f"{outcome} {item.record_id}")
+
         try:
-            with make_http_client() as client:
+            with make_http_client(timeout_s=20.0) as client:
                 # 1. Establish search session with POST to quick_search
                 resp = client.post(
-                    f"{BASE_URL}/quick_search?lang=en",
+                    f"{cfg.base_url}/quick_search?lang=en",
                     data={"quick_search_value": query, "search_type": "quick_search"},
                 )
                 resp.raise_for_status()
@@ -350,60 +536,66 @@ def sync_ikmk(
                 # Jump directly to saved cursor page if resuming
                 if start_cursor:
                     seen_pages.add(start_cursor)
-                    resp = fetch_url(client, f"{BASE_URL}/tray?lang=en&id={start_cursor}")
+                    resp = fetch_url(client, f"{cfg.base_url}/tray?lang=en&id={start_cursor}")
 
                 pages_scanned = 0
                 max_pages = max(25, limit * 2)
                 while stats.records_fetched < limit and pages_scanned < max_pages:
                     pages_scanned += 1
-                    obj_ids, next_cursor = extract_ikmk_page_ids(resp.text, seen_pages)
-                    if not obj_ids:
-                        break
-                    seen_pages.add(obj_ids[0])
+                    active_m = _ACTIVE_PAGE_RE.search(resp.text)
+                    if active_m:
+                        seen_pages.add(active_m.group(1))
 
-                    for oid in obj_ids:
-                        if stats.records_fetched >= limit:
+                    items, next_cursor = extract_ikmk_page_items(
+                        resp.text,
+                        base_url=cfg.base_url,
+                        federated=cfg.federated,
+                        visited_cursors=seen_pages,
+                    )
+                    if not items:
+                        break
+                    seen_pages.add(items[0].raw_id)
+
+                    to_fetch: list[IKMKTrayItem] = []
+                    for item in items:
+                        if stats.records_fetched + len(to_fetch) >= limit:
                             break
                         if not refresh_existing and record_exists_with_source(
-                            coins_conn, SOURCE_ID, oid
+                            coins_conn, cfg.source_id, item.record_id
                         ):
                             stats.records_fetched += 1
                             stats.records_unchanged += 1
                             if on_progress:
-                                on_progress(stats.records_fetched, limit, f"skip {oid}")
+                                on_progress(stats.records_fetched, limit, f"skip {item.record_id}")
                             continue
+                        to_fetch.append(item)
 
-                        try:
-                            j_resp = fetch_url(
-                                client, f"{BASE_URL}/object?id={oid}&download=json_ext"
-                            )
-                            coin = parse_ikmk_json(coins_conn, j_resp.content)
-                            if byzantine_era_only and not _is_byzantine_era(coin):
-                                continue
-                            outcome = archive_and_upsert(
-                                coins_conn,
-                                raw_conn,
-                                coin=coin,
-                                raw_bytes=j_resp.content,
-                                content_type="application/json",
-                                http_status=j_resp.status_code,
-                                http_etag=j_resp.headers.get("etag"),
-                                http_last_modified=j_resp.headers.get("last-modified"),
-                            )
-                            stats.records_fetched += 1
-                            if outcome == "inserted":
-                                stats.records_inserted += 1
-                            elif outcome == "updated":
-                                stats.records_updated += 1
-                            else:
-                                stats.records_unchanged += 1
-                            if on_progress:
-                                on_progress(stats.records_fetched, limit, f"{outcome} {oid}")
-                        except Exception:
-                            stats.errors += 1
-
-                        if delay_s > 0:
-                            time.sleep(delay_s)
+                    if to_fetch:
+                        if workers == 1:
+                            for item in to_fetch:
+                                if stats.records_fetched >= limit:
+                                    break
+                                try:
+                                    _, content, code, etag, last_mod = _fetch_ikmk_json_item(
+                                        client, item, delay_s
+                                    )
+                                    _ingest_item(item, content, code, etag, last_mod)
+                                except Exception:
+                                    stats.errors += 1
+                        else:
+                            with ThreadPoolExecutor(max_workers=workers) as pool:
+                                futures = [
+                                    pool.submit(_fetch_ikmk_json_item, client, item, delay_s)
+                                    for item in to_fetch
+                                ]
+                                for fut in futures:
+                                    if stats.records_fetched >= limit:
+                                        break
+                                    try:
+                                        item, content, code, etag, last_mod = fut.result()
+                                        _ingest_item(item, content, code, etag, last_mod)
+                                    except Exception:
+                                        stats.errors += 1
 
                     coins_conn.commit()
                     raw_conn.commit()
@@ -413,7 +605,7 @@ def sync_ikmk(
                         stats.cursor_end = next_cursor
                         if stats.records_fetched >= limit:
                             break
-                        resp = fetch_url(client, f"{BASE_URL}/tray?lang=en&id={next_cursor}")
+                        resp = fetch_url(client, f"{cfg.base_url}/tray?lang=en&id={next_cursor}")
                     else:
                         break
         except Exception as exc:
@@ -427,8 +619,11 @@ def sync_ikmk(
     return stats
 
 
-def reparse_ikmk(paths: ProjectPaths) -> dict[str, int]:
-    """Re-parse all archived IKMK JSON-IKMK records offline from raw_archive.sqlite."""
+def reparse_ikmk(paths: ProjectPaths, *, portal: str = SOURCE_ID) -> dict[str, int]:
+    """Re-parse all archived IKMK / NUMiD JSON-IKMK records offline from raw_archive.sqlite."""
+    if portal not in IKMK_PORTALS:
+        raise ValueError(f"Unknown IKMK portal {portal!r}; choose from {sorted(IKMK_PORTALS)}")
+    cfg = IKMK_PORTALS[portal]
     counts = {"reparsed": 0, "errors": 0}
     with open_db(paths.coins_db) as coins_conn, open_db(paths.raw_archive_db) as raw_conn:
         rows = raw_conn.execute(
@@ -443,14 +638,22 @@ def reparse_ikmk(paths: ProjectPaths) -> dict[str, int]:
             ) latest ON latest.source_record_id = c.source_record_id AND latest.max_dt = c.fetched_at
             WHERE c.source_id = ?
             """,
-            (SOURCE_ID, SOURCE_ID),
+            (cfg.source_id, cfg.source_id),
         ).fetchall()
         for row in rows:
             raw_bytes = load_raw_payload(raw_conn, row["payload_sha256"])
             if not raw_bytes:
                 continue
             try:
-                coin = parse_ikmk_json(coins_conn, raw_bytes, source_url=row["source_url"])
+                coin = parse_ikmk_json(
+                    coins_conn,
+                    raw_bytes,
+                    source_url=row["source_url"],
+                    source_id=cfg.source_id,
+                    record_id_override=row["source_record_id"] if cfg.source_id != SOURCE_ID else None,
+                    default_owner=cfg.default_owner,
+                    base_url=cfg.base_url,
+                )
                 archive_and_upsert(
                     coins_conn,
                     raw_conn,

@@ -13,8 +13,8 @@ Local-first, incremental research database and timeline toolkit for Byzantine mi
   - Phase 3 Enrichment & Dedupe: `enrich.py` (Sear `SB` lookup + prose parser), `images.py` (400px WebP thumbnails + 64-bit `pHash`), `dedupe.py` (3-tier cross-source URL/catalog/metrology+pHash clustering).
   - Phase 4 Volume Analytics & Dashboard: `analytics.py` (aoristic temporal allocation, metal/source stratification, vectorized NumPy bootstrap 95% CIs, era benchmarks), `export_dashboard.py` (synchronized mint-share area chart, log-N strip, Mediterranean map, 3-way bias comparison, lifespan Gantt, and specimen drawer), `export_timeline.py`.
   - Connectors (`src/byzcoins/connectors/`):
-    - `ans_mantis.py` — Live incremental Atom + NUDS XML harvester for **ANS MANTIS**.
-    - `ikmk.py` — Live incremental session + JSON-IKMK harvester for **Münzkabinett Berlin (IKMK)**.
+    - `ans_mantis.py` — Live incremental Atom + bulk `apis/getNuds` XML harvester for **ANS MANTIS**.
+    - `ikmk.py` — Live incremental JSON-IKMK federation harvester for **Münzkabinett Berlin (`ikmk`)**, **KHM Wien (`ikmk_vienna`)**, **Münzkabinett Winterthur (`ikmk_winterthur`)**, and **NUMiD (`numid`, 40+ German university cabinets)**.
     - `nomisma_sparql.py` — Live **Nomisma.org SPARQL** LOD harvester.
     - `flame_csv.py` — Incremental **Princeton FLAME** `.xlsx` workbook and CSV importer.
     - `cng.py` — Live **Classical Numismatic Group (CNG)** auction lot harvester (`Crawl-delay: 10`).
@@ -30,8 +30,11 @@ uv run byzcoins seed
 uv run byzcoins validate
 
 # Incremental live harvesting (resumes automatically from saved watermarks)
-uv run byzcoins sync ans_mantis --limit 100 --workers 4
-uv run byzcoins sync ikmk --limit 50
+uv run byzcoins sync ans_mantis --limit 100
+uv run byzcoins sync ikmk --limit 100
+uv run byzcoins sync ikmk_vienna --limit 500 --workers 3
+uv run byzcoins sync ikmk_winterthur --limit 100
+uv run byzcoins sync numid --limit 1500 --workers 4
 uv run byzcoins sync nomisma_lod --limit 50
 uv run byzcoins sync cng --limit 100
 uv run byzcoins sync wildwinds --limit 100
