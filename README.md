@@ -4,9 +4,9 @@ Local-first, incremental research database, aoristic minting-volume analytics en
 
 ## Documentation & Prebuilt Exports
 
-- **[Data Sources & Coverage Inventory (`docs/DATA_SOURCES.md`)](docs/DATA_SOURCES.md)** — Full list of all **10 live ingested sources** (`37,683` clean records / `64,567` physical coins), **ready-to-run local/credentialed connectors** (`bnf`, `ebay`, `commercial_import`), and **evaluated sources not yet fetched** (`doaks.org`, `finds.org.uk`, `NOMISMATA`, Princeton, Harvard, post-750 excavation catalogs) with exact technical/access reasons.
+- **[Data Sources & Coverage Inventory (`docs/DATA_SOURCES.md`)](docs/DATA_SOURCES.md)** — Full list of all **10 live ingested sources** (`37,854` clean records / `64,738` physical coins), **ready-to-run local/credentialed connectors** (`bnf`, `ebay`, `commercial_import`), and **evaluated sources not yet fetched** (`doaks.org`, `finds.org.uk`, `NOMISMATA`, Princeton, Harvard, post-750 excavation catalogs) with exact technical/access reasons.
 - **[Dataset Rebuild & Reproduction Guide (`docs/REBUILD_GUIDE.md`)](docs/REBUILD_GUIDE.md)** — Complete step-by-step instructions, disk/runtime estimates, and copy-pasteable commands to rebuild `coins.sqlite`, `raw_archive.sqlite`, and the interactive dashboard from scratch or incrementally.
-- **[Interactive Dashboard (`docs/index.html`)](docs/index.html)** — Self-contained Phase 4 dashboard (10-year aoristic mint shares with 95% bootstrap CIs, log-N strip, Mediterranean map, 3-way Archaeological vs. Museum vs. Commercial bias check, lifespan Gantt, and specimen drawer) built from `36,335` dated clusters (`61,064` physical coins).
+- **[Interactive Dashboard (`docs/index.html`)](docs/index.html)** — Self-contained Phase 4 dashboard (10-year aoristic mint shares with 95% bootstrap CIs, log-N strip, Mediterranean map, 3-way Archaeological vs. Museum vs. Commercial bias check, lifespan Gantt, and specimen drawer) built from `36,506` dated clusters (`61,235` physical coins).
 
 ## Architecture (Phases 1–4)
 

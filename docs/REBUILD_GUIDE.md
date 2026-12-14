@@ -10,7 +10,7 @@ Because the SQLite operational database (`coins.sqlite`, ~77 MB), raw XML/JSON a
 - **Disk space:**
   - ~**160 MB** for the final SQLite databases (`coins.sqlite` + `raw_archive.sqlite`)
   - ~**340 MB** temporary space under `data/imports/` for `MetObjects.csv` (326 MB) and `FLAME-database-May-2024.xlsx` (12 MB)
-  - Optional: ~**350 MB** extra if you choose to cache WebP thumbnails for all `16,812` image URLs
+  - Optional: ~**350 MB** extra if you choose to cache WebP thumbnails for all `17,154` image URLs
 - **Total runtime:**
   - **Fast core rebuild (~10 minutes):** Curated registries + FLAME (40,571 coins) + Met CSV + ANS MANTIS (13,285) + IKMK Berlin/Vienna/Winterthur + NUMiD
   - **Full rebuild including CNG & Wildwinds (~75 minutes):** Adds CNG (`~17 min`, `Crawl-delay: 10`) and all 87 Wildwinds rulers (`~45 min`, `Crawl-delay: 30`)
@@ -72,14 +72,23 @@ Uses the official ANS bulk `apis/getNuds` REST endpoint (`25` full NUDS XML reco
 uv run byzcoins sync ans_mantis --from-start --limit 15000 --delay 0.1
 ```
 
-### 3b. IKMK & NUMiD European Museum Federation (~5–7 minutes)
-Harvests Münzkabinett Berlin (`380`), Kunsthistorisches Museum Wien (`49`), Münzkabinett Winterthur (`11`), and the 40+ German university cabinets in NUMiD (`950`):
+### 3b. IKMK & NUMiD European Museum Federation (~6–8 minutes)
+Harvests Münzkabinett Berlin (`525`), Kunsthistorisches Museum Wien (`51`), Münzkabinett Winterthur (`11`), and the 40+ German university cabinets in NUMiD (`974`), including post-1204 successor-state queries (`Trapezunt`, `Nikaia`, `Lateinisches Kaiserreich`, `Epirus`):
 
 ```bash
+# Core "Byzanz" passes across all 4 portals
 uv run byzcoins sync ikmk --from-start --limit 1000 --delay 0.15
 uv run byzcoins sync ikmk_winterthur --from-start --limit 100 --workers 2 --delay 0.15
 uv run byzcoins sync ikmk_vienna --from-start --limit 500 --workers 3 --delay 0.15
 uv run byzcoins sync numid --from-start --limit 1500 --workers 4 --delay 0.15
+
+# Post-1204 successor-state & Latin Empire passes (+171 museum coins: Trebizond, Magnesia, Nicaea, Thessalonica, Constantinople)
+uv run byzcoins sync ikmk --from-start --query "Trapezunt" --limit 300 --workers 4 --delay 0.15
+uv run byzcoins sync numid --from-start --query "Trapezunt" --limit 100 --workers 4 --delay 0.15
+uv run byzcoins sync numid --from-start --query "Nikaia" --limit 300 --workers 4 --delay 0.15
+uv run byzcoins sync numid --from-start --query "Lateinisches Kaiserreich" --limit 100 --workers 4 --delay 0.15
+uv run byzcoins sync numid --from-start --query "Epirus" --limit 300 --workers 4 --delay 0.15
+uv run byzcoins sync ikmk_vienna --from-start --query "Nikaia" --limit 100 --workers 3 --delay 0.15
 ```
 
 ### 3c. Nomisma.org Linked Open Data SPARQL (~20 seconds)

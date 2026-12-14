@@ -165,6 +165,8 @@ _RULER_SYNONYMS: dict[str, str] = {
     "alexios ii of trebizond": "alexios_ii_trebizond",
     "alexius ii of trebizond": "alexios_ii_trebizond",
     "manuel iii of trebizond": "manuel_iii_trebizond",
+    "manuel iii comnenus": "manuel_iii_trebizond",
+    "manuel iii komnenos": "manuel_iii_trebizond",
     "alexios iv of trebizond": "alexios_iv_trebizond",
     "alexius iv of trebizond": "alexios_iv_trebizond",
     "alexius ix": "alexios_iv_trebizond",
@@ -172,8 +174,11 @@ _RULER_SYNONYMS: dict[str, str] = {
     "latin rulers": "latin_rulers",
     "latin empire": "latin_rulers",
     "latin imitative": "latin_rulers",
+    "lateinisches kaiserreich": "latin_rulers",
     "theodore mankaphas": "theodore_mankaphas",
     "theodore mancaphas": "theodore_mankaphas",
+    "theodor von thessaloniki": "theodore_komnenos_doukas",
+    "theodorus angelus comnenus ducas": "theodore_komnenos_doukas",
     "manuel komnenos doukas": "manuel_komnenos_doukas",
     "manuel comnenus ducas": "manuel_komnenos_doukas",
     "john komnenos doukas": "john_komnenos_doukas",
@@ -186,6 +191,8 @@ _RULER_SYNONYMS: dict[str, str] = {
     "manuel i grand komnenos": "manuel_i_trebizond",
     "john ii of trebizond": "john_ii_trebizond",
     "john ii grand komnenos": "john_ii_trebizond",
+    "alexius ii comnenus": "alexios_ii_trebizond",
+    "alexios ii komnenos": "alexios_ii_trebizond",
     "basil of trebizond": "basil_trebizond",
     "alexios iii of trebizond": "alexios_iii_trebizond",
     "alexius iii of trebizond": "alexios_iii_trebizond",
@@ -358,12 +365,37 @@ def resolve_ruler(
                 confidence=0.90,
             )
 
+    def _disambiguate_rid(rid: str) -> str:
+        if year is None:
+            return rid
+        if rid == "justinian_ii_1" and year >= 705:
+            return "justinian_ii_2"
+        if rid == "manuel_i" and year >= 1230:
+            return "manuel_i_trebizond"
+        if rid == "john_ii" and year >= 1270:
+            return "john_ii_trebizond"
+        if rid == "alexios_iii" and year >= 1340:
+            return "alexios_iii_trebizond"
+        return rid
+
     # 2. Exact match against emperors.name
     all_emperors = conn.execute(
         "SELECT ruler_id, name, reign_start, reign_end FROM emperors"
     ).fetchall()
     for row in all_emperors:
         if normalize_token(row["name"]) == norm:
+            rid = _disambiguate_rid(row["ruler_id"])
+            if rid != row["ruler_id"]:
+                drow = conn.execute(
+                    "SELECT ruler_id, name FROM emperors WHERE ruler_id = ?", (rid,)
+                ).fetchone()
+                if drow:
+                    return RulerMatch(
+                        ruler_id=drow["ruler_id"],
+                        ruler_name=drow["name"],
+                        match_type="exact_name",
+                        confidence=0.98,
+                    )
             return RulerMatch(
                 ruler_id=row["ruler_id"],
                 ruler_name=row["name"],
@@ -371,11 +403,10 @@ def resolve_ruler(
                 confidence=0.98,
             )
 
-    # 3. Direct synonym lookup (handles German/Greek/Latin forms + Justinian II 2nd reign)
+    # 3. Direct synonym lookup (handles German/Greek/Latin forms + split reigns / Trebizond homonyms)
+
     if norm in _RULER_SYNONYMS:
-        rid = _RULER_SYNONYMS[norm]
-        if rid == "justinian_ii_1" and year is not None and year >= 705:
-            rid = "justinian_ii_2"
+        rid = _disambiguate_rid(_RULER_SYNONYMS[norm])
         row = conn.execute(
             "SELECT ruler_id, name FROM emperors WHERE ruler_id = ?", (rid,)
         ).fetchone()
@@ -391,13 +422,11 @@ def resolve_ruler(
     candidates: list[tuple[int, str]] = []
     for syn, rid in _RULER_SYNONYMS.items():
         if re.search(rf"\b{re.escape(syn)}\b", norm):
-            if rid == "justinian_ii_1" and year is not None and year >= 705:
-                rid = "justinian_ii_2"
-            candidates.append((len(syn), rid))
+            candidates.append((len(syn), _disambiguate_rid(rid)))
     for row in all_emperors:
         r_norm = normalize_token(row["name"])
         if len(r_norm) >= 5 and re.search(rf"\b{re.escape(r_norm)}\b", norm):
-            candidates.append((len(r_norm), row["ruler_id"]))
+            candidates.append((len(r_norm), _disambiguate_rid(row["ruler_id"])))
 
     if candidates:
         candidates.sort(reverse=True)

@@ -358,8 +358,52 @@ def test_cng_hygiene_officina_and_late_rulers(seeded_project: ProjectPaths) -> N
     # Despotate, Trebizond, Philadelphia & Latin Empire ruler reconciliation
     with open_db(seeded_project.coins_db) as conn:
         assert resolve_ruler(conn, "Theodore Comnenus-Ducas", year=1227).ruler_id == "theodore_komnenos_doukas"
+        assert resolve_ruler(conn, "Theodor von Thessaloniki", year=1227).ruler_id == "theodore_komnenos_doukas"
         assert resolve_ruler(conn, "Manuel Comnenus-Ducas", year=1233).ruler_id == "manuel_komnenos_doukas"
         assert resolve_ruler(conn, "Latin Rulers of Constantinople", year=1220).ruler_id == "latin_rulers"
+        assert resolve_ruler(conn, "Lateinisches Kaiserreich", year=1220).ruler_id == "latin_rulers"
         assert resolve_ruler(conn, "Theodore Mancaphas", year=1188).ruler_id == "theodore_mankaphas"
         assert resolve_ruler(conn, "Manuel I of Trebizond", year=1250).ruler_id == "manuel_i_trebizond"
+        # Homonymous Imperial vs. Trebizond rulers disambiguated by year
+        assert resolve_ruler(conn, "Johannes II.", year=1130).ruler_id == "john_ii"
+        assert resolve_ruler(conn, "Johannes II.", year=1285).ruler_id == "john_ii_trebizond"
+        assert resolve_ruler(conn, "Manuel I.", year=1160).ruler_id == "manuel_i"
+        assert resolve_ruler(conn, "Manuel I.", year=1250).ruler_id == "manuel_i_trebizond"
+        assert resolve_ruler(conn, "Alexios III.", year=1199).ruler_id == "alexios_iii"
+        assert resolve_ruler(conn, "Alexios III.", year=1360).ruler_id == "alexios_iii_trebizond"
+
+    # IKMK broad successor-state search hygiene filter
+    from byzcoins.connectors.ikmk import _is_byzantine_era
+    from byzcoins.ingest import NormalizedCoin
+
+    assert not _is_byzantine_era(
+        NormalizedCoin(
+            source_id="ikmk",
+            source_record_id="geo-1",
+            date_from=1280,
+            date_to=1297,
+            metal="AR",
+            extra={"title": "Georgien: Nachahmung Trapezunt"},
+        )
+    )
+    assert not _is_byzantine_era(
+        NormalizedCoin(
+            source_id="ikmk",
+            source_record_id="seal-1",
+            date_from=1050,
+            date_to=1100,
+            metal="PB",
+            extra={"title": "Byzanz: Siegel"},
+        )
+    )
+    assert _is_byzantine_era(
+        NormalizedCoin(
+            source_id="ikmk",
+            source_record_id="treb-1",
+            date_from=1280,
+            date_to=1297,
+            metal="AR",
+            extra={"title": "Trapezunt: Johannes II."},
+        )
+    )
 

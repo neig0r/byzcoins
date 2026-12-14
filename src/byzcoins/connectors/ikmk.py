@@ -418,11 +418,49 @@ def parse_ikmk_json(
     )
 
 
+_IKMK_NON_BYZ_RE = re.compile(
+    r"\b(?:ottoman|osman|seljuk|seldschuk|islam|umayyad|abbasid|mamluk|ayyubid|"
+    r"artuqid|zangid|venedig|venice|venetian|genua|genoa|frankreich|france|"
+    r"deutsch|germany|england|papst|pope|ungarn|hungary|sasanid|sassanid|parth)\b",
+    re.IGNORECASE,
+)
+
+
+_IKMK_NON_BYZ_PREFIX_RE = re.compile(
+    r"^\s*(?:georgien|osman|ottoman|seldschuk|seljuk|venedig|genua|serbien|bulgarien|"
+    r"ungarn|frankreich|deutschland|italien|spanien|england|russland|polen|böhmen|"
+    r"kirchenstaat|zypern:\s*lusignan|jerusalem:\s*königreich|antiochia:\s*fürstentum|"
+    r"tripolis:\s*grafschaft|achaja|athen:\s*herzogtum|armenia|armenien|kilikien)\b",
+    re.IGNORECASE,
+)
+
+
 def _is_byzantine_era(coin: NormalizedCoin) -> bool:
-    """Filter out pre-Byzantine Roman coins (e.g. Aelia Eudocia 423 CE) that match 'Byzanz' search."""
+    """Filter out pre-Byzantine Roman/Greek and non-Byzantine medieval coins in broad IKMK searches."""
+    if coin.date_from is None and coin.date_to is None:
+        return False
     if coin.date_to is not None and coin.date_to < 491:
         return False
     if coin.date_from is not None and coin.date_from > 1465:
+        return False
+    if coin.metal == "PB":
+        return False
+    title_str = str(coin.extra.get("title") or "")
+    if _IKMK_NON_BYZ_PREFIX_RE.search(title_str):
+        return False
+    blob = " ".join(
+        str(x or "")
+        for x in (
+            title_str,
+            coin.extra.get("period"),
+            coin.ruler_raw,
+        )
+    )
+    if _IKMK_NON_BYZ_RE.search(blob) and not re.search(
+        r"byzanz|byzant|trapezunt|trebizond|nikaia|nicaea|lateinisch|komnen|laskaris|vatatzes|palaiolog",
+        blob,
+        re.IGNORECASE,
+    ):
         return False
     return True
 
