@@ -1,10 +1,16 @@
 # byzcoins — Byzantine Mints & Coinage Research Corpus
 
-Local-first, incremental research database and timeline toolkit for Byzantine mints (498–1453 CE, plus post-1204 successor states).
+Local-first, incremental research database, aoristic minting-volume analytics engine, and interactive timeline toolkit for Byzantine mints (`498–1453 CE`, plus post-1204 successor states up to `1461 CE`).
+
+## Documentation & Prebuilt Exports
+
+- **[Data Sources & Coverage Inventory (`docs/DATA_SOURCES.md`)](docs/DATA_SOURCES.md)** — Full list of all **10 live ingested sources** (`37,683` clean records / `64,567` physical coins), **ready-to-run local/credentialed connectors** (`bnf`, `ebay`, `commercial_import`), and **evaluated sources not yet fetched** (`doaks.org`, `finds.org.uk`, `NOMISMATA`, Princeton, Harvard, post-750 excavation catalogs) with exact technical/access reasons.
+- **[Dataset Rebuild & Reproduction Guide (`docs/REBUILD_GUIDE.md`)](docs/REBUILD_GUIDE.md)** — Complete step-by-step instructions, disk/runtime estimates, and copy-pasteable commands to rebuild `coins.sqlite`, `raw_archive.sqlite`, and the interactive dashboard from scratch or incrementally.
+- **[Interactive Dashboard (`docs/index.html`)](docs/index.html)** — Self-contained Phase 4 dashboard (10-year aoristic mint shares with 95% bootstrap CIs, log-N strip, Mediterranean map, 3-way Archaeological vs. Museum vs. Commercial bias check, lifespan Gantt, and specimen drawer) built from `36,335` dated clusters (`61,064` physical coins).
 
 ## Architecture (Phases 1–4)
 
-- **`data/curated/`**: Version-controlled YAML registries for 34 Byzantine mints (`mints.yaml`), 47 discontinuous operating intervals (`mint_periods.yaml`), 62 emperors/dynasties (`emperors.yaml`), 13 major monetary/geopolitical shocks (`historical_events.yaml`), and Sear catalog ranges (`sear_catalog.yaml`).
+- **`data/curated/`**: Version-controlled YAML registries for **34** Byzantine mints (`mints.yaml`), **47** discontinuous operating intervals (`mint_periods.yaml`), **85** emperors/usurpers/successor rulers (`emperors.yaml`), **13** major monetary/geopolitical shocks (`historical_events.yaml`), and Sear catalog ranges (`sear_catalog.yaml`).
 - **`sql/`**:
   - `001_initial_schema.sql` → `data/storage/coins.sqlite` (normalized operational store with FTS5 search, ingestion runs, watermarks, catalog references, images, and 3-tier deduplication clusters).
   - `001_raw_archive_schema.sql` → `data/storage/raw_archive.sqlite` (separate zlib-compressed, SHA-256 deduplicated archive of upstream XML/JSON responses).
