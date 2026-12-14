@@ -318,3 +318,48 @@ def test_cng_wildwinds_html_and_ebay_parsers(seeded_project: ProjectPaths) -> No
         c_eb = parse_commercial_row(conn, ebay_row, row_index=1, source_id="ebay", sear_index=sear_index)
         assert c_eb.mint_id == "constantinople" and c_eb.ruler_id == "heraclius"
         assert c_eb.metal == "AE" and c_eb.weight_g == pytest.approx(11.2) and c_eb.price_usd == pytest.approx(68.50)
+
+
+def test_cng_hygiene_officina_and_late_rulers(seeded_project: ProjectPaths) -> None:
+    from byzcoins.connectors.cng import _is_single_byzantine_coin
+    from byzcoins.parsing import extract_officina, normalize_metal
+    from byzcoins.reconcile import resolve_ruler
+
+    # Unicode Æ ligature used throughout CNG titles
+    assert normalize_metal("Maurice Tiberius. 582-602. Æ Follis") == "AE"
+
+    # Officina extraction across MANTIS prefix, exergue, reverse legend, and prose
+    assert extract_officina(mintmark_raw="Gamma:CON") == "Γ"
+    assert extract_officina(mintmark_raw="NIKOB") == "B"
+    assert extract_officina(reverse_legend="VICTORIA AVGGG delta") == "Δ"
+    assert extract_officina(prose="Constantinople mint, Officina E, Year 14") == "Ε"
+    assert extract_officina(reverse_legend="VICTORIA AVGU I") == "I"
+
+    # CNG noise rejection vs real coin acceptance
+    noise_titles = [
+        "Grierson, Philip. Byzantine Coins. (Berkeley, CA, 1982).",
+        "Terracotta “True Cross” Pilgrim Relic Token. Byzantine, circa 7th century AD.",
+        "OIL LAMP. Holyland. Byzantine Period. 6th-9th Cent. CE.",
+        "BYZANTINE. Lot of fifteen (15) bronze issues.",
+        "Artuqids of Mardin. Najm al-Din Alpi. AH 547-572. Æ Dirham (29mm, 11.2g).",
+        "WITHDRAWN",
+    ]
+    for title in noise_titles:
+        assert not _is_single_byzantine_coin({}, {"title": title, "description": title})
+
+    assert _is_single_byzantine_coin(
+        {},
+        {
+            "title": "Latin Rulers of Constantinople. 1204-1261. Æ Trachy (18mm, 0.81 g, 6h).",
+            "description": "Constantinople mint. DOC 30.",
+        },
+    )
+
+    # Despotate, Trebizond, Philadelphia & Latin Empire ruler reconciliation
+    with open_db(seeded_project.coins_db) as conn:
+        assert resolve_ruler(conn, "Theodore Comnenus-Ducas", year=1227).ruler_id == "theodore_komnenos_doukas"
+        assert resolve_ruler(conn, "Manuel Comnenus-Ducas", year=1233).ruler_id == "manuel_komnenos_doukas"
+        assert resolve_ruler(conn, "Latin Rulers of Constantinople", year=1220).ruler_id == "latin_rulers"
+        assert resolve_ruler(conn, "Theodore Mancaphas", year=1188).ruler_id == "theodore_mankaphas"
+        assert resolve_ruler(conn, "Manuel I of Trebizond", year=1250).ruler_id == "manuel_i_trebizond"
+

@@ -573,3 +573,80 @@ emperors:
     reign_end: 1429
     authority_group: successor_state
 
+  - ruler_id: latin_rulers
+    name: "Latin Rulers of Constantinople"
+    dynasty: "Latin Empire"
+    reign_start: 1204
+    reign_end: 1261
+    authority_group: latin_imitative
+    notes: "Crusader Latin Empire billon trachea imitating Komnenian/Angeloi types struck at Constantinople and Thessalonica."
+
+  - ruler_id: theodore_mankaphas
+    name: "Theodore Mankaphas"
+    dynasty: "Usurper (Philadelphia)"
+    reign_start: 1188
+    reign_end: 1189
+    authority_group: usurper_autonomous
+    notes: "Rebellious ruler in Philadelphia (Lydia) who struck silver/billon trachea (1188–1189 & 1204–1205)."
+
+  - ruler_id: manuel_komnenos_doukas
+    name: "Manuel Komnenos Doukas"
+    dynasty: "Komnenos Doukas (Thessalonica)"
+    reign_start: 1230
+    reign_end: 1237
+    authority_group: successor_state
+    notes: "Despot of Thessalonica (1230–1237); struck billon trachea and copper tetartera."
+
+  - ruler_id: john_komnenos_doukas
+    name: "John Komnenos Doukas"
+    dynasty: "Komnenos Doukas (Thessalonica)"
+    reign_start: 1237
+    reign_end: 1244
+    authority_group: successor_state
+    notes: "Emperor and Despot of Thessalonica (1237–1244)."
+
+  - ruler_id: michael_ii_epiros
+    name: "Michael II Komnenos Doukas"
+    dynasty: "Komnenos Doukas (Epiros)"
+    reign_start: 1230
+    reign_end: 1268
+    authority_group: successor_state
+    notes: "Despot of Epiros; struck billon trachea at Arta."
+
+  - ruler_id: john_i_trebizond
+    name: "John I Axouchos"
+    dynasty: "Grand Komnenoi (Trebizond)"
+    reign_start: 1235
+    reign_end: 1238
+    authority_group: successor_state
+
+  - ruler_id: manuel_i_trebizond
+    name: "Manuel I Grand Komnenos"
+    dynasty: "Grand Komnenoi (Trebizond)"
+    reign_start: 1238
+    reign_end: 1263
+    authority_group: successor_state
+    notes: "Major issuer of Trebizond silver aspers."
+
+  - ruler_id: john_ii_trebizond
+    name: "John II Grand Komnenos"
+    dynasty: "Grand Komnenoi (Trebizond)"
+    reign_start: 1280
+    reign_end: 1297
+    authority_group: successor_state
+
+  - ruler_id: basil_trebizond
+    name: "Basil Grand Komnenos"
+    dynasty: "Grand Komnenoi (Trebizond)"
+    reign_start: 1332
+    reign_end: 1340
+    authority_group: successor_state
+
+  - ruler_id: alexios_iii_trebizond
+    name: "Alexios III Grand Komnenos"
+    dynasty: "Grand Komnenoi (Trebizond)"
+    reign_start: 1349
+    reign_end: 1390
+    authority_group: successor_state
+
+

@@ -364,3 +364,62 @@ def test_met_museum_csv_importer(seeded_project: ProjectPaths, tmp_path: Path) -
         assert row["denomination"] == "Histamenon"
         assert row["diameter_mm"] == pytest.approx(28.0)
 
+
+def test_bnf_sru_parser_and_import(seeded_project: ProjectPaths, tmp_path: Path) -> None:
+    from byzcoins.connectors.bnf import import_bnf_sru_xml, parse_bnf_sru_page
+
+    sru_xml = """<?xml version="1.0" encoding="UTF-8"?>
+<srw:searchRetrieveResponse xmlns:srw="http://www.loc.gov/zing/srw/"
+    xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+    xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <srw:numberOfRecords>2</srw:numberOfRecords>
+  <srw:records>
+    <srw:record>
+      <srw:recordData>
+        <oai_dc:dc>
+          <dc:identifier>https://gallica.bnf.fr/ark:/12148/btv1b10412345z</dc:identifier>
+          <dc:title>Monnaie : Solidus, or, Constantinople, Héraclius (610-641)</dc:title>
+          <dc:creator>Heraclius (empereur byzantin ; 0575?-0641)</dc:creator>
+          <dc:date>610-641</dc:date>
+          <dc:format>or ; 4,42 g ; 21 mm ; 6 h</dc:format>
+          <dc:coverage>Constantinople</dc:coverage>
+          <dc:description>Réf. DOC II 13a ; SB 738</dc:description>
+        </oai_dc:dc>
+      </srw:recordData>
+    </srw:record>
+    <srw:record>
+      <srw:recordData>
+        <oai_dc:dc>
+          <dc:identifier>https://catalogue.bnf.fr/ark:/12148/cb99999999x</dc:identifier>
+          <dc:title>Sceau en plomb byzantin</dc:title>
+          <dc:date>1050-1080</dc:date>
+          <dc:format>plomb ; 12,5 g ; 26 mm</dc:format>
+        </oai_dc:dc>
+      </srw:recordData>
+    </srw:record>
+  </srw:records>
+</srw:searchRetrieveResponse>"""
+    xml_path = tmp_path / "bnf_sru.xml"
+    xml_path.write_text(sru_xml, encoding="utf-8")
+
+    total, blocks = parse_bnf_sru_page(xml_path.read_bytes())
+    assert total == 2
+    assert len(blocks) == 2
+
+    stats = import_bnf_sru_xml(seeded_project, xml_path=xml_path)
+    # Lead seal (plomb / PB) filtered out cleanly; solidus imported
+    assert stats.records_inserted == 1
+    assert stats.errors == 0
+    with open_db(seeded_project.coins_db) as conn:
+        row = conn.execute(
+            "SELECT mint_id, ruler_id, metal, denomination, weight_g, diameter_mm, die_axis_deg FROM coin_records WHERE source_id = 'bnf'"
+        ).fetchone()
+        assert row["mint_id"] == "constantinople"
+        assert row["ruler_id"] == "heraclius"
+        assert row["metal"] == "AV"
+        assert row["denomination"] == "Solidus"
+        assert row["weight_g"] == pytest.approx(4.42)
+        assert row["diameter_mm"] == pytest.approx(21.0)
+        assert row["die_axis_deg"] == 180
+
+

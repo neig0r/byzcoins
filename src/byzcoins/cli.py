@@ -13,7 +13,8 @@ from rich.table import Table
 from byzcoins.analytics import compute_aoristic_series, compute_era_benchmarks, load_deduplicated_specimens
 from byzcoins.config import ProjectPaths
 from byzcoins.connectors.ans_mantis import reparse_ans_mantis, sync_ans_mantis
-from byzcoins.connectors.cng import sync_cng
+from byzcoins.connectors.bnf import import_bnf_sru_xml, sync_bnf
+from byzcoins.connectors.cng import reparse_cng, sync_cng
 from byzcoins.connectors.commercial import import_commercial_file
 from byzcoins.connectors.ebay import sync_ebay
 from byzcoins.connectors.flame_csv import import_flame_csv, import_flame_xlsx
@@ -245,9 +246,10 @@ def cmd_resolve_ruler(
 def cmd_sync(
     source: str = typer.Argument(
         ...,
-        help="Source to sync incrementally: ans_mantis | ikmk | ikmk_vienna | ikmk_winterthur | numid | nomisma_lod | cng | wildwinds | ebay",
+        help="Source to sync incrementally: ans_mantis | ikmk | ikmk_vienna | ikmk_winterthur | numid | bnf | nomisma_lod | cng | wildwinds | ebay",
     ),
     limit: int = typer.Option(50, "--limit", "-n", help="Max records to process in this batch."),
+    max_rulers: int = typer.Option(15, "--max-rulers", help="Max ruler pages per batch (wildwinds)."),
     delay: Optional[float] = typer.Option(None, help="Polite delay in seconds (defaults to each source's robots.txt Crawl-delay)."),
     workers: int = typer.Option(1, "--workers", "-w", help="Polite concurrent fetch workers (1–6 ans_mantis; 1–4 ikmk/numid)."),
     resume: bool = typer.Option(True, "--resume/--from-start", help="Resume from saved watermark."),
@@ -290,6 +292,17 @@ def cmd_sync(
         if query:
             kwargs["query"] = query
         stats = sync_ikmk(paths, **kwargs)
+    elif source == "bnf":
+        kwargs = dict(
+            limit=limit,
+            delay_s=delay if delay is not None else 0.5,
+            resume=resume,
+            refresh_existing=refresh,
+            on_progress=_prog,
+        )
+        if query:
+            kwargs["query"] = query
+        stats = sync_bnf(paths, **kwargs)
     elif source == "nomisma_lod":
         stats = sync_nomisma_sparql(
             paths,
@@ -312,6 +325,7 @@ def cmd_sync(
     elif source == "wildwinds":
         kwargs = dict(
             limit=limit,
+            max_rulers=max_rulers,
             delay_s=delay if delay is not None else 30.5,
             resume=resume,
             refresh_existing=refresh,
@@ -334,7 +348,7 @@ def cmd_sync(
     else:
         console.print(
             "[red]Unknown sync source "
-            f"'{source}'. Choose: ans_mantis, {', '.join(sorted(IKMK_PORTALS))}, nomisma_lod, cng, wildwinds, ebay.[/red]"
+            f"'{source}'. Choose: ans_mantis, {', '.join(sorted(IKMK_PORTALS))}, bnf, nomisma_lod, cng, wildwinds, ebay.[/red]"
         )
         raise typer.Exit(code=1)
 
@@ -438,6 +452,22 @@ def cmd_import_met(
     )
 
 
+@app.command("import-bnf")
+def cmd_import_bnf(
+    xml_path: Path = typer.Argument(..., help="Path to a saved BnF SRU 1.2 XML response file."),
+    root: Optional[Path] = typer.Option(None, help="Override project root directory."),
+) -> None:
+    """Import Byzantine coins from a locally saved BnF Catalogue Général / Gallica SRU XML file."""
+    paths = _paths(root)
+    seed_curated_database(paths)
+    stats = import_bnf_sru_xml(paths, xml_path=xml_path)
+    console.print(
+        f"[green]BnF SRU XML import complete (run #{stats.run_id}):[/green] "
+        f"fetched={stats.records_fetched:,}, inserted={stats.records_inserted:,}, "
+        f"updated={stats.records_updated:,}, unchanged={stats.records_unchanged:,}, errors={stats.errors}"
+    )
+
+
 @app.command("enrich")
 def cmd_enrich(
     source: Optional[str] = typer.Option(None, help="Restrict Sear SB enrichment to one source_id."),
@@ -517,7 +547,7 @@ def cmd_dedupe(
 @app.command("reparse")
 def cmd_reparse(
     source: str = typer.Argument(
-        ..., help="Archived source to re-parse offline: ans_mantis | ikmk | ikmk_vienna | ikmk_winterthur | numid"
+        ..., help="Archived source to re-parse offline: ans_mantis | ikmk | ikmk_vienna | ikmk_winterthur | numid | cng"
     ),
     root: Optional[Path] = typer.Option(None, help="Override project root directory."),
 ) -> None:
@@ -527,13 +557,16 @@ def cmd_reparse(
         res = reparse_ans_mantis(paths)
     elif source in IKMK_PORTALS:
         res = reparse_ikmk(paths, portal=source)
+    elif source == "cng":
+        res = reparse_cng(paths)
     else:
         console.print(
-            f"[red]Offline reparse supports: ans_mantis, {', '.join(sorted(IKMK_PORTALS))} (got '{source}').[/red]"
+            f"[red]Offline reparse supports: ans_mantis, {', '.join(sorted(IKMK_PORTALS))}, cng (got '{source}').[/red]"
         )
         raise typer.Exit(code=1)
+    purged_str = f", purged_noise={res['purged_noise']}" if "purged_noise" in res else ""
     console.print(
-        f"[green]Offline reparse ({source}):[/green] reparsed={res['reparsed']}, errors={res['errors']}"
+        f"[green]Offline reparse ({source}):[/green] reparsed={res['reparsed']}{purged_str}, errors={res['errors']}"
     )
 
 

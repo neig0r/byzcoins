@@ -230,4 +230,50 @@ def enrich_corpus_from_sear(
                 seen_coins.add(cid)
                 stats["coins_enriched"] += 1
 
+        # Pass 4: Extract canonical Byzantine officina letters (A–I) into extra_json['officina']
+        import json as _json
+        from byzcoins.parsing import extract_officina
+
+        stats["officinae_extracted"] = 0
+        o_where = (
+            "WHERE json_extract(COALESCE(extra_json, '{}'), '$.officina') IS NULL "
+            "AND (mintmark_raw IS NOT NULL OR reverse_legend IS NOT NULL "
+            "OR COALESCE(extra_json, '') LIKE '%officina%' OR COALESCE(extra_json, '') LIKE '%Officina%')"
+        )
+        o_params: list[Any] = []
+        if source_id:
+            o_where += " AND source_id = ?"
+            o_params.append(source_id)
+        off_rows = conn.execute(
+            f"SELECT coin_id, mintmark_raw, reverse_legend, extra_json FROM coin_records {o_where}",
+            o_params,
+        ).fetchall()
+        for row in off_rows:
+            extra_obj = {}
+            if row["extra_json"]:
+                try:
+                    extra_obj = _json.loads(row["extra_json"])
+                except Exception:
+                    extra_obj = {}
+            prose_hint = " ".join(
+                str(extra_obj.get(k) or "") for k in ("title", "description", "comment")
+            ).strip()
+            off = extract_officina(
+                mintmark_raw=row["mintmark_raw"],
+                reverse_legend=row["reverse_legend"],
+                prose=prose_hint or None,
+            )
+            if not off:
+                continue
+            extra_obj["officina"] = off
+            cid = int(row["coin_id"])
+            conn.execute(
+                "UPDATE coin_records SET extra_json = ? WHERE coin_id = ?",
+                (_json.dumps(extra_obj, ensure_ascii=False), cid),
+            )
+            stats["officinae_extracted"] += 1
+            if cid not in seen_coins:
+                seen_coins.add(cid)
+                stats["coins_enriched"] += 1
+
     return stats

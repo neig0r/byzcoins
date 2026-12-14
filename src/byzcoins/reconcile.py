@@ -168,6 +168,27 @@ _RULER_SYNONYMS: dict[str, str] = {
     "alexios iv of trebizond": "alexios_iv_trebizond",
     "alexius iv of trebizond": "alexios_iv_trebizond",
     "alexius ix": "alexios_iv_trebizond",
+    "latin rulers of constantinople": "latin_rulers",
+    "latin rulers": "latin_rulers",
+    "latin empire": "latin_rulers",
+    "latin imitative": "latin_rulers",
+    "theodore mankaphas": "theodore_mankaphas",
+    "theodore mancaphas": "theodore_mankaphas",
+    "manuel komnenos doukas": "manuel_komnenos_doukas",
+    "manuel comnenus ducas": "manuel_komnenos_doukas",
+    "john komnenos doukas": "john_komnenos_doukas",
+    "john comnenus ducas": "john_komnenos_doukas",
+    "michael ii komnenos doukas": "michael_ii_epiros",
+    "michael ii comnenus ducas": "michael_ii_epiros",
+    "john i axouchos": "john_i_trebizond",
+    "john i of trebizond": "john_i_trebizond",
+    "manuel i of trebizond": "manuel_i_trebizond",
+    "manuel i grand komnenos": "manuel_i_trebizond",
+    "john ii of trebizond": "john_ii_trebizond",
+    "john ii grand komnenos": "john_ii_trebizond",
+    "basil of trebizond": "basil_trebizond",
+    "alexios iii of trebizond": "alexios_iii_trebizond",
+    "alexius iii of trebizond": "alexios_iii_trebizond",
     "anonymous follis": "anonymous_folles",
     "anonymous folles": "anonymous_folles",
 }
@@ -308,7 +329,7 @@ def resolve_ruler(
         return None
     # Strip trailing parenthetical dates like 'Constans II (641-668)' or 'Byzanz: Constans II.'
     cleaned = re.sub(r"^byzanz\s*:\s*", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\([^)]*\)", "", cleaned).strip().rstrip(".")
+    cleaned = re.sub(r"\([^)]*\)", "", cleaned).replace("-", " ").strip().rstrip(".")
     norm = normalize_token(cleaned)
     if not norm:
         return None

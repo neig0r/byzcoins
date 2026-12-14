@@ -21,6 +21,7 @@ _METAL_MAP: dict[str, str] = {
     "argent": "AR",
     "argento": "AR",
     "ae": "AE",
+    "æ": "AE",
     "bronze": "AE",
     "copper": "AE",
     "kupfer": "AE",
@@ -208,3 +209,95 @@ def extract_catalog_refs(texts: list[str]) -> list[ParsedCatalogRef]:
                     # Avoid double-matching the same DOC string with the fallback DOC regex
                     break
     return results
+
+
+# Canonical Byzantine officina letters (1..10: A, B, Γ, Δ, Ε, S, Z, H, Θ, I)
+_OFFICINA_MAP: dict[str, str] = {
+    "a": "A",
+    "α": "A",
+    "alpha": "A",
+    "1": "A",
+    "b": "B",
+    "β": "B",
+    "beta": "B",
+    "2": "B",
+    "g": "Γ",
+    "γ": "Γ",
+    "gamma": "Γ",
+    "3": "Γ",
+    "d": "Δ",
+    "δ": "Δ",
+    "delta": "Δ",
+    "4": "Δ",
+    "e": "Ε",
+    "ε": "Ε",
+    "epsilon": "Ε",
+    "5": "Ε",
+    "s": "S",
+    "ς": "S",
+    "ϛ": "S",
+    "stigma": "S",
+    "6": "S",
+    "z": "Z",
+    "ζ": "Z",
+    "zeta": "Z",
+    "7": "Z",
+    "h": "H",
+    "η": "H",
+    "eta": "H",
+    "8": "H",
+    "th": "Θ",
+    "θ": "Θ",
+    "theta": "Θ",
+    "9": "Θ",
+    "i": "I",
+    "ι": "I",
+    "iota": "I",
+    "10": "I",
+}
+
+_OFF_PROSE_RE = re.compile(
+    r"\b(?:officina|off\.?)\s*(alpha|beta|gamma|delta|epsilon|stigma|zeta|eta|theta|iota|[A-EHIISZΑΒΓΔΕΖΗΘΙϛ]|10|[1-9])\b",
+    re.IGNORECASE,
+)
+_OFF_MANTIS_PREFIX_RE = re.compile(
+    r"(?:^|[;\s])(alpha|beta|gamma|delta|epsilon|stigma|zeta|eta|theta|iota|[ABΓΔΕSZHΘI])\s*:\s*(?:CON|NIK|KYZ|THEUP|ANT|TES|CAR|ALE|RAV|ROM|CAT|SYR|SEL|ISA|SEIISU|CH)",
+    re.IGNORECASE,
+)
+_OFF_EXERGUE_SUFFIX_RE = re.compile(
+    r"\b(?:CON|NIKO|NIK|KYZ|THEUP|THEUPO|ANT|TES|CAR|ALE)([ABΓΔΕSZHΘI])\b"
+)
+_OFF_REV_LEGEND_RE = re.compile(
+    r"\bVICTORIA\s+AVG[GVU]{1,3}\s+(alpha|beta|gamma|delta|epsilon|stigma|zeta|eta|theta|iota|[ABΓΔΕSZHΘI])(?:\s|$)",
+    re.IGNORECASE,
+)
+
+
+def extract_officina(
+    mintmark_raw: str | None = None,
+    reverse_legend: str | None = None,
+    prose: str | None = None,
+) -> str | None:
+    """Extract canonical Byzantine officina letter (A, B, Γ, Δ, Ε, S, Z, H, Θ, I) if present."""
+    for text in (prose, mintmark_raw):
+        if not text:
+            continue
+        if m := _OFF_PROSE_RE.search(text):
+            if canon := _OFFICINA_MAP.get(m.group(1).lower()):
+                return canon
+
+    if mintmark_raw:
+        if m := _OFF_MANTIS_PREFIX_RE.search(mintmark_raw):
+            if canon := _OFFICINA_MAP.get(m.group(1).lower()):
+                return canon
+        if m := _OFF_EXERGUE_SUFFIX_RE.search(mintmark_raw):
+            if canon := _OFFICINA_MAP.get(m.group(1).lower()):
+                return canon
+
+    if reverse_legend:
+        if m := _OFF_REV_LEGEND_RE.search(reverse_legend):
+            if canon := _OFFICINA_MAP.get(m.group(1).lower()):
+                return canon
+
+    return None
+
