@@ -4,13 +4,13 @@ Local-first, incremental research database, aoristic minting-volume analytics en
 
 ## Documentation & Prebuilt Exports
 
-- **[Data Sources & Coverage Inventory (`docs/DATA_SOURCES.md`)](docs/DATA_SOURCES.md)** — Full list of all **10 live ingested sources** (`37,854` clean records / `64,738` physical coins), **ready-to-run local/credentialed connectors** (`bnf`, `ebay`, `commercial_import`), and **evaluated sources not yet fetched** (`doaks.org`, `finds.org.uk`, `NOMISMATA`, Princeton, Harvard, post-750 excavation catalogs) with exact technical/access reasons.
+- **[Data Sources & Coverage Inventory (`docs/DATA_SOURCES.md`)](docs/DATA_SOURCES.md)** — Full list of all **12 live ingested sources** (`38,619` clean records / `89,823` physical coins), **ready-to-run local/credentialed connectors** (`bnf`, `ebay`, `commercial_import`, `nomismata`), and **evaluated sources not yet fetched** (`doaks.org`, `finds.org.uk`, Princeton, Harvard, print-only excavation catalogs) with exact technical/access reasons.
 - **[Dataset Rebuild & Reproduction Guide (`docs/REBUILD_GUIDE.md`)](docs/REBUILD_GUIDE.md)** — Complete step-by-step instructions, disk/runtime estimates, and copy-pasteable commands to rebuild `coins.sqlite`, `raw_archive.sqlite`, and the interactive dashboard from scratch or incrementally.
-- **[Interactive Dashboard (`docs/index.html`)](docs/index.html)** — Self-contained Phase 4 dashboard (10-year aoristic mint shares with 95% bootstrap CIs, log-N strip, Mediterranean map, 3-way Archaeological vs. Museum vs. Commercial bias check, lifespan Gantt, and specimen drawer) built from `36,506` dated clusters (`61,235` physical coins).
+- **[Interactive Dashboard (`docs/index.html`)](docs/index.html)** — Self-contained Phase 4 dashboard (10-year aoristic mint shares with 95% bootstrap CIs, log-N strip, Mediterranean map, 3-way Archaeological vs. Museum vs. Commercial bias check, lifespan Gantt, and specimen drawer) built from `37,258` dated clusters (`86,307` physical coins).
 
 ## Architecture (Phases 1–4)
 
-- **`data/curated/`**: Version-controlled YAML registries for **34** Byzantine mints (`mints.yaml`), **47** discontinuous operating intervals (`mint_periods.yaml`), **85** emperors/usurpers/successor rulers (`emperors.yaml`), **13** major monetary/geopolitical shocks (`historical_events.yaml`), and Sear catalog ranges (`sear_catalog.yaml`).
+- **`data/curated/`**: Version-controlled YAML registries for **34** Byzantine mints (`mints.yaml`), **47** discontinuous operating intervals (`mint_periods.yaml`), **85** emperors/usurpers/successor rulers (`emperors.yaml`), **13** major monetary/geopolitical shocks (`historical_events.yaml`), Sear catalog ranges (`sear_catalog.yaml`), and citation-backed post-750 CE excavation summary CSVs (`excavations/`).
 - **`sql/`**:
   - `001_initial_schema.sql` → `data/storage/coins.sqlite` (normalized operational store with FTS5 search, ingestion runs, watermarks, catalog references, images, and 3-tier deduplication clusters).
   - `001_raw_archive_schema.sql` → `data/storage/raw_archive.sqlite` (separate zlib-compressed, SHA-256 deduplicated archive of upstream XML/JSON responses).
@@ -21,6 +21,8 @@ Local-first, incremental research database, aoristic minting-volume analytics en
   - Connectors (`src/byzcoins/connectors/`):
     - `ans_mantis.py` — Live incremental Atom + bulk `apis/getNuds` XML harvester for **ANS MANTIS**.
     - `ikmk.py` — Live incremental JSON-IKMK federation harvester for **Münzkabinett Berlin (`ikmk`)**, **KHM Wien (`ikmk_vienna`)**, **Münzkabinett Winterthur (`ikmk_winterthur`)**, and **NUMiD (`numid`, 40+ German university cabinets)**.
+    - `sardis.py` — Live incremental archaeological harvester for **Harvard/Cornell Sardis Excavations — Monograph 13 (`sardis_m13`)**.
+    - `excavation.py` — Generic archaeological excavation & published site-catalog CSV importer (`byzcoins import-excavation`; supports specimen-level, summary-table `quantity`, NOMISMATA headers, and `--min-year 750` FLAME overlap guard).
     - `nomisma_sparql.py` — Live **Nomisma.org SPARQL** LOD harvester.
     - `bnf.py` — Official **Bibliothèque nationale de France (BnF)** Catalogue Général / Gallica SRU 1.2 connector (`byzcoins sync bnf` & offline `byzcoins import-bnf`).
     - `met_museum.py` — Local **Metropolitan Museum of Art** Open Access CC0 `MetObjects.csv` Byzantine coin filter & importer.
@@ -43,6 +45,7 @@ uv run byzcoins sync ikmk --limit 100
 uv run byzcoins sync ikmk_vienna --limit 500 --workers 3
 uv run byzcoins sync ikmk_winterthur --limit 100
 uv run byzcoins sync numid --limit 1500 --workers 4
+uv run byzcoins sync sardis_m13 --limit 800 --workers 4
 uv run byzcoins sync bnf --limit 500
 uv run byzcoins sync nomisma_lod --limit 50
 uv run byzcoins sync cng --limit 100
@@ -53,6 +56,7 @@ uv run byzcoins sync ebay --limit 50          # requires EBAY_CLIENT_ID & EBAY_C
 uv run byzcoins import-met data/imports/MetObjects.csv
 uv run byzcoins import-bnf data/imports/bnf_sru.xml
 uv run byzcoins import-flame data/imports/FLAME-database-May-2024.xlsx
+uv run byzcoins import-excavation data/curated/excavations/ --source-id excavation_greece --min-year 750
 uv run byzcoins import-commercial exports/vcoins.csv --source vcoins
 
 # Offline reparse, Sear/officina enrichment, image caching, and deduplication

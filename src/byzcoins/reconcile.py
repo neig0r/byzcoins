@@ -181,6 +181,7 @@ _RULER_SYNONYMS: dict[str, str] = {
     "theodorus angelus comnenus ducas": "theodore_komnenos_doukas",
     "manuel komnenos doukas": "manuel_komnenos_doukas",
     "manuel comnenus ducas": "manuel_komnenos_doukas",
+    "manuel doukas": "manuel_komnenos_doukas",
     "john komnenos doukas": "john_komnenos_doukas",
     "john comnenus ducas": "john_komnenos_doukas",
     "michael ii komnenos doukas": "michael_ii_epiros",
@@ -370,6 +371,8 @@ def resolve_ruler(
             return rid
         if rid == "justinian_ii_1" and year >= 705:
             return "justinian_ii_2"
+        if rid == "isaac_i" and year >= 1180:
+            return "isaac_komnenos_cyprus"
         if rid == "manuel_i" and year >= 1230:
             return "manuel_i_trebizond"
         if rid == "john_ii" and year >= 1270:

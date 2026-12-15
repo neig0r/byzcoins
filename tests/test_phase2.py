@@ -423,3 +423,73 @@ def test_bnf_sru_parser_and_import(seeded_project: ProjectPaths, tmp_path: Path)
         assert row["die_axis_deg"] == 180
 
 
+def test_excavation_csv_and_sardis_parser(seeded_project: ProjectPaths, tmp_path: Path) -> None:
+    from byzcoins.connectors.excavation import import_excavation_csv
+    from byzcoins.connectors.sardis import (
+        extract_sardis_fields,
+        extract_sardis_page_links,
+        parse_sardis_artifact,
+        parse_sardis_date_range,
+    )
+
+    # 1. Generic excavation CSV with FLAME min_year=750 filter + NOMISMATA column aliases
+    exc_csv = tmp_path / "post750_excavations.csv"
+    exc_csv.write_text(
+        "Findspot Name,lat,lon,Source (Author/Date),Issuing authority,Mint,Metal,Source denomination,Date Start,Date End,Quantity\n"
+        "Athenian Agora,37.9755,23.7225,Thompson 1954 Agora II,Justinian I,Constantinople,AE,Follis,527,565,132\n"
+        "Athenian Agora,37.9755,23.7225,Thompson 1954 Agora II,Manuel I,Thebes,AE,Half Tetarteron,1143,1180,3086\n"
+        "Ancient Corinth,37.9059,22.8802,Harris 1941,Anonymous Folles,,AE,Follis,969,1034,1910\n",
+        encoding="utf-8",
+    )
+    st = import_excavation_csv(
+        seeded_project, csv_path=exc_csv, source_id="excavation_test", min_year=750
+    )
+    assert st.records_fetched == 3
+    assert st.records_inserted == 2  # Justinian I (527-565) skipped by min_year=750 FLAME guard
+    assert st.errors == 0
+
+    with open_db(seeded_project.coins_db) as conn:
+        rows = conn.execute(
+            "SELECT mint_id, ruler_id, extra_json FROM coin_records WHERE source_id = 'excavation_test' ORDER BY date_from"
+        ).fetchall()
+        assert len(rows) == 2
+        assert rows[0]["ruler_id"] == "anonymous_folles"
+        assert rows[0]["mint_id"] == "constantinople"
+        assert json.loads(rows[0]["extra_json"])["group_coin_count"] == 1910
+        assert rows[1]["ruler_id"] == "manuel_i"
+        assert rows[1]["mint_id"] == "thebes"
+        assert json.loads(rows[1]["extra_json"])["group_coin_count"] == 3086
+
+    # 2. Sardis M13 HTML parser + Isaac of Cyprus disambiguation + circa century parsing
+    assert parse_sardis_date_range("10th - 11th c, Byzantine") == (900, 1100, "circa")
+    assert parse_sardis_date_range("1184 AD - 1191 AD, Byzantine") == (1184, 1191, "reign")
+
+    search_html = '<p>Showing 668 results</p><a href="/en/artifacts/m13-1240-0001">Coin</a>'
+    total, links = extract_sardis_page_links(search_html)
+    assert total == 668 and links == ["/en/artifacts/m13-1240-0001"]
+
+    detail_html = """<html><body>
+    <h2>Byzantine Bronze/Copper Alloy Tetarteron of Nicosia</h2>
+    <dl>
+      <dt>Date</dt><dd>1184 AD - 1191 AD, Byzantine</dd>
+      <dt>Sardis or Museum Inv. No.</dt><dd>1995.0123</dd>
+      <dt>Material</dt><dd>Bronze/Copper Alloy</dd>
+      <dt>Coin Denomination</dt><dd>Tetarteron</dd>
+      <dt>Coin Mint</dt><dd>Nicosia</dd>
+      <dt>Issuers</dt><dd>Isaac I</dd>
+      <dt>Dimensions</dt><dd>Weight: 3.12g; Diameter: 20mm; Axis: 6h</dd>
+      <dt>Comments</dt><dd>Usurper in Cyprus; cf. SB 1998.</dd>
+    </dl></body></html>"""
+    extracted = extract_sardis_fields(detail_html)
+    with open_db(seeded_project.coins_db) as conn:
+        coin = parse_sardis_artifact(conn, "m13-1240-0001", extracted)
+        assert coin.mint_id == "nicosia"
+        assert coin.ruler_id == "isaac_komnenos_cyprus"
+        assert coin.metal == "AE"
+        assert coin.weight_g == pytest.approx(3.12)
+        assert coin.diameter_mm == pytest.approx(20.0)
+        assert coin.die_axis_deg == 180
+        assert coin.findspot_name == "Sardis"
+
+
+

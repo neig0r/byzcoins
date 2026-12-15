@@ -17,10 +17,12 @@ from byzcoins.connectors.bnf import import_bnf_sru_xml, sync_bnf
 from byzcoins.connectors.cng import reparse_cng, sync_cng
 from byzcoins.connectors.commercial import import_commercial_file
 from byzcoins.connectors.ebay import sync_ebay
+from byzcoins.connectors.excavation import import_excavation_path
 from byzcoins.connectors.flame_csv import import_flame_csv, import_flame_xlsx
 from byzcoins.connectors.ikmk import IKMK_PORTALS, reparse_ikmk, sync_ikmk
 from byzcoins.connectors.met_museum import import_met_csv
 from byzcoins.connectors.nomisma_sparql import sync_nomisma_sparql
+from byzcoins.connectors.sardis import sync_sardis
 from byzcoins.connectors.wildwinds import import_wildwinds_txt, sync_wildwinds
 from byzcoins.db import init_databases, open_db
 from byzcoins.dedupe import run_deduplication
@@ -345,10 +347,19 @@ def cmd_sync(
         if query:
             kwargs["query"] = query
         stats = sync_ebay(paths, **kwargs)
+    elif source == "sardis_m13":
+        stats = sync_sardis(
+            paths,
+            limit=limit,
+            delay_s=delay if delay is not None else 0.2,
+            workers=workers,
+            resume=resume,
+            on_progress=_prog,
+        )
     else:
         console.print(
             "[red]Unknown sync source "
-            f"'{source}'. Choose: ans_mantis, {', '.join(sorted(IKMK_PORTALS))}, bnf, nomisma_lod, cng, wildwinds, ebay.[/red]"
+            f"'{source}'. Choose: ans_mantis, {', '.join(sorted(IKMK_PORTALS))}, bnf, nomisma_lod, sardis_m13, cng, wildwinds, ebay.[/red]"
         )
         raise typer.Exit(code=1)
 
@@ -397,6 +408,34 @@ def cmd_import_flame(
         f"fetched={stats.records_fetched:,}, inserted={stats.records_inserted:,}, "
         f"updated={stats.records_updated:,}, unchanged={stats.records_unchanged:,}, errors={stats.errors}"
     )
+
+
+@app.command("import-excavation")
+def cmd_import_excavation(
+    input_path: Path = typer.Argument(..., help="Path to an excavation summary/specimen CSV file or directory of CSVs."),
+    source_id: str = typer.Option("excavation_csv", help="Source ID tag (e.g., excavation_corinth, excavation_agora, nomismata)."),
+    source_name: Optional[str] = typer.Option(None, help="Optional human-readable source name."),
+    min_year: int = typer.Option(750, help="Minimum end year (CE) to ingest (default 750 avoids double-counting FLAME 498–750 CE)."),
+    max_year: int = typer.Option(1465, help="Maximum start year (CE) to ingest."),
+    root: Optional[Path] = typer.Option(None, help="Override project root directory."),
+) -> None:
+    """Import published archaeological excavation coin CSVs (specimen-level or summary-table quantities)."""
+    paths = _paths(root)
+    seed_curated_database(paths)
+    results = import_excavation_path(
+        paths,
+        input_path=input_path,
+        source_id=source_id,
+        source_name=source_name,
+        min_year=min_year,
+        max_year=max_year,
+    )
+    for fpath, st in results:
+        console.print(
+            f"[green]Excavation import ({fpath.name}, run #{st.run_id}):[/green] "
+            f"rows={st.records_fetched:,}, inserted={st.records_inserted:,}, "
+            f"updated={st.records_updated:,}, skipped/unchanged={st.records_unchanged:,}, errors={st.errors}"
+        )
 
 
 @app.command("import-commercial")

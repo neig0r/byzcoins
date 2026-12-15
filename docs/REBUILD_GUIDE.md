@@ -61,6 +61,23 @@ uv run byzcoins import-met data/imports/MetObjects.csv
 
 *(You may safely delete `data/imports/MetObjects.csv` after import if you want to reclaim 326 MB of disk space — matched rows are permanently preserved in `raw_archive.sqlite`.)*
 
+### 2c. Post-750 CE Published Greek Excavation Summaries (`97` groups / `24,417` physical coins)
+Imports the version-controlled citation-backed post-750 CE excavation tables in [`data/curated/excavations/`](../data/curated/excavations/) (Athenian Agora II & Corinth 1936–1939; `--min-year 750` prevents FLAME overlap):
+
+```bash
+uv run byzcoins import-excavation data/curated/excavations/ \
+  --source-id excavation_greece \
+  --source-name "Published Greek Excavation Catalogs (Athenian Agora II & Corinth 1936–1939)" \
+  --min-year 750
+```
+
+### 2d. Harvard/Cornell Sardis Excavations — Monograph 13 (`668` excavated Byzantine coins, ~2 minutes)
+Live-harvests the open Sardis M13 catalog (`1973–2013` campaigns, distinct from Bates M1 in FLAME):
+
+```bash
+uv run byzcoins sync sardis_m13 --from-start --limit 800 --workers 4 --delay 0.15
+```
+
 ---
 
 ## Step 3 — Harvest Open Museum Collections (~12–15 minutes)
