@@ -9,8 +9,12 @@ import pytest
 
 from byzcoins.analytics import (
     ClusterSpecimen,
+    classify_metrology_class,
     compute_aoristic_series,
+    compute_circulation_flows,
     compute_era_benchmarks,
+    compute_metrology_series,
+    haversine_km,
 )
 from byzcoins.config import ProjectPaths
 from byzcoins.db import open_db
@@ -32,22 +36,37 @@ def populated_project(tmp_path: Path) -> ProjectPaths:
             NormalizedCoin(
                 source_id="ans_mantis", source_record_id="M1", mint_id="constantinople",
                 ruler_id="justinian_i", metal="AV", denomination="Solidus",
-                date_from=538, date_to=547, weight_g=4.45,
+                date_from=538, date_to=547, weight_g=4.45, diameter_mm=20.5,
             ),
             NormalizedCoin(
                 source_id="ans_mantis", source_record_id="M2", mint_id="antioch",
                 ruler_id="justinian_i", metal="AE", denomination="Follis",
-                date_from=538, date_to=547, weight_g=19.8,
+                date_from=538, date_to=547, weight_g=19.8, diameter_mm=36.0,
+            ),
+            NormalizedCoin(
+                source_id="ans_mantis", source_record_id="M3", mint_id="constantinople",
+                ruler_id="justinian_i", metal="AE", denomination="Follis",
+                date_from=538, date_to=547, weight_g=21.2, diameter_mm=38.0,
+            ),
+            # Wide-span vague coin (>100y) must be excluded from metrology bins
+            NormalizedCoin(
+                source_id="ans_mantis", source_record_id="M4", mint_id="constantinople",
+                ruler_id="justinian_i", metal="AE", denomination="Follis",
+                date_from=500, date_to=700, weight_g=1.5, diameter_mm=15.0,
             ),
             NormalizedCoin(
                 source_id="flame", source_record_id="F1", mint_id="antioch",
                 ruler_id="justinian_i", metal="AE", denomination="Follis",
-                date_from=538, date_to=547, extra={"group_coin_count": 20},
+                date_from=538, date_to=547,
+                findspot_name="Ancient Corinth", findspot_lat=37.91, findspot_lon=22.88,
+                extra={"group_coin_count": 20},
             ),
             NormalizedCoin(
                 source_id="flame", source_record_id="F2", mint_id="constantinople",
                 ruler_id="justinian_i", metal="AE", denomination="Follis",
-                date_from=538, date_to=547, extra={"group_coin_count": 30},
+                date_from=538, date_to=547,
+                findspot_name="Athenian Agora", findspot_lat=37.97, findspot_lon=23.72,
+                extra={"group_coin_count": 30},
             ),
         ]
         for c in coins:
@@ -105,11 +124,45 @@ def test_bootstrap_ci_bounds_and_era_benchmarks() -> None:
     assert just["by_source_class"]["museum"]["top_mints"][0]["share_pct"] == pytest.approx(75.0)
 
 
+def test_circulation_flows_and_metrology_engines(populated_project: ProjectPaths) -> None:
+    # Constantinople -> Athens ~560 km
+    assert 520.0 <= haversine_km(41.01, 28.98, 37.97, 23.72) <= 600.0
+
+    assert classify_metrology_class("AE", "Follis", 18.0) == "ae_follis"
+    assert classify_metrology_class("AE", "1/2 Follis", 6.2) == "ae_small"
+    assert classify_metrology_class("AV", "Solidus", 4.45) == "av_standard"
+    assert classify_metrology_class("AV", "Tremissis", 1.45) == "av_fractional"
+    assert classify_metrology_class("AR", "Hexagram", 6.5) == "ar_silver"
+    assert classify_metrology_class("BI", "Aspron Trachy", 3.1) == "el_bi_trachy"
+
+    with open_db(populated_project.coins_db) as conn:
+        circ = compute_circulation_flows(conn)
+        assert circ["summary"]["total_geocoded_physical"] == 50
+        assert circ["summary"]["total_attributed_physical"] == 50
+        assert len(circ["cells"]) == 2
+        assert "constantinople" in circ["mint_reach"]
+        assert 500.0 <= circ["mint_reach"]["constantinople"]["median_km"] <= 620.0
+        assert circ["mint_reach"]["constantinople"]["local_pct_250km"] == 0.0
+
+        met = compute_metrology_series(conn)
+        # Wide-span M4 (500..700) must be excluded, leaving 3 weighed coins
+        assert met["total_weighed"] == 3
+        follis_bins = met["series"]["ae_follis"]
+        assert len(follis_bins) == 1
+        assert follis_bins[0]["start"] == 538
+        assert follis_bins[0]["n"] == 2
+        assert follis_bins[0]["w_med"] == pytest.approx(20.5, abs=0.05)
+        assert follis_bins[0]["d_med"] == pytest.approx(37.0, abs=0.1)
+
+
 def test_dashboard_export_end_to_end(populated_project: ProjectPaths) -> None:
     html_path, json_path = export_dashboard(populated_project)
     assert html_path.exists() and json_path.exists()
     html_text = html_path.read_text(encoding="utf-8")
     assert "Byzantine Minting Volume" in html_text
+    assert "Metrology &amp; Debasement Explorer" in html_text
+    assert "Findspots &amp; Flows" in html_text
     assert "__DASHBOARD_DATA_JSON__" not in html_text
     assert "constantinople" in html_text
     assert "antioch" in html_text
+    assert "Athenian Agora" in html_text

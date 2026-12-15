@@ -9,8 +9,9 @@ hoard counts) and unweighted sighting/group mode, plus bootstrap 95% confidence 
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -21,6 +22,27 @@ from byzcoins.db import open_db
 
 MIN_YEAR = 498
 MAX_YEAR = 1461
+
+METROLOGY_CLASSES: list[dict[str, str]] = [
+    {"id": "ae_follis", "label": "Bronze Follis (40 Nummi)", "metal": "AE", "unit": "Bronze standard"},
+    {"id": "av_standard", "label": "Gold Standard (Solidus / Histamenon / Hyperpyron)", "metal": "AV", "unit": "Full gold unit"},
+    {"id": "ar_silver", "label": "Silver (Hexagram / Miliaresion / Stavraton / Asper)", "metal": "AR", "unit": "Silver coinage"},
+    {"id": "el_bi_trachy", "label": "Electrum & Billon Aspron Trachy", "metal": "EL_BI", "unit": "Concave trachy"},
+    {"id": "av_fractional", "label": "Gold Fractional (Semissis & Tremissis)", "metal": "AV", "unit": "Fractional gold"},
+    {"id": "ae_small", "label": "Bronze Fractional & Tetarteron", "metal": "AE", "unit": "Small bronze"},
+]
+
+METROLOGY_REFORMS: list[dict[str, Any]] = [
+    {"year": 498, "label": "Anastasian Follis", "classes": ["ae_follis", "ae_small"], "desc": "Anastasius I introduces large 40-nummi copper follis (~9g, later ~18g)."},
+    {"year": 538, "label": "Justinian Heavy Follis", "classes": ["ae_follis"], "desc": "Justinian I raises follis weight to ~21–22g with regnal-year dating."},
+    {"year": 615, "label": "Heraclian Hexagram", "classes": ["ar_silver"], "desc": "Heraclius introduces the ~6.8g silver hexagram to finance the Persian war."},
+    {"year": 642, "label": "Constans II Light Follis", "classes": ["ae_follis"], "desc": "Post-Arab-conquest collapse of copper weight down to ~3–4g."},
+    {"year": 720, "label": "Leo III Miliaresion", "classes": ["ar_silver"], "desc": "Leo III introduces the broad, thin ~2.2–2.9g silver miliaresion."},
+    {"year": 970, "label": "Anonymous Folles", "classes": ["ae_follis"], "desc": "John I & Basil II strike heavy Class A2 copper folles (~14–18g)."},
+    {"year": 1042, "label": "11th-c. Gold Debasement", "classes": ["av_standard"], "desc": "Progressive purity debasement of the histamenon from Constantine IX to Nikephoros III."},
+    {"year": 1092, "label": "Alexios I Hyperpyron Reform", "classes": ["av_standard", "el_bi_trachy", "ae_follis", "ae_small"], "desc": "Alexios I replaces the debased histamenon with the hyperpyron, electrum/billon aspron trachy, and copper tetarteron."},
+    {"year": 1367, "label": "John V Stavraton", "classes": ["ar_silver", "av_standard"], "desc": "End of Byzantine gold coinage; heavy silver stavraton becomes the main high-value coin."},
+]
 
 SOURCE_CLASS_MAP: dict[str, str] = {
     "hoard": "archaeological",
@@ -312,10 +334,388 @@ def compute_era_benchmarks(
     return out
 
 
+def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Great-circle distance in kilometers between two WGS84 points."""
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2.0) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2.0) ** 2
+    return 2.0 * r * math.asin(min(1.0, math.sqrt(a)))
+
+
+def _metal_bucket(metal: str | None) -> str:
+    m = (metal or "UNKNOWN").upper()
+    if m in ("AV", "AE", "AR"):
+        return m
+    if m in ("EL", "BI"):
+        return "EL_BI"
+    return "OTHER"
+
+
+def _clean_findspot_label(raw: str | None) -> str:
+    if not raw:
+        return ""
+    text = " ".join(str(raw).split()).strip(" ,;:-")
+    # Shorten overly long verbose excavation descriptors while keeping site/city name
+    if len(text) > 42:
+        text = text[:41].rsplit(" ", 1)[0] + "…"
+    return text
+
+
+def compute_circulation_flows(
+    conn: sqlite3.Connection,
+    *,
+    grid_deg: float = 1.0,
+    max_cells: int = 380,
+) -> dict[str, Any]:
+    """Compute geocoded findspot clusters, mint->findspot circulation edges, and reach stats.
+
+    Groups geocoded dated archaeological/museum finds onto a `grid_deg` spatial grid
+    (preserving weighted centroids and dominant site names) and aggregates flows by
+    `(mint_id, cell_idx, bin50, metal_bucket)` so the interactive dashboard can filter
+    flows by era, metal, and selected mint dynamically on the client.
+    """
+    mint_coords: dict[str, tuple[float, float]] = {}
+    for r in conn.execute(
+        "SELECT mint_id, latitude, longitude FROM mints WHERE latitude IS NOT NULL AND longitude IS NOT NULL"
+    ).fetchall():
+        mint_coords[str(r["mint_id"])] = (float(r["latitude"]), float(r["longitude"]))
+
+    rows = conn.execute(
+        """
+        SELECT
+            COALESCE(c.mint_id, 'unattributed') AS mint_id,
+            COALESCE(c.metal, 'UNKNOWN') AS metal,
+            c.date_from,
+            c.date_to,
+            c.findspot_lat,
+            c.findspot_lon,
+            c.findspot_name,
+            COALESCE(CAST(json_extract(c.extra_json, '$.group_coin_count') AS INTEGER), 1) AS physical_count
+        FROM coin_records c
+        LEFT JOIN specimen_clusters cl ON cl.cluster_id = c.cluster_id
+        WHERE (cl.canonical_coin_id IS NULL OR cl.canonical_coin_id = c.coin_id)
+          AND c.findspot_lat IS NOT NULL
+          AND c.findspot_lon IS NOT NULL
+          AND c.date_from IS NOT NULL
+          AND c.date_to IS NOT NULL
+          AND c.date_to >= ?
+          AND c.date_from <= ?
+        """,
+        (MIN_YEAR, MAX_YEAR),
+    ).fetchall()
+
+    # Accumulate spatial grid cells & exact mint-level reach distances
+    cell_stats: dict[tuple[float, float], dict[str, Any]] = {}
+    raw_edges: dict[tuple[str, tuple[float, float], int, str], list[int]] = defaultdict(lambda: [0, 0])
+    mint_dist_weighted: dict[str, list[tuple[float, int]]] = defaultdict(list)
+
+    total_groups = 0
+    total_phys = 0
+    total_attrib_phys = 0
+
+    for r in rows:
+        d_from = max(MIN_YEAR, int(r["date_from"]))
+        d_to = min(MAX_YEAR, int(r["date_to"]))
+        if d_from > d_to or (d_to - d_from) > 250:
+            continue
+        lat = float(r["findspot_lat"])
+        lon = float(r["findspot_lon"])
+        if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+            continue
+
+        qty = max(1, int(r["physical_count"] or 1))
+        mid = str(r["mint_id"])
+        mb = _metal_bucket(r["metal"])
+        mid_year = (d_from + d_to) // 2
+        bin50 = max(500, min(1450, (mid_year // 50) * 50))
+
+        g_lat = round(round(lat / grid_deg) * grid_deg, 2)
+        g_lon = round(round(lon / grid_deg) * grid_deg, 2)
+        ckey = (g_lat, g_lon)
+
+        st = cell_stats.get(ckey)
+        if st is None:
+            st = {"lat_sum": 0.0, "lon_sum": 0.0, "phys": 0, "groups": 0, "names": Counter()}
+            cell_stats[ckey] = st
+        st["lat_sum"] += lat * qty
+        st["lon_sum"] += lon * qty
+        st["phys"] += qty
+        st["groups"] += 1
+        lbl = _clean_findspot_label(r["findspot_name"])
+        if lbl:
+            st["names"][lbl] += qty
+
+        edge = raw_edges[(mid, ckey, bin50, mb)]
+        edge[0] += qty
+        edge[1] += 1
+
+        total_groups += 1
+        total_phys += qty
+        if mid != "unattributed" and mid in mint_coords:
+            total_attrib_phys += qty
+            mlat, mlon = mint_coords[mid]
+            dist = haversine_km(mlat, mlon, lat, lon)
+            mint_dist_weighted[mid].append((dist, qty))
+
+    # Rank cells by total physical coins and keep top `max_cells`
+    ranked_ckeys = sorted(cell_stats.keys(), key=lambda k: cell_stats[k]["phys"], reverse=True)[:max_cells]
+    ckey_to_idx = {ck: i for i, ck in enumerate(ranked_ckeys)}
+
+    cells_out: list[dict[str, Any]] = []
+    for ck in ranked_ckeys:
+        st = cell_stats[ck]
+        c_lat = round(st["lat_sum"] / st["phys"], 2)
+        c_lon = round(st["lon_sum"] / st["phys"], 2)
+        top_name = st["names"].most_common(1)[0][0] if st["names"] else f"{c_lat:.1f}°N, {c_lon:.1f}°E"
+        cells_out.append(
+            {
+                "label": top_name,
+                "lat": c_lat,
+                "lon": c_lon,
+                "phys": int(st["phys"]),
+                "groups": int(st["groups"]),
+            }
+        )
+
+    edges_out: list[dict[str, Any]] = []
+    for (mid, ck, bin50, mb), (phys, groups) in raw_edges.items():
+        c_idx = ckey_to_idx.get(ck)
+        if c_idx is None:
+            continue
+        edges_out.append(
+            {
+                "mint_id": mid,
+                "cell_idx": c_idx,
+                "bin50": bin50,
+                "metal": mb,
+                "phys": phys,
+                "groups": groups,
+            }
+        )
+    edges_out.sort(key=lambda e: e["phys"], reverse=True)
+
+    # Weighted distance summary per attributed mint
+    mint_reach: dict[str, dict[str, Any]] = {}
+    for mid, pairs in mint_dist_weighted.items():
+        pairs.sort(key=lambda x: x[0])
+        tot_q = sum(q for _, q in pairs)
+        if tot_q <= 0:
+            continue
+        local_q = sum(q for d, q in pairs if d <= 250.0)
+        med_km = 0.0
+        p90_km = 0.0
+        cum = 0
+        got_med = False
+        for d, q in pairs:
+            cum += q
+            if not got_med and cum >= 0.5 * tot_q:
+                med_km = d
+                got_med = True
+            if cum >= 0.9 * tot_q:
+                p90_km = d
+                break
+        mint_reach[mid] = {
+            "coins": tot_q,
+            "median_km": round(med_km, 0),
+            "p90_km": round(p90_km, 0),
+            "max_km": round(pairs[-1][0], 0),
+            "local_pct_250km": round(100.0 * local_q / tot_q, 1),
+        }
+
+    return {
+        "summary": {
+            "total_geocoded_groups": total_groups,
+            "total_geocoded_physical": total_phys,
+            "total_attributed_physical": total_attrib_phys,
+            "total_cells": len(cells_out),
+            "total_edges": len(edges_out),
+            "grid_deg": grid_deg,
+        },
+        "cells": cells_out,
+        "edges": edges_out,
+        "mint_reach": mint_reach,
+    }
+
+
+def classify_metrology_class(metal: str | None, denomination: str | None, weight_g: float) -> str | None:
+    """Map a weighed coin into one of the six canonical Byzantine metrology series."""
+    m = (metal or "").upper()
+    d = (denomination or "").lower().strip()
+
+    if m == "AV":
+        if "tremissis" in d or "semissis" in d or weight_g < 2.5:
+            return "av_fractional"
+        if (
+            any(k in d for k in ("solidus", "histamenon", "hyperpyron", "nomisma", "tetarteron"))
+            or (not d and weight_g >= 2.8)
+        ):
+            return "av_standard"
+        return "av_standard" if weight_g >= 2.8 else "av_fractional"
+
+    if m == "AR":
+        return "ar_silver"
+
+    if m in ("EL", "BI"):
+        return "el_bi_trachy"
+
+    if m == "AE":
+        if "trachy" in d:
+            return "el_bi_trachy"
+        if any(k in d for k in ("1/2", "half", "20 nummi", "12 nummi", "10 nummi", "5 nummi", "tetarteron", "nummus", "pentanummium", "decanummium")):
+            return "ae_small"
+        if any(k in d for k in ("follis", "40 nummi", "anonymous")):
+            return "ae_follis"
+        return "ae_follis" if weight_g >= 5.5 else "ae_small"
+
+    return None
+
+
+def compute_metrology_series(
+    conn: sqlite3.Connection,
+    *,
+    bin_size: int = 20,
+    max_date_span: int = 100,
+) -> dict[str, Any]:
+    """Compute time-binned median + IQR weight (g) and diameter (mm) series for debasement analysis."""
+    rows = conn.execute(
+        """
+        SELECT
+            COALESCE(c.metal, 'UNKNOWN') AS metal,
+            c.denomination,
+            c.date_from,
+            c.date_to,
+            c.weight_g,
+            c.diameter_mm,
+            COALESCE(e.name, c.ruler_raw) AS ruler_name
+        FROM coin_records c
+        LEFT JOIN specimen_clusters cl ON cl.cluster_id = c.cluster_id
+        LEFT JOIN emperors e ON e.ruler_id = c.ruler_id
+        WHERE (cl.canonical_coin_id IS NULL OR cl.canonical_coin_id = c.coin_id)
+          AND c.weight_g IS NOT NULL
+          AND c.weight_g >= 0.1
+          AND c.weight_g <= 40.0
+          AND c.date_from IS NOT NULL
+          AND c.date_to IS NOT NULL
+          AND c.date_to >= ?
+          AND c.date_from <= ?
+        """,
+        (MIN_YEAR, MAX_YEAR),
+    ).fetchall()
+
+    # Bin starts aligned to MIN_YEAR=498 so 538 CE (Justinian heavy follis) is an exact bin boundary
+    bin_starts = list(range(MIN_YEAR, MAX_YEAR + 1, bin_size))
+    n_bins = len(bin_starts)
+
+    buckets: dict[str, list[dict[str, Any]]] = {
+        cls["id"]: [
+            {"w": [], "d": [], "rulers": Counter(), "denoms": Counter()}
+            for _ in range(n_bins)
+        ]
+        for cls in METROLOGY_CLASSES
+    }
+    class_all_w: dict[str, list[float]] = defaultdict(list)
+    class_all_d: dict[str, list[float]] = defaultdict(list)
+    total_weighed = 0
+
+    for r in rows:
+        d_from = max(MIN_YEAR, int(r["date_from"]))
+        d_to = min(MAX_YEAR, int(r["date_to"]))
+        if d_from > d_to or (d_to - d_from) > max_date_span:
+            continue
+        w = float(r["weight_g"])
+        cls_id = classify_metrology_class(r["metal"], r["denomination"], w)
+        if cls_id is None:
+            continue
+
+        mid_yr = (d_from + d_to) // 2
+        b_idx = max(0, min(n_bins - 1, (mid_yr - MIN_YEAR) // bin_size))
+        slot = buckets[cls_id][b_idx]
+        slot["w"].append(w)
+        class_all_w[cls_id].append(w)
+        total_weighed += 1
+
+        diam = r["diameter_mm"]
+        if diam is not None:
+            dv = float(diam)
+            if 5.0 <= dv <= 50.0:
+                slot["d"].append(dv)
+                class_all_d[cls_id].append(dv)
+
+        if r["ruler_name"]:
+            slot["rulers"][str(r["ruler_name"])] += 1
+        if r["denomination"]:
+            slot["denoms"][str(r["denomination"]).strip()] += 1
+
+    series_out: dict[str, list[dict[str, Any]]] = {}
+    classes_meta: list[dict[str, Any]] = []
+
+    for cls in METROLOGY_CLASSES:
+        cid = cls["id"]
+        bins_out: list[dict[str, Any]] = []
+        for b_idx, b_start in enumerate(bin_starts):
+            slot = buckets[cid][b_idx]
+            ws = slot["w"]
+            if not ws:
+                continue
+            w_arr = np.array(ws, dtype=np.float64)
+            w_p25, w_med, w_p75 = np.percentile(w_arr, [25, 50, 75])
+
+            ds = slot["d"]
+            if ds:
+                d_arr = np.array(ds, dtype=np.float64)
+                d_p25, d_med, d_p75 = np.percentile(d_arr, [25, 50, 75])
+                d_fields = {
+                    "d_n": len(ds),
+                    "d_med": round(float(d_med), 1),
+                    "d_p25": round(float(d_p25), 1),
+                    "d_p75": round(float(d_p75), 1),
+                }
+            else:
+                d_fields = {"d_n": 0, "d_med": None, "d_p25": None, "d_p75": None}
+
+            bins_out.append(
+                {
+                    "start": b_start,
+                    "end": min(MAX_YEAR, b_start + bin_size - 1),
+                    "n": len(ws),
+                    "w_med": round(float(w_med), 2),
+                    "w_p25": round(float(w_p25), 2),
+                    "w_p75": round(float(w_p75), 2),
+                    **d_fields,
+                    "top_ruler": slot["rulers"].most_common(1)[0][0] if slot["rulers"] else "—",
+                    "top_denom": slot["denoms"].most_common(1)[0][0] if slot["denoms"] else cls["unit"],
+                }
+            )
+        series_out[cid] = bins_out
+
+        all_w = class_all_w[cid]
+        all_d = class_all_d[cid]
+        classes_meta.append(
+            {
+                **cls,
+                "n_weighed": len(all_w),
+                "median_g": round(float(np.median(all_w)), 2) if all_w else None,
+                "median_mm": round(float(np.median(all_d)), 1) if all_d else None,
+            }
+        )
+
+    return {
+        "bin_size": bin_size,
+        "total_weighed": total_weighed,
+        "classes": classes_meta,
+        "series": series_out,
+        "reforms": METROLOGY_REFORMS,
+    }
+
+
 def build_analytics_bundle(paths: ProjectPaths) -> dict[str, Any]:
-    """Precompute multi-stratum aoristic series, era benchmarks, and sample specimens per mint."""
+    """Precompute multi-stratum aoristic series, era benchmarks, circulation flows, metrology, and samples."""
     with open_db(paths.coins_db) as conn:
         specimens = load_deduplicated_specimens(conn)
+        circulation = compute_circulation_flows(conn)
+        metrology = compute_metrology_series(conn)
         mint_name_map = {
             r["mint_id"]: r["name"]
             for r in conn.execute("SELECT mint_id, name FROM mints").fetchall()
@@ -408,5 +808,7 @@ def build_analytics_bundle(paths: ProjectPaths) -> dict[str, Any]:
             "AV": benchmarks_av,
             "AE": benchmarks_ae,
         },
+        "circulation": circulation,
+        "metrology": metrology,
         "sample_specimens": dict(sample_specimens),
     }

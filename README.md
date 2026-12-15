@@ -6,7 +6,7 @@ Local-first, incremental research database, aoristic minting-volume analytics en
 
 - **[Data Sources & Coverage Inventory (`docs/DATA_SOURCES.md`)](docs/DATA_SOURCES.md)** — Full list of all **13 live ingested sources** (`45,290` clean records / `223,139` physical coins), **ready-to-run local/credentialed connectors** (`bnf`, `ebay`, `commercial_import`), and **evaluated sources not yet fetched** (`doaks.org`, `finds.org.uk`, Princeton, Harvard) with exact technical/access reasons.
 - **[Dataset Rebuild & Reproduction Guide (`docs/REBUILD_GUIDE.md`)](docs/REBUILD_GUIDE.md)** — Complete step-by-step instructions, disk/runtime estimates, and copy-pasteable commands to rebuild `coins.sqlite`, `raw_archive.sqlite`, and the interactive dashboard from scratch or incrementally.
-- **[Interactive Dashboard (`docs/index.html`)](docs/index.html)** — Self-contained Phase 4 dashboard (10-year aoristic mint shares with 95% bootstrap CIs, log-N strip, Mediterranean map, 3-way Archaeological vs. Museum vs. Commercial bias check, lifespan Gantt, and specimen drawer) built from `43,926` dated clusters (`219,620` physical coins).
+- **[Interactive Dashboard (`docs/index.html`)](docs/index.html)** — Self-contained Phase 4 dashboard (10-year aoristic mint shares with 95% bootstrap CIs, log-N strip, **Findspot Circulation Map & Mint→Findspot Flow Lines** across `196,423` geocoded finds, **Metrology & Debasement Explorer** across `22,914` weighed coins, 3-way Archaeological vs. Museum vs. Commercial bias check, lifespan Gantt, and specimen drawer) built from `43,926` dated clusters (`219,620` physical coins).
 
 ## Architecture (Phases 1–4)
 
@@ -17,7 +17,7 @@ Local-first, incremental research database, aoristic minting-volume analytics en
 - **`src/byzcoins/`**:
   - Core & QA: `models.py`, `db.py`, `seed.py`, `validate.py`, `parsing.py`, `reconcile.py`, `ingest.py`, `qa.py`, `cli.py`.
   - Phase 3 Enrichment & Dedupe: `enrich.py` (Sear `SB` lookup + prose parser), `images.py` (400px WebP thumbnails + 64-bit `pHash`), `dedupe.py` (3-tier cross-source URL/catalog/metrology+pHash clustering).
-  - Phase 4 Volume Analytics & Dashboard: `analytics.py` (aoristic temporal allocation, metal/source stratification, vectorized NumPy bootstrap 95% CIs, era benchmarks), `export_dashboard.py` (synchronized mint-share area chart, log-N strip, Mediterranean map, 3-way bias comparison, lifespan Gantt, and specimen drawer), `export_timeline.py`.
+  - Phase 4 Volume, Circulation & Metrology Analytics: `analytics.py` (aoristic temporal allocation, metal/source stratification, vectorized NumPy bootstrap 95% CIs, era benchmarks, geocoded findspot circulation flows & Haversine reach stats, and 20-year weight/diameter IQR metrology series), `export_dashboard.py` (synchronized mint-share area chart, log-N strip, interactive Findspot Flow & Mint Share map, Metrology & Debasement Explorer, 3-way bias comparison, lifespan Gantt, and specimen drawer), `export_timeline.py`.
   - Connectors (`src/byzcoins/connectors/`):
     - `nomismata.py` — Streaming **NOMISMATA** Zenodo CC-BY-4.0 ZIP importer (`DOI: 10.5281/zenodo.17989014`, `byzcoins import-nomismata`, `99.8%` geocoded, built-in FLAME/Agora/Sardis overlap guards).
     - `ans_mantis.py` — Live incremental Atom + bulk `apis/getNuds` XML harvester for **ANS MANTIS**.

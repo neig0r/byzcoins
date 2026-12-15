@@ -121,6 +121,64 @@ def _pack_for_html(payload: dict[str, Any]) -> dict[str, Any]:
         mid: rows[:5] for mid, rows in analytics["sample_specimens"].items()
     }
 
+    # Compact circulation flow packing: cells as [label, lat, lon, phys, groups],
+    # edges as [mint_idx, cell_idx, bin50, metal_idx, phys, groups]
+    circ = analytics.get("circulation") or {}
+    metal_codes = ["AE", "AV", "AR", "EL_BI", "OTHER"]
+    metal2i = {m: i for i, m in enumerate(metal_codes)}
+    circ_cells = [
+        [c["label"], c["lat"], c["lon"], c["phys"], c["groups"]]
+        for c in circ.get("cells", [])
+    ]
+    circ_edges = [
+        [
+            mid2i[e["mint_id"]],
+            e["cell_idx"],
+            e["bin50"],
+            metal2i.get(e["metal"], 4),
+            e["phys"],
+            e["groups"],
+        ]
+        for e in circ.get("edges", [])
+        if e["mint_id"] in mid2i
+    ]
+    circ_packed = {
+        "summary": circ.get("summary", {}),
+        "metals": metal_codes,
+        "cells": circ_cells,
+        "edges": circ_edges,
+    }
+
+    # Compact metrology packing: bins per class as
+    # [start, end, n, w_med, w_p25, w_p75, d_n, d_med, d_p25, d_p75, top_ruler, top_denom]
+    met = analytics.get("metrology") or {}
+    met_series_packed: dict[str, list[list[Any]]] = {}
+    for cid, bins in (met.get("series") or {}).items():
+        met_series_packed[cid] = [
+            [
+                b["start"],
+                b["end"],
+                b["n"],
+                b["w_med"],
+                b["w_p25"],
+                b["w_p75"],
+                b["d_n"],
+                b["d_med"],
+                b["d_p25"],
+                b["d_p75"],
+                b["top_ruler"],
+                b["top_denom"],
+            ]
+            for b in bins
+        ]
+    met_packed = {
+        "bin_size": met.get("bin_size", 20),
+        "total_weighed": met.get("total_weighed", 0),
+        "classes": met.get("classes", []),
+        "series": met_series_packed,
+        "reforms": met.get("reforms", []),
+    }
+
     return {
         "meta": payload["meta"],
         "mints": mints_slim,
@@ -131,12 +189,14 @@ def _pack_for_html(payload: dict[str, Any]) -> dict[str, Any]:
         "corpus_summary": analytics["corpus_summary"],
         "cseries": compact_series,
         "all_ci": all_ci,
+        "circulation": circ_packed,
+        "metrology": met_packed,
         "sample_specimens": samples_slim,
     }
 
 
 def render_dashboard_html(payload: dict[str, Any]) -> str:
-    """Render a self-contained interactive Minting Share + Lifespan + Map dashboard HTML."""
+    """Render a self-contained interactive Minting Share + Lifespan + Map + Metrology dashboard HTML."""
     packed = _pack_for_html(payload)
     embedded = json.dumps(packed, separators=(",", ":"), ensure_ascii=False).replace(
         "</", "<\\/"
@@ -167,11 +227,12 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Byzantine Minting Volume &amp; Lifespan Dashboard (498–1461 CE)</title>
+  <title>Byzantine Minting Volume, Circulation &amp; Metrology Dashboard (498–1461 CE)</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
-    .gantt-bar, .map-dot { transition: opacity 120ms ease, filter 120ms ease; cursor: pointer; }
-    .gantt-bar:hover, .map-dot:hover { filter: brightness(1.15); }
+    .gantt-bar, .map-dot, .flow-arc, .find-dot { transition: opacity 120ms ease, filter 120ms ease; cursor: pointer; }
+    .gantt-bar:hover, .map-dot:hover, .find-dot:hover { filter: brightness(1.18); }
+    .flow-arc:hover { stroke-opacity: 0.98 !important; filter: brightness(1.15); }
     .mint-row:hover .row-bg { fill: var(--accent); opacity: 0.14; }
   </style>
 </head>
@@ -181,10 +242,10 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
     <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-3 border-b border-[var(--border)]">
       <div class="min-w-0">
         <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--foreground)]">
-          Byzantine Minting Volume &amp; Operating Lifespans (498–1461 CE)
+          Byzantine Minting Volume, Circulation &amp; Metrology (498–1461 CE)
         </h1>
         <p class="text-xs text-[var(--muted-foreground)] mt-1">
-          Aoristic temporal share estimation across Archaeological Finds (FLAME), Museums (ANS MANTIS, IKMK Berlin, Nomisma), &amp; Commercial/Auction Archives (CNG, Wildwinds)
+          Aoristic share estimation, geocoded mint&rarr;findspot circulation flows, &amp; weight/diameter debasement across Archaeological Finds (FLAME, NOMISMATA, Greek &amp; Sardis Excavations), Museums (ANS MANTIS, IKMK, NUMiD, Met), &amp; Auctions/Ref (CNG, Wildwinds)
         </p>
       </div>
       <div class="flex flex-wrap gap-2 text-xs" id="kpi-strip"></div>
@@ -197,8 +258,8 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-[var(--muted-foreground)] font-medium mr-1">Source Class:</span>
           <button data-src="all" class="src-btn px-2.5 py-1 rounded border border-[var(--border)] font-medium">All Combined</button>
-          <button data-src="archaeological" class="src-btn px-2.5 py-1 rounded border border-[var(--border)]">Archaeological (FLAME)</button>
-          <button data-src="museum" class="src-btn px-2.5 py-1 rounded border border-[var(--border)]">Museums (ANS + IKMK)</button>
+          <button data-src="archaeological" class="src-btn px-2.5 py-1 rounded border border-[var(--border)]">Archaeological (FLAME + NOMISMATA + Excav.)</button>
+          <button data-src="museum" class="src-btn px-2.5 py-1 rounded border border-[var(--border)]">Museums (ANS + IKMK + NUMiD + Met)</button>
           <button data-src="commercial" class="src-btn px-2.5 py-1 rounded border border-[var(--border)]">Auctions / Ref (CNG + WW)</button>
         </div>
 
@@ -263,13 +324,26 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
       </div>
     </section>
 
-    <!-- Middle Row: Geographic Map + Source-Class Bias Comparison -->
+    <!-- Middle Row: Geographic Map (Mint Share + Findspot Circulation Flows) + Source-Class Bias Comparison -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <!-- Panel 2: Mediterranean Mint Map -->
+      <!-- Panel 2: Mediterranean Mint & Findspot Circulation Map -->
       <section class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-4 space-y-2">
-        <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
-          <span class="font-semibold text-[var(--foreground)]">Geographic Share Distribution (Selected Era &amp; Stratum)</span>
-          <span class="text-[var(--muted-foreground)]">Bubble area ∝ estimated % share &middot; Click to inspect</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+          <div class="flex items-center gap-2">
+            <span id="map-title" class="font-semibold text-[var(--foreground)]">Geographic Distribution &amp; Circulation Flows</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button data-map-mode="flows" class="map-mode-btn px-2 py-0.5 rounded border border-[var(--border)] font-medium">Findspots &amp; Flows</button>
+            <button data-map-mode="share" class="map-mode-btn px-2 py-0.5 rounded border border-[var(--border)]">Mint Share</button>
+          </div>
+        </div>
+        <div id="map-flow-bar" class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[var(--muted-foreground)]">Flows:</span>
+            <button data-flow-scope="selected" class="flow-scope-btn px-2 py-0.5 rounded border border-[var(--border)]">Selected Mint</button>
+            <button data-flow-scope="top5" class="flow-scope-btn px-2 py-0.5 rounded border border-[var(--border)]">Top 5 Mints</button>
+          </div>
+          <div id="map-reach-kpis" class="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--muted-foreground)]"></div>
         </div>
         <div id="map-svg-wrap" class="w-full overflow-x-auto"></div>
       </section>
@@ -284,18 +358,39 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
       </section>
     </div>
 
-    <!-- Panel 4: Synchronized Mint Lifespan Gantt Swimlanes -->
+    <!-- Panel 4: Metrology & Debasement / Weight-Standard Explorer -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-4 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="font-semibold text-[var(--foreground)]">Metrology &amp; Debasement Explorer (20-Year Median &amp; IQR Band)</span>
+          <span id="metrology-readout" class="font-mono text-[var(--muted-foreground)]">Hover chart to inspect median weight/diameter, IQR (p25–p75) &amp; reform shifts</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button data-met-metric="weight" class="met-metric-btn px-2 py-0.5 rounded border border-[var(--border)] font-medium">Weight (g)</button>
+          <button data-met-metric="diameter" class="met-metric-btn px-2 py-0.5 rounded border border-[var(--border)]">Diameter (mm)</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="metrology-class-pills" class="flex flex-wrap items-center gap-1.5"></div>
+        <div id="metrology-summary" class="font-mono text-[11px] text-[var(--muted-foreground)]"></div>
+      </div>
+      <div class="w-full overflow-x-auto">
+        <div id="metrology-svg-wrap" class="min-w-[820px]"></div>
+      </div>
+    </section>
+
+    <!-- Panel 5: Synchronized Mint Lifespan Gantt Swimlanes -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-4 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
         <span class="font-semibold text-[var(--foreground)]">Curated Mint Operating Lifespans &amp; Corpus Coverage</span>
-        <span class="text-[var(--muted-foreground)]">Click any mint row to inspect detailed coins &amp; citations below</span>
+        <span class="text-[var(--muted-foreground)]">Click any mint row to inspect detailed coins &amp; circulation flows</span>
       </div>
       <div class="w-full overflow-x-auto">
         <div id="gantt-svg-wrap" class="min-w-[820px]"></div>
       </div>
     </section>
 
-    <!-- Panel 5: Mint & Specimen Detail Inspector -->
+    <!-- Panel 6: Mint & Specimen Detail Inspector -->
     <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
       <div id="detail-content" class="text-xs text-[var(--muted-foreground)]"></div>
     </section>
@@ -418,6 +513,46 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
         }
       }
 
+      // Hydrate compact circulation flows
+      const rawCirc = PACKED.circulation || {};
+      const circMetals = rawCirc.metals || ["AE", "AV", "AR", "EL_BI", "OTHER"];
+      const circCells = (rawCirc.cells || []).map((c, idx) => ({
+        idx,
+        label: c[0],
+        lat: c[1],
+        lon: c[2],
+        phys: c[3],
+        groups: c[4],
+      }));
+      const circEdges = (rawCirc.edges || []).map((e) => ({
+        mint_id: mids[e[0]] || "unattributed",
+        cell_idx: e[1],
+        bin50: e[2],
+        metal: circMetals[e[3]] || "OTHER",
+        phys: e[4],
+        groups: e[5],
+      }));
+
+      // Hydrate compact metrology series
+      const rawMet = PACKED.metrology || {};
+      const metSeries = {};
+      for (const [cid, rows] of Object.entries(rawMet.series || {})) {
+        metSeries[cid] = rows.map((b) => ({
+          start: b[0],
+          end: b[1],
+          n: b[2],
+          w_med: b[3],
+          w_p25: b[4],
+          w_p75: b[5],
+          d_n: b[6],
+          d_med: b[7],
+          d_p25: b[8],
+          d_p75: b[9],
+          top_ruler: b[10],
+          top_denom: b[11],
+        }));
+      }
+
       return {
         meta: PACKED.meta,
         mints: PACKED.mints,
@@ -427,6 +562,18 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
           mint_names: mintNames,
           corpus_summary: PACKED.corpus_summary,
           series,
+          circulation: {
+            summary: rawCirc.summary || {},
+            cells: circCells,
+            edges: circEdges,
+          },
+          metrology: {
+            bin_size: rawMet.bin_size || 20,
+            total_weighed: rawMet.total_weighed || 0,
+            classes: rawMet.classes || [],
+            series: metSeries,
+            reforms: rawMet.reforms || [],
+          },
           sample_specimens: PACKED.sample_specimens,
         },
       };
@@ -441,7 +588,20 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
       zoomEnd: 1461,
       includeUnattrib: true,
       selectedMintId: "constantinople",
+      mapMode: "flows",
+      flowScope: "selected",
+      metClass: "ae_follis",
+      metMetric: "weight",
     };
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const toRad = (d) => (d * Math.PI) / 180;
+      const p1 = toRad(lat1), p2 = toRad(lat2);
+      const dp = toRad(lat2 - lat1), dl = toRad(lon2 - lon1);
+      const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+      return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+    }
 
     // Distinct semantic-friendly palette cycling through host chart variables + high-contrast accents
     const SERIES_COLORS = [
@@ -775,78 +935,360 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
 
     function renderMap(eraTotals) {
       const wrap = document.getElementById("map-svg-wrap");
-      const W = 580, H = 290;
-      const minLon = -6, maxLon = 43, minLat = 29, maxLat = 47;
+      const flowBar = document.getElementById("map-flow-bar");
+      const reachEl = document.getElementById("map-reach-kpis");
+      const titleEl = document.getElementById("map-title");
+
+      const W = 600, H = 315;
+      // Expanded Euro-Mediterranean-Black Sea bounds capturing 99.2% of geocoded physical coins
+      const minLon = -8, maxLon = 46, minLat = 28, maxLat = 52;
       const px = (lon) => ((lon - minLon) / (maxLon - minLon)) * W;
       const py = (lat) => H - ((lat - minLat) / (maxLat - minLat)) * H;
+      const inBox = (lat, lon) => lon >= minLon && lon <= maxLon && lat >= minLat && lat <= maxLat;
 
-      // Simplified Mediterranean / Black Sea landmass reference polygons for clean geographic orientation
+      // Simplified Europe + Mediterranean + Black Sea + Anatolia + Levant + North Africa polygons
       const coasts = [
-        // Iberia + France + Italy + Balkans + Greece
-        "M -6,36 L -1,37 L 3,42 L 7,43.5 L 9,44.4 L 12.5,41.9 L 15.8,38.1 L 18.4,40.1 L 16,41.8 L 12.4,44.5 L 13.7,45.6 L 16.5,43.5 L 19.4,41.2 L 20.8,39 L 22.5,36.8 L 24,38 L 22.9,40.6 L 26.5,40.9 L 28.9,41.1 L 27.8,43.2 L 30.5,46 L 33.5,44.6 L 36.5,45.2 L 41,42 L 43,42 L 43,47 L -6,47 Z",
+        // Iberia + France + Central/Eastern Europe + Italy + Balkans + Greece + Crimea + Caucasus
+        "M -8,36.5 L -5.6,36 L -1,37.4 L 3.2,42.3 L 6.8,43.4 L 9,44.4 L 12.5,41.9 L 15.8,38.1 L 18.4,40.1 L 16,41.8 L 12.4,44.5 L 13.7,45.6 L 16.5,43.5 L 19.4,41.2 L 20.8,39 L 22.5,36.8 L 24,38 L 22.9,40.6 L 26.5,40.9 L 28.9,41.1 L 27.8,43.2 L 30.5,46.2 L 33.5,44.6 L 36.5,45.2 L 41.2,41.8 L 46,41.8 L 46,52 L -8,52 Z",
         // Anatolia + Levant
-        "M 26.2,40 L 29,41.1 L 35,42 L 41.5,41.2 L 43,39 L 43,31 L 34.5,31.2 L 35.2,33 L 36.1,36.6 L 33.9,36.2 L 30.5,36.5 L 27.1,38.4 L 26.2,40 Z",
+        "M 26.2,40 L 29,41.1 L 35,42 L 41.5,41.2 L 46,39.5 L 46,28 L 35.2,28 L 34.4,31.3 L 35.3,33.3 L 36.1,36.6 L 33.9,36.2 L 30.5,36.5 L 27.1,38.4 L 26.2,40 Z",
         // North Africa
-        "M -6,35.8 L 0,35.8 L 6.5,36.9 L 10.5,37 L 11,33.5 L 15,32.2 L 20,32.1 L 25,31.6 L 30,31.2 L 32.5,31.2 L 34.5,31.2 L 34.5,29 L -6,29 Z",
+        "M -8,35.8 L -5.5,35.8 L 0,35.8 L 6.5,36.9 L 10.5,37 L 11,33.5 L 15,32.2 L 20,32.1 L 25,31.6 L 30,31.2 L 32.5,31.2 L 34.4,31.3 L 34.4,28 L -8,28 Z",
         // Sicily
         "M 12.5,37.8 L 15.6,38.2 L 15.1,36.7 L 12.5,37.8 Z",
-        // Sardinia
+        // Sardinia & Corsica
         "M 8.2,41.1 L 9.8,41.1 L 9.5,38.9 L 8.3,39.1 Z",
+        "M 8.6,42.9 L 9.5,42.7 L 9.4,41.4 L 8.7,41.6 Z",
+        // Crete
+        "M 23.6,35.4 L 26.2,35.2 L 25.4,34.9 L 23.6,35.2 Z",
         // Cyprus
         "M 32.3,35.1 L 34.6,35.6 L 33.8,34.7 L 32.3,35.1 Z",
       ];
 
       const parts = [];
       parts.push(`<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto rounded border border-[var(--card-border)] bg-[var(--background)]">`);
+      // Subtle graticule lines
+      for (const glat of [30, 35, 40, 45, 50]) {
+        const y = py(glat).toFixed(1);
+        parts.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="var(--border)" stroke-opacity="0.2" stroke-dasharray="2,4" />`);
+      }
+      for (const glon of [0, 10, 20, 30, 40]) {
+        const x = px(glon).toFixed(1);
+        parts.push(`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="var(--border)" stroke-opacity="0.2" stroke-dasharray="2,4" />`);
+      }
       for (const path of coasts) {
         const d = path.replace(/(-?\\d+(?:\\.\\d+)?),(-?\\d+(?:\\.\\d+)?)/g, (_, lo, la) => `${px(Number(lo)).toFixed(1)},${py(Number(la)).toFixed(1)}`);
-        parts.push(`<path d="${d}" fill="var(--secondary)" fill-opacity="0.28" stroke="var(--border)" stroke-width="0.9" />`);
+        parts.push(`<path d="${d}" fill="var(--secondary)" fill-opacity="0.26" stroke="var(--border)" stroke-width="0.9" />`);
       }
 
-      const maxShare = Math.max(1, ...DATA.mints.map((m) => eraTotals.grand > 0 ? (100 * (eraTotals.totals.get(m.mint_id) || 0)) / eraTotals.grand : 0));
+      const tt = document.getElementById("tooltip");
 
-      // Draw mints sorted so smaller bubbles sit above huge ones
-      const mappedMints = DATA.mints
-        .filter((m) => m.latitude != null && m.longitude != null)
-        .map((m) => {
-          const w = eraTotals.totals.get(m.mint_id) || 0;
-          const share = eraTotals.grand > 0 ? (100 * w) / eraTotals.grand : 0;
-          return { m, w, share };
-        })
-        .sort((a, b) => b.share - a.share);
+      if (STATE.mapMode === "share") {
+        flowBar.classList.add("hidden");
+        titleEl.textContent = "Geographic Mint Share Distribution (Selected Era & Stratum)";
+        const maxShare = Math.max(1, ...DATA.mints.map((m) => eraTotals.grand > 0 ? (100 * (eraTotals.totals.get(m.mint_id) || 0)) / eraTotals.grand : 0));
 
-      for (const { m, w, share } of mappedMints) {
-        const cx = px(m.longitude);
-        const cy = py(m.latitude);
-        const isSel = m.mint_id === STATE.selectedMintId;
-        const r = share > 0 ? Math.max(4, Math.sqrt(share / maxShare) * 20) : 2.5;
-        const fill = share > 0 ? "var(--chart-1)" : "var(--muted-foreground)";
-        const op = share > 0 ? (isSel ? 0.95 : 0.72) : 0.3;
-        parts.push(
-          `<circle class="map-dot" data-mint-id="${m.mint_id}" data-share="${share.toFixed(1)}" data-w="${w.toFixed(1)}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" fill-opacity="${op}" stroke="${isSel ? "var(--foreground)" : "var(--background)"}" stroke-width="${isSel ? 2 : 1}" />`
-        );
-        if (share >= 5 || isSel) {
-          parts.push(`<text x="${(cx + r + 3).toFixed(1)}" y="${(cy + 4).toFixed(1)}" fill="var(--foreground)" font-size="12" font-weight="${isSel ? "700" : "500"}" class="pointer-events-none">${esc(m.name.split(" ")[0])}${share >= 1 ? ` ${share.toFixed(0)}%` : ""}</text>`);
+        const mappedMints = DATA.mints
+          .filter((m) => m.latitude != null && m.longitude != null)
+          .map((m) => {
+            const w = eraTotals.totals.get(m.mint_id) || 0;
+            const share = eraTotals.grand > 0 ? (100 * w) / eraTotals.grand : 0;
+            return { m, w, share };
+          })
+          .sort((a, b) => b.share - a.share);
+
+        for (const { m, w, share } of mappedMints) {
+          const cx = px(m.longitude);
+          const cy = py(m.latitude);
+          const isSel = m.mint_id === STATE.selectedMintId;
+          const r = share > 0 ? Math.max(4, Math.sqrt(share / maxShare) * 20) : 2.5;
+          const fill = share > 0 ? "var(--chart-1)" : "var(--muted-foreground)";
+          const op = share > 0 ? (isSel ? 0.95 : 0.72) : 0.3;
+          parts.push(
+            `<circle class="map-dot" data-mint-id="${m.mint_id}" data-share="${share.toFixed(1)}" data-w="${w.toFixed(1)}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" fill-opacity="${op}" stroke="${isSel ? "var(--foreground)" : "var(--background)"}" stroke-width="${isSel ? 2 : 1}" />`
+          );
+          if (share >= 5 || isSel) {
+            parts.push(`<text x="${(cx + r + 3).toFixed(1)}" y="${(cy + 4).toFixed(1)}" fill="var(--foreground)" font-size="11" font-weight="${isSel ? "700" : "500"}" class="pointer-events-none">${esc(m.name.split(" ")[0])}${share >= 1 ? ` ${share.toFixed(0)}%` : ""}</text>`);
+          }
+        }
+        parts.push(`</svg>`);
+        wrap.innerHTML = parts.join("");
+
+        wrap.querySelectorAll(".map-dot").forEach((el) => {
+          el.addEventListener("mousemove", (e) => {
+            const m = MINT_BY_ID.get(el.dataset.mintId);
+            if (!m) return;
+            tt.innerHTML = `
+              <div class="font-semibold">${esc(m.name)} (${esc(m.region)})</div>
+              <div class="font-mono mt-0.5">Era share: ${el.dataset.share}% (aoristic N=${el.dataset.w})</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">Click to inspect detailed coins &amp; flows</div>
+            `;
+            positionTooltip(e);
+          });
+          el.addEventListener("mouseleave", () => tt.classList.add("hidden"));
+          el.addEventListener("click", () => {
+            STATE.selectedMintId = el.dataset.mintId;
+            renderAll();
+          });
+        });
+        return;
+      }
+
+      // === Findspots & Mint->Findspot Flow Lines Mode ===
+      flowBar.classList.remove("hidden");
+      const circ = DATA.analytics.circulation || { cells: [], edges: [] };
+      const cells = circ.cells || [];
+      const edges = circ.edges || [];
+
+      const selMint = MINT_BY_ID.get(STATE.selectedMintId);
+      const isSelectedOrigin = STATE.flowScope === "selected" && selMint && selMint.latitude != null;
+      titleEl.textContent = isSelectedOrigin
+        ? `Findspot Circulation & Flows from ${selMint.name} (${STATE.zoomStart}–${STATE.zoomEnd} CE)`
+        : `Findspot Circulation & Top-Mint Flows (${STATE.zoomStart}–${STATE.zoomEnd} CE)`;
+
+      // Filter edges by active Era [zoomStart..zoomEnd] and Metal
+      const cellTotals = new Map();       // cell_idx -> { phys, groups, byMint: Map }
+      const flowByPair = new Map();       // "mint_id|cell_idx" -> { mint_id, cell_idx, phys, groups }
+      const mintFlowTotals = new Map();   // mint_id -> phys
+      let totalEraPhys = 0;
+      let beyondFramePhys = 0;
+
+      for (const e of edges) {
+        const bStart = e.bin50;
+        const bEnd = e.bin50 + 49;
+        if (bEnd < STATE.zoomStart || bStart > STATE.zoomEnd) continue;
+        if (STATE.metal !== "ALL" && e.metal !== STATE.metal) continue;
+        const val = STATE.weightMode === "phys" ? e.phys : e.groups;
+        totalEraPhys += val;
+
+        const cell = cells[e.cell_idx];
+        if (!cell) continue;
+        if (!inBox(cell.lat, cell.lon)) beyondFramePhys += val;
+
+        let ct = cellTotals.get(e.cell_idx);
+        if (!ct) {
+          ct = { phys: 0, groups: 0, byMint: new Map() };
+          cellTotals.set(e.cell_idx, ct);
+        }
+        ct.phys += e.phys;
+        ct.groups += e.groups;
+        ct.byMint.set(e.mint_id, (ct.byMint.get(e.mint_id) || 0) + val);
+
+        if (e.mint_id !== "unattributed") {
+          mintFlowTotals.set(e.mint_id, (mintFlowTotals.get(e.mint_id) || 0) + val);
+          const pk = `${e.mint_id}|${e.cell_idx}`;
+          let fp = flowByPair.get(pk);
+          if (!fp) {
+            fp = { mint_id: e.mint_id, cell_idx: e.cell_idx, phys: 0, groups: 0, val: 0 };
+            flowByPair.set(pk, fp);
+          }
+          fp.phys += e.phys;
+          fp.groups += e.groups;
+          fp.val += val;
         }
       }
+
+      // Determine active origin mints & color assignments
+      const topOriginMints = [...mintFlowTotals.entries()]
+        .filter(([mid]) => {
+          const m = MINT_BY_ID.get(mid);
+          return m && m.latitude != null && m.longitude != null;
+        })
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([mid]) => mid);
+
+      const activeOrigins = isSelectedOrigin ? [STATE.selectedMintId] : topOriginMints;
+      const originColor = new Map();
+      activeOrigins.forEach((mid, i) => {
+        originColor.set(mid, isSelectedOrigin ? "var(--chart-2)" : SERIES_COLORS[i % SERIES_COLORS.length]);
+      });
+
+      // Collect flows for active origin mints & compute live reach distance stats
+      const activeFlows = [];
+      const distPairs = [];
+      let activeFlowTotal = 0;
+      let activeFlowLocal = 0;
+      for (const fp of flowByPair.values()) {
+        if (!originColor.has(fp.mint_id)) continue;
+        const m = MINT_BY_ID.get(fp.mint_id);
+        const c = cells[fp.cell_idx];
+        if (!m || !c) continue;
+        const distKm = haversineKm(m.latitude, m.longitude, c.lat, c.lon);
+        activeFlowTotal += fp.val;
+        if (distKm <= 250) activeFlowLocal += fp.val;
+        distPairs.push({ d: distKm, w: fp.val });
+        if (inBox(c.lat, c.lon) && inBox(m.latitude, m.longitude)) {
+          activeFlows.push({ ...fp, m, c, distKm });
+        }
+      }
+
+      distPairs.sort((a, b) => a.d - b.d);
+      let medKm = 0, p90Km = 0;
+      if (activeFlowTotal > 0) {
+        let cum = 0, gotMed = false;
+        for (const dp of distPairs) {
+          cum += dp.w;
+          if (!gotMed && cum >= 0.5 * activeFlowTotal) { medKm = dp.d; gotMed = true; }
+          if (cum >= 0.9 * activeFlowTotal) { p90Km = dp.d; break; }
+        }
+      }
+      const localPct = activeFlowTotal > 0 ? (100 * activeFlowLocal) / activeFlowTotal : 0;
+
+      // Update Reach KPI strip
+      if (totalEraPhys === 0) {
+        reachEl.innerHTML = `<span>No geocoded finds in ${STATE.zoomStart}–${STATE.zoomEnd} CE for ${STATE.metal}</span>`;
+      } else if (activeFlowTotal > 0) {
+        const extraBadge = beyondFramePhys > 0 ? `<span>+${beyondFramePhys.toLocaleString()} beyond map</span>` : "";
+        reachEl.innerHTML = `
+          <span>Flows: <strong class="text-[var(--foreground)]">${activeFlowTotal.toLocaleString()}</strong></span>
+          <span>&middot;</span>
+          <span>Median: <strong class="text-[var(--foreground)]">${Math.round(medKm).toLocaleString()} km</strong></span>
+          <span>&middot;</span>
+          <span>90th: <strong class="text-[var(--foreground)]">${Math.round(p90Km).toLocaleString()} km</strong></span>
+          <span>&middot;</span>
+          <span>&le;250km: <strong class="text-[var(--foreground)]">${localPct.toFixed(0)}%</strong></span>
+          ${extraBadge ? `<span>&middot;</span>${extraBadge}` : ""}
+        `;
+      } else {
+        reachEl.innerHTML = `<span>${totalEraPhys.toLocaleString()} geocoded finds in era &middot; 0 attributed flows from ${esc(mintName(STATE.selectedMintId))}</span>`;
+      }
+
+      // Layer 1: Background findspot cluster dots (all geocoded finds in era & metal)
+      const maxCellVal = Math.max(1, ...[...cellTotals.values()].map((ct) => STATE.weightMode === "phys" ? ct.phys : ct.groups));
+      const bgCells = [...cellTotals.entries()]
+        .map(([idx, ct]) => ({ idx, ct, c: cells[idx], v: STATE.weightMode === "phys" ? ct.phys : ct.groups }))
+        .filter((x) => x.c && inBox(x.c.lat, x.c.lon))
+        .sort((a, b) => b.v - a.v);
+
+      const destCellSet = new Set();
+      activeFlows.sort((a, b) => b.val - a.val);
+      const drawnFlows = activeFlows.slice(0, isSelectedOrigin ? 40 : 32);
+      for (const f of drawnFlows) destCellSet.add(f.cell_idx);
+
+      for (const { idx, c, v } of bgCells) {
+        const cx = px(c.lon), cy = py(c.lat);
+        const r = Math.max(2.0, Math.min(11.5, Math.sqrt(v / maxCellVal) * 11.5));
+        const isDest = destCellSet.has(idx);
+        const fill = isDest ? "var(--chart-1)" : "var(--muted-foreground)";
+        const op = isDest ? 0.72 : 0.28;
+        parts.push(
+          `<circle class="find-dot" data-cell-idx="${idx}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" fill-opacity="${op}" stroke="${isDest ? "var(--background)" : "none"}" stroke-width="0.7" />`
+        );
+      }
+
+      // Layer 2: Curved Quadratic Bezier Mint -> Findspot Flow Arcs (draw smallest first, biggest on top)
+      const maxFlowVal = Math.max(1, ...drawnFlows.map((f) => f.val));
+      const flowsBackToFront = [...drawnFlows].reverse();
+      for (let i = 0; i < flowsBackToFront.length; i++) {
+        const f = flowsBackToFront[i];
+        const x1 = px(f.m.longitude), y1 = py(f.m.latitude);
+        const x2 = px(f.c.lon), y2 = py(f.c.lat);
+        const dx = x2 - x1, dy = y2 - y1;
+        const segLen = Math.hypot(dx, dy);
+        if (segLen < 3) continue; // Local find right at mint — shown by node itself
+
+        // Bow arc cleanly perpendicular (preferring upward/northward arc curvature)
+        const bend = Math.min(52, Math.max(12, segLen * 0.24));
+        let nx = -dy / segLen, ny = dx / segLen;
+        if (ny > 0) { nx = -nx; ny = -ny; }
+        const cx = (x1 + x2) / 2 + nx * bend;
+        const cy = (y1 + y2) / 2 + ny * bend;
+
+        const sw = 1.0 + (Math.log1p(f.val) / Math.log1p(maxFlowVal)) * 3.6;
+        const op = 0.28 + (Math.log1p(f.val) / Math.log1p(maxFlowVal)) * 0.56;
+        const col = originColor.get(f.mint_id) || "var(--chart-2)";
+        parts.push(
+          `<path class="flow-arc" data-mint-id="${f.mint_id}" data-cell-idx="${f.cell_idx}" data-phys="${f.phys}" data-groups="${f.groups}" data-km="${Math.round(f.distKm)}" d="M ${x1.toFixed(1)},${y1.toFixed(1)} Q ${cx.toFixed(1)},${cy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${sw.toFixed(2)}" stroke-linecap="round" stroke-opacity="${op.toFixed(2)}" />`
+        );
+      }
+
+      // Layer 3: Clickable Mint Origin Nodes (all principal/active mints so user can click any mint directly on map!)
+      for (const m of DATA.mints) {
+        if (m.latitude == null || m.longitude == null || !inBox(m.latitude, m.longitude)) continue;
+        const mFlow = mintFlowTotals.get(m.mint_id) || 0;
+        const isOrigin = originColor.has(m.mint_id);
+        const isSel = m.mint_id === STATE.selectedMintId;
+        if (!isOrigin && !isSel && mFlow === 0 && !m.principal) continue;
+        const cx = px(m.longitude), cy = py(m.latitude);
+        if (isOrigin || isSel) {
+          const col = originColor.get(m.mint_id) || "var(--primary)";
+          parts.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isSel ? 8.5 : 6.5}" fill="${col}" fill-opacity="0.22" class="pointer-events-none" />`);
+          parts.push(`<circle class="map-dot" data-mint-id="${m.mint_id}" data-flow="${mFlow}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isSel ? 5.2 : 4.2}" fill="${col}" stroke="var(--foreground)" stroke-width="${isSel ? 1.8 : 1.2}" />`);
+          parts.push(`<text x="${(cx + 7).toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" fill="var(--foreground)" font-size="11" font-weight="700" class="pointer-events-none">${esc(m.name.split(" ")[0])}</text>`);
+        } else {
+          parts.push(`<circle class="map-dot" data-mint-id="${m.mint_id}" data-flow="${mFlow}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.0" fill="var(--background)" stroke="var(--foreground)" stroke-opacity="0.55" stroke-width="1" />`);
+        }
+      }
+
+      // Compact inline legend in bottom-left of SVG
+      parts.push(`<g transform="translate(8, ${H - 22})" class="pointer-events-none">`);
+      parts.push(`<rect x="0" y="0" width="295" height="17" rx="3" fill="var(--card)" fill-opacity="0.88" stroke="var(--border)" stroke-width="0.6" />`);
+      parts.push(`<circle cx="11" cy="8.5" r="3.5" fill="var(--chart-2)" stroke="var(--foreground)" stroke-width="1" /><text x="19" y="12" fill="var(--foreground)" font-size="10">Mint origin</text>`);
+      parts.push(`<line x1="76" y1="8.5" x2="94" y2="8.5" stroke="var(--chart-2)" stroke-width="2.2" /><text x="99" y="12" fill="var(--foreground)" font-size="10">Flow arc</text>`);
+      parts.push(`<circle cx="152" cy="8.5" r="3.8" fill="var(--chart-1)" fill-opacity="0.75" /><text x="160" y="12" fill="var(--foreground)" font-size="10">Findspot cluster (click mints)</text>`);
+      parts.push(`</g>`);
+
       parts.push(`</svg>`);
       wrap.innerHTML = parts.join("");
 
-      const tt = document.getElementById("tooltip");
-      wrap.querySelectorAll(".map-dot").forEach((el) => {
+      // Hover & click handlers for findspot dots, flow arcs, and mint origins
+      wrap.querySelectorAll(".find-dot").forEach((el) => {
         el.addEventListener("mousemove", (e) => {
-          const m = MINT_BY_ID.get(el.dataset.mintId);
-          if (!m) return;
+          const idx = Number(el.dataset.cellIdx);
+          const c = cells[idx];
+          const ct = cellTotals.get(idx);
+          if (!c || !ct) return;
+          const topMints = [...ct.byMint.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 4)
+            .map(([mid, v]) => `<div class="flex justify-between gap-3"><span>${esc(mintName(mid))}</span><span class="font-mono">${v.toLocaleString()}</span></div>`)
+            .join("");
           tt.innerHTML = `
-            <div class="font-semibold">${esc(m.name)} (${esc(m.region)})</div>
-            <div class="font-mono mt-0.5">Era share: ${el.dataset.share}% (aoristic N=${el.dataset.w})</div>
-            <div class="text-[var(--muted-foreground)] mt-0.5">Click to inspect detailed coins</div>
+            <div class="font-semibold border-b border-[var(--card-border)] pb-1 mb-1">${esc(c.label)}</div>
+            <div class="font-mono text-[var(--muted-foreground)] mb-1">${c.lat.toFixed(2)}&deg;N, ${c.lon.toFixed(2)}&deg;E &middot; ${ct.phys.toLocaleString()} coins (${ct.groups} groups)</div>
+            <div class="space-y-0.5">${topMints}</div>
+          `;
+          positionTooltip(e);
+        });
+        el.addEventListener("mouseleave", () => tt.classList.add("hidden"));
+      });
+
+      wrap.querySelectorAll(".flow-arc").forEach((el) => {
+        el.addEventListener("mousemove", (e) => {
+          const mid = el.dataset.mintId;
+          const c = cells[Number(el.dataset.cellIdx)];
+          if (!c) return;
+          tt.innerHTML = `
+            <div class="font-semibold">${esc(mintName(mid))} &rarr; ${esc(c.label)}</div>
+            <div class="font-mono mt-0.5">${Number(el.dataset.phys).toLocaleString()} physical coins (${el.dataset.groups} groups)</div>
+            <div class="font-mono text-[var(--muted-foreground)] mt-0.5">Great-circle distance: ${Number(el.dataset.km).toLocaleString()} km</div>
           `;
           positionTooltip(e);
         });
         el.addEventListener("mouseleave", () => tt.classList.add("hidden"));
         el.addEventListener("click", () => {
           STATE.selectedMintId = el.dataset.mintId;
+          STATE.flowScope = "selected";
+          renderAll();
+        });
+      });
+
+      wrap.querySelectorAll(".map-dot").forEach((el) => {
+        el.addEventListener("mousemove", (e) => {
+          const m = MINT_BY_ID.get(el.dataset.mintId);
+          if (!m) return;
+          tt.innerHTML = `
+            <div class="font-semibold">${esc(m.name)} (${esc(m.region)})</div>
+            <div class="font-mono mt-0.5">Geocoded outflow in era: ${Number(el.dataset.flow).toLocaleString()}</div>
+            <div class="text-[var(--muted-foreground)] mt-0.5">Click to focus flows from this mint</div>
+          `;
+          positionTooltip(e);
+        });
+        el.addEventListener("mouseleave", () => tt.classList.add("hidden"));
+        el.addEventListener("click", () => {
+          STATE.selectedMintId = el.dataset.mintId;
+          STATE.flowScope = "selected";
           renderAll();
         });
       });
@@ -855,14 +1297,14 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
     function renderBiasComparison() {
       document.getElementById("bias-era-label").textContent = `${STATE.zoomStart}–${STATE.zoomEnd} CE · ${STATE.metal}`;
       const classes = [
-        { id: "archaeological", label: "Archaeological Finds (FLAME)", col: "var(--chart-1)" },
-        { id: "museum", label: "Museums (ANS MANTIS + IKMK)", col: "var(--chart-2)" },
+        { id: "archaeological", label: "Archaeological (FLAME + NOMISMATA + Excav.)", col: "var(--chart-1)" },
+        { id: "museum", label: "Museums (ANS + IKMK + NUMiD + Met)", col: "var(--chart-2)" },
         { id: "commercial", label: "Auctions & Ref (CNG + Wildwinds)", col: "var(--chart-3)" },
       ];
 
       const html = classes.map((cl) => {
         const ser = DATA.analytics.series[`${cl.id}|${STATE.metal}|${STATE.weightMode}|10`];
-        const { totals, grand, clusters } = computeEraMintTotals(ser);
+        const { totals, grand } = computeEraMintTotals(ser);
         const top = [...totals.entries()]
           .filter(([k]) => STATE.includeUnattrib || k !== "unattributed")
           .sort((a, b) => b[1] - a[1])
@@ -903,6 +1345,250 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
           STATE.selectedMintId = el.dataset.mintId;
           renderAll();
         });
+      });
+    }
+
+    function renderMetrology() {
+      const met = DATA.analytics.metrology || { classes: [], series: {}, reforms: [] };
+      const pillsEl = document.getElementById("metrology-class-pills");
+      const summaryEl = document.getElementById("metrology-summary");
+      const container = document.getElementById("metrology-svg-wrap");
+      const readout = document.getElementById("metrology-readout");
+
+      const classes = met.classes || [];
+      if (!classes.length) {
+        container.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-4">No weighed specimens available for metrology analysis.</div>`;
+        return;
+      }
+
+      // Ensure selected class exists
+      if (!classes.some((c) => c.id === STATE.metClass)) {
+        STATE.metClass = classes[0].id;
+      }
+
+      const shortLabel = {
+        ae_follis: "Bronze Follis",
+        av_standard: "Gold Standard",
+        ar_silver: "Silver",
+        el_bi_trachy: "EL/BI Trachy",
+        av_fractional: "Gold Frac.",
+        ae_small: "Bronze Small",
+      };
+
+      pillsEl.innerHTML = classes.map((c) => {
+        const active = c.id === STATE.metClass;
+        const cls = active
+          ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+          : "bg-[var(--background)] text-[var(--foreground)]";
+        return `<button data-met-class="${c.id}" class="met-class-btn px-2 py-0.5 rounded border border-[var(--border)] ${cls}">
+          ${esc(shortLabel[c.id] || c.label)} <span class="font-mono opacity-75">(${c.n_weighed.toLocaleString()})</span>
+        </button>`;
+      }).join("");
+
+      pillsEl.querySelectorAll(".met-class-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          STATE.metClass = b.dataset.metClass;
+          renderMetrology();
+        });
+      });
+
+      const activeClassMeta = classes.find((c) => c.id === STATE.metClass) || classes[0];
+      const allBins = met.series[STATE.metClass] || [];
+      const isWeight = STATE.metMetric === "weight";
+      const unit = isWeight ? "g" : "mm";
+
+      const bins = allBins.filter((b) => {
+        if (b.end < STATE.zoomStart || b.start > STATE.zoomEnd) return false;
+        return isWeight ? b.w_med != null : (b.d_n > 0 && b.d_med != null);
+      });
+
+      const eraCount = bins.reduce((a, b) => a + (isWeight ? b.n : b.d_n), 0);
+      summaryEl.textContent = `${activeClassMeta.label} · ${eraCount.toLocaleString()} measured in ${STATE.zoomStart}–${STATE.zoomEnd} CE`;
+
+      const width = Math.max(container.clientWidth || 960, 860);
+      const leftPad = 188;
+      const rightPad = 24;
+      const plotW = width - leftPad - rightPad;
+
+      const areaTop = 26;
+      const areaH = 175;
+      const axisY = areaTop + areaH + 17;
+      const nTop = axisY + 12;
+      const nH = 34;
+      const totalH = nTop + nH + 16;
+
+      const xScale = (yr) => {
+        const c = Math.max(STATE.zoomStart, Math.min(STATE.zoomEnd, yr));
+        return leftPad + ((c - STATE.zoomStart) / Math.max(1, STATE.zoomEnd - STATE.zoomStart)) * plotW;
+      };
+
+      if (!bins.length) {
+        container.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-6 text-center">No ${isWeight ? "weight" : "diameter"} measurements for ${esc(activeClassMeta.label)} in ${STATE.zoomStart}–${STATE.zoomEnd} CE.</div>`;
+        return;
+      }
+
+      const valsHi = bins.map((b) => isWeight ? b.w_p75 : b.d_p75);
+      const valsLo = bins.map((b) => isWeight ? b.w_p25 : b.d_p25);
+      const rawMax = Math.max(...valsHi);
+      const rawMin = Math.min(...valsLo);
+      // Use zero-anchored floor for bronze/silver/trachy, zoomed baseline for tightly regulated gold standard
+      const yMin = (STATE.metClass === "av_standard" && isWeight) ? Math.max(0, Math.floor((rawMin - 0.4) * 2) / 2) : 0;
+      const yMax = Math.max(yMin + 1, rawMax * 1.12);
+      const yScale = (v) => areaTop + areaH - ((v - yMin) / Math.max(0.001, yMax - yMin)) * areaH;
+
+      const maxN = Math.max(1, ...bins.map((b) => isWeight ? b.n : b.d_n));
+      const yNScale = (v) => nTop + nH - (Math.log1p(v) / Math.log1p(maxN)) * (nH - 4);
+
+      const span = STATE.zoomEnd - STATE.zoomStart;
+      const step = span <= 300 ? 25 : span <= 500 ? 50 : 100;
+      const ticks = [];
+      for (let t = Math.ceil(STATE.zoomStart / step) * step; t <= STATE.zoomEnd; t += step) ticks.push(t);
+
+      const lineCol = STATE.metClass.startsWith("av") ? "var(--chart-2)" : STATE.metClass === "ar_silver" ? "var(--chart-3)" : STATE.metClass === "el_bi_trachy" ? "var(--chart-4)" : "var(--chart-1)";
+
+      const parts = [];
+      parts.push(`<svg id="met-svg" width="${width}" height="${totalH}" viewBox="0 0 ${width} ${totalH}" class="block select-none">`);
+
+      // Y gridlines (5 nice steps)
+      const ySteps = 4;
+      for (let i = 0; i <= ySteps; i++) {
+        const yv = yMin + ((yMax - yMin) * i) / ySteps;
+        const y = yScale(yv);
+        parts.push(`<line x1="${leftPad}" y1="${y.toFixed(1)}" x2="${width - rightPad}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-opacity="0.45" />`);
+        const lbl = yMax - yMin < 5 ? yv.toFixed(1) : Math.round(yv);
+        parts.push(`<text x="${leftPad - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted-foreground)" font-size="12" class="font-mono">${lbl}${unit}</text>`);
+      }
+      parts.push(`<text x="${leftPad - 8}" y="${areaTop - 7}" text-anchor="end" fill="var(--muted-foreground)" font-size="12" font-weight="600">${isWeight ? "Median Weight (g)" : "Median Diam. (mm)"}</text>`);
+
+      // Vertical year gridlines & labels
+      for (const t of ticks) {
+        const x = xScale(t);
+        parts.push(`<line x1="${x.toFixed(1)}" y1="${areaTop}" x2="${x.toFixed(1)}" y2="${areaTop + areaH}" stroke="var(--border)" stroke-opacity="0.3" stroke-dasharray="2,3" />`);
+        parts.push(`<text x="${x.toFixed(1)}" y="${axisY}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" class="font-mono">${t}</text>`);
+      }
+
+      // Segment consecutive bins cleanly (break line/band across gaps > 60 years)
+      const segments = [];
+      let curSeg = [];
+      for (const b of bins) {
+        if (curSeg.length && b.start - curSeg[curSeg.length - 1].start > 60) {
+          segments.push(curSeg);
+          curSeg = [];
+        }
+        curSeg.push(b);
+      }
+      if (curSeg.length) segments.push(curSeg);
+
+      // Draw IQR (p25-p75) shaded ribbons & median polylines per contiguous segment
+      for (const seg of segments) {
+        if (seg.length >= 2) {
+          const upper = seg.map((b) => `${xScale((b.start + b.end) / 2).toFixed(1)},${yScale(isWeight ? b.w_p75 : b.d_p75).toFixed(1)}`);
+          const lower = [...seg].reverse().map((b) => `${xScale((b.start + b.end) / 2).toFixed(1)},${yScale(isWeight ? b.w_p25 : b.d_p25).toFixed(1)}`);
+          parts.push(`<polygon points="${upper.concat(lower).join(" ")}" fill="${lineCol}" fill-opacity="0.18" />`);
+
+          const medPts = seg.map((b) => `${xScale((b.start + b.end) / 2).toFixed(1)},${yScale(isWeight ? b.w_med : b.d_med).toFixed(1)}`).join(" ");
+          parts.push(`<polyline points="${medPts}" fill="none" stroke="${lineCol}" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" />`);
+        }
+      }
+
+      // Draw per-bin error whiskers (when single bin), median points, and sample size bars
+      for (const b of bins) {
+        const midX = xScale((b.start + b.end) / 2);
+        const medV = isWeight ? b.w_med : b.d_med;
+        const p25 = isWeight ? b.w_p25 : b.d_p25;
+        const p75 = isWeight ? b.w_p75 : b.d_p75;
+        const cnt = isWeight ? b.n : b.d_n;
+        const cy = yScale(medV);
+        // Subtle vertical IQR tick
+        parts.push(`<line x1="${midX.toFixed(1)}" y1="${yScale(p75).toFixed(1)}" x2="${midX.toFixed(1)}" y2="${yScale(p25).toFixed(1)}" stroke="${lineCol}" stroke-opacity="0.45" stroke-width="1.2" />`);
+        const r = Math.max(2.6, Math.min(5.2, 2.2 + Math.log1p(cnt) * 0.48));
+        const isSmallN = cnt < 5;
+        parts.push(`<circle cx="${midX.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${isSmallN ? "var(--background)" : lineCol}" stroke="${lineCol}" stroke-width="1.6" />`);
+
+        // Sample size bar in lower strip
+        const x1 = xScale(b.start), x2 = xScale(b.end + 1);
+        const bw = Math.max(3, x2 - x1 - 1.2);
+        const ny = yNScale(cnt);
+        const nh = Math.max(2, nTop + nH - ny);
+        parts.push(`<rect x="${x1.toFixed(1)}" y="${ny.toFixed(1)}" width="${bw.toFixed(1)}" height="${nh.toFixed(1)}" rx="1" fill="${lineCol}" fill-opacity="0.58" />`);
+      }
+
+      // Sample size strip label
+      parts.push(`<text x="${leftPad - 8}" y="${nTop + 13}" text-anchor="end" fill="var(--muted-foreground)" font-size="11" font-weight="600">Measured N</text>`);
+      parts.push(`<text x="${leftPad - 8}" y="${nTop + 26}" text-anchor="end" fill="var(--muted-foreground)" font-size="11" class="font-mono">(log scale)</text>`);
+      parts.push(`<line x1="${leftPad}" y1="${nTop + nH}" x2="${width - rightPad}" y2="${nTop + nH}" stroke="var(--border)" stroke-opacity="0.6" />`);
+
+      // Monetary Reform vertical callout lines relevant to this class
+      const reforms = (met.reforms || []).filter((rf) =>
+        rf.year >= STATE.zoomStart && rf.year <= STATE.zoomEnd && (!rf.classes || rf.classes.includes(STATE.metClass))
+      );
+      for (let i = 0; i < reforms.length; i++) {
+        const rf = reforms[i];
+        const rx = xScale(rf.year);
+        parts.push(`<line x1="${rx.toFixed(1)}" y1="${areaTop}" x2="${rx.toFixed(1)}" y2="${nTop + nH}" stroke="var(--warning)" stroke-width="1.3" stroke-dasharray="4,3" stroke-opacity="0.82" />`);
+        parts.push(`<circle cx="${rx.toFixed(1)}" cy="${areaTop + 5}" r="4" fill="var(--warning)" class="met-reform-dot cursor-pointer" data-reform-idx="${i}" />`);
+        parts.push(`<text x="${(rx + 4).toFixed(1)}" y="${areaTop + 11}" fill="var(--warning)" font-size="10" font-weight="600" class="pointer-events-none">${rf.year}</text>`);
+      }
+
+      // Crosshair & hit overlay
+      parts.push(`<line id="met-crosshair" x1="0" y1="${areaTop}" x2="0" y2="${nTop + nH}" stroke="var(--foreground)" stroke-opacity="0" stroke-width="1.2" class="pointer-events-none" />`);
+      parts.push(`<rect id="met-hit" x="${leftPad}" y="${areaTop}" width="${plotW}" height="${nTop + nH - areaTop}" fill="transparent" class="cursor-crosshair" />`);
+      parts.push(`</svg>`);
+      container.innerHTML = parts.join("");
+
+      const tt = document.getElementById("tooltip");
+      container.querySelectorAll(".met-reform-dot").forEach((dot) => {
+        dot.addEventListener("mousemove", (e) => {
+          const rf = reforms[Number(dot.dataset.reformIdx)];
+          if (!rf) return;
+          tt.innerHTML = `<div class="font-semibold">${rf.year} CE: ${esc(rf.label)}</div><div class="text-[var(--muted-foreground)] mt-0.5">${esc(rf.desc)}</div>`;
+          positionTooltip(e);
+        });
+        dot.addEventListener("mouseleave", () => tt.classList.add("hidden"));
+      });
+
+      const hit = document.getElementById("met-hit");
+      const ch = document.getElementById("met-crosshair");
+      hit.addEventListener("mousemove", (e) => {
+        const rect = document.getElementById("met-svg").getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const yr = STATE.zoomStart + ((mx - leftPad) / plotW) * (STATE.zoomEnd - STATE.zoomStart);
+        // Find nearest populated bin within 25 years
+        let best = null, bestDist = Infinity;
+        for (const b of bins) {
+          const mid = (b.start + b.end) / 2;
+          const dist = Math.abs(yr - mid);
+          if (dist < bestDist) { bestDist = dist; best = b; }
+        }
+        if (!best || bestDist > 30) {
+          ch.setAttribute("stroke-opacity", "0");
+          tt.classList.add("hidden");
+          return;
+        }
+        const bx = xScale((best.start + best.end) / 2);
+        ch.setAttribute("x1", bx);
+        ch.setAttribute("x2", bx);
+        ch.setAttribute("stroke-opacity", "0.55");
+
+        const diamLine = best.d_n > 0
+          ? `<div>Diameter: <span class="font-mono font-semibold">${best.d_med.toFixed(1)} mm</span> <span class="font-mono text-[var(--muted-foreground)]">[IQR ${best.d_p25.toFixed(1)}–${best.d_p75.toFixed(1)} mm, n=${best.d_n}]</span></div>`
+          : `<div class="text-[var(--muted-foreground)]">Diameter: no measurements in bin</div>`;
+
+        readout.textContent = `${best.start}–${best.end} CE · Weight ${best.w_med.toFixed(2)}g [${best.w_p25.toFixed(2)}–${best.w_p75.toFixed(2)}g]${best.d_n > 0 ? ` · Diam ${best.d_med.toFixed(1)}mm` : ""} · N=${best.n} · ${best.top_ruler}`;
+
+        tt.innerHTML = `
+          <div class="font-semibold border-b border-[var(--card-border)] pb-1 mb-1">${best.start}–${best.end} CE <span class="font-normal text-[var(--muted-foreground)]">(${esc(best.top_ruler)})</span></div>
+          <div class="space-y-0.5">
+            <div>Weight: <span class="font-mono font-semibold">${best.w_med.toFixed(2)} g</span> <span class="font-mono text-[var(--muted-foreground)]">[IQR ${best.w_p25.toFixed(2)}–${best.w_p75.toFixed(2)} g]</span></div>
+            ${diamLine}
+            <div class="text-[var(--muted-foreground)]">Top denom: ${esc(best.top_denom)} &middot; N=${best.n} weighed</div>
+          </div>
+        `;
+        positionTooltip(e);
+      });
+      hit.addEventListener("mouseleave", () => {
+        ch.setAttribute("stroke-opacity", "0");
+        tt.classList.add("hidden");
       });
     }
 
@@ -1056,21 +1742,23 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
     }
 
     function updateButtons() {
-      document.querySelectorAll(".src-btn").forEach((b) => {
-        const active = b.dataset.src === STATE.sourceClass;
-        b.classList.toggle("bg-[var(--primary)]", active);
-        b.classList.toggle("text-[var(--primary-foreground)]", active);
-        b.classList.toggle("bg-[var(--background)]", !active);
-        b.classList.toggle("text-[var(--foreground)]", !active);
-      });
-      document.querySelectorAll(".zoom-btn").forEach((b) => {
+      const setActive = (selector, pred) => {
+        document.querySelectorAll(selector).forEach((b) => {
+          const active = pred(b);
+          b.classList.toggle("bg-[var(--primary)]", active);
+          b.classList.toggle("text-[var(--primary-foreground)]", active);
+          b.classList.toggle("bg-[var(--background)]", !active);
+          b.classList.toggle("text-[var(--foreground)]", !active);
+        });
+      };
+      setActive(".src-btn", (b) => b.dataset.src === STATE.sourceClass);
+      setActive(".zoom-btn", (b) => {
         const [s, e] = b.dataset.zoom.split(",").map(Number);
-        const active = s === STATE.zoomStart && e === STATE.zoomEnd;
-        b.classList.toggle("bg-[var(--primary)]", active);
-        b.classList.toggle("text-[var(--primary-foreground)]", active);
-        b.classList.toggle("bg-[var(--background)]", !active);
-        b.classList.toggle("text-[var(--foreground)]", !active);
+        return s === STATE.zoomStart && e === STATE.zoomEnd;
       });
+      setActive(".map-mode-btn", (b) => b.dataset.mapMode === STATE.mapMode);
+      setActive(".flow-scope-btn", (b) => b.dataset.flowScope === STATE.flowScope);
+      setActive(".met-metric-btn", (b) => b.dataset.metMetric === STATE.metMetric);
     }
 
     function renderAll() {
@@ -1081,6 +1769,7 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
       renderShareChart(ser, eraTotals);
       renderMap(eraTotals);
       renderBiasComparison();
+      renderMetrology();
       renderGantt(eraTotals);
       renderDetail(eraTotals);
     }
@@ -1092,6 +1781,19 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
       b.addEventListener("click", () => {
         const [s, e] = b.dataset.zoom.split(",").map(Number);
         STATE.zoomStart = s; STATE.zoomEnd = e; renderAll();
+      });
+    });
+    document.querySelectorAll(".map-mode-btn").forEach((b) => {
+      b.addEventListener("click", () => { STATE.mapMode = b.dataset.mapMode; renderAll(); });
+    });
+    document.querySelectorAll(".flow-scope-btn").forEach((b) => {
+      b.addEventListener("click", () => { STATE.flowScope = b.dataset.flowScope; renderAll(); });
+    });
+    document.querySelectorAll(".met-metric-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        STATE.metMetric = b.dataset.metMetric;
+        updateButtons();
+        renderMetrology();
       });
     });
     document.getElementById("metal-select").addEventListener("change", (e) => { STATE.metal = e.target.value; renderAll(); });
