@@ -153,6 +153,84 @@ def test_circulation_flows_and_metrology_engines(populated_project: ProjectPaths
         assert follis_bins[0]["n"] == 2
         assert follis_bins[0]["w_med"] == pytest.approx(20.5, abs=0.05)
         assert follis_bins[0]["d_med"] == pytest.approx(37.0, abs=0.1)
+        # Per-mint overlays & ruler debasement scorecard
+        assert "constantinople" in met["mint_series"]["ae_follis"]
+        assert "antioch" in met["mint_series"]["ae_follis"]
+        assert len(met["by_ruler"]["ae_follis"]) == 1
+        assert met["by_ruler"]["ae_follis"][0]["ruler_id"] == "justinian_i"
+        assert "av_standard" in met["standards"]
+
+
+def test_nomismata_doc_mint_recovery_and_guards(populated_project: ProjectPaths) -> None:
+    from byzcoins.connectors.nomismata import infer_nomismata_mint, reparse_nomismata_mints
+
+    # Komnenian/Angeloi billon trachy -> Constantinople (DOC IV)
+    mid, cert, rule = infer_nomismata_mint(
+        ruler_id="isaac_ii", metal="BI", denomination="stamenon (billon trachy)"
+    )
+    assert mid == "constantinople" and cert == "probable" and "komnenian_angeloi" in (rule or "")
+
+    # Multi-mint Manuel I tetarteron MUST remain unattributed
+    mid2, _, _ = infer_nomismata_mint(
+        ruler_id="manuel_i", metal="AE", denomination="Tetarteron"
+    )
+    assert mid2 is None
+
+    # Latin small module -> Constantinople, large module -> unattributed
+    assert infer_nomismata_mint(
+        ruler_id="latin_rulers", metal="BI", denomination="stamenon (latin imitation, small module)"
+    )[0] == "constantinople"
+    assert infer_nomismata_mint(
+        ruler_id="latin_rulers", metal="BI", denomination="stamenon (latin imitation)"
+    )[0] is None
+
+    # Middle Byzantine AE monopoly honors Cherson geographic guard
+    assert infer_nomismata_mint(
+        ruler_id="basil_ii", metal="AE", denomination="AE", area="Bulgaria"
+    )[0] == "constantinople"
+    assert infer_nomismata_mint(
+        ruler_id="basil_ii", metal="AE", denomination="AE", area="Ukraine", findspot_name="Cherson"
+    )[0] is None
+
+    # Offline reparse updates Unknown mint() rows cleanly & audit-logs mint_inferred_rule
+    with open_db(populated_project.coins_db) as conn:
+        conn.execute(
+            "INSERT OR IGNORE INTO sources (source_id, name, source_type) VALUES ('nomismata', 'NOMISMATA', 'excavation')"
+        )
+        upsert_coin_record(
+            conn,
+            NormalizedCoin(
+                source_id="nomismata",
+                source_record_id="Z_TEST_1",
+                mint_id=None,
+                mint_raw="Unknown mint()",
+                ruler_id="manuel_i",
+                metal="BI",
+                denomination="stamenon (billon trachy)",
+                date_from=1143,
+                date_to=1180,
+                extra={"group_coin_count": 42, "area": "Greece"},
+            ),
+        )
+        upsert_coin_record(
+            conn,
+            NormalizedCoin(
+                source_id="nomismata",
+                source_record_id="Z_TEST_2",
+                mint_id=None,
+                mint_raw="Unknown mint()",
+                ruler_id="manuel_i",
+                metal="AE",
+                denomination="Tetarteron",
+                date_from=1143,
+                date_to=1180,
+                extra={"group_coin_count": 15, "area": "Greece"},
+            ),
+        )
+    res = reparse_nomismata_mints(populated_project)
+    assert res["reparsed"] == 1
+    assert res["recovered_physical"] == 42
+    assert res["errors"] == 0
 
 
 def test_dashboard_export_end_to_end(populated_project: ProjectPaths) -> None:
@@ -161,6 +239,8 @@ def test_dashboard_export_end_to_end(populated_project: ProjectPaths) -> None:
     html_text = html_path.read_text(encoding="utf-8")
     assert "Byzantine Minting Volume" in html_text
     assert "Metrology &amp; Debasement Explorer" in html_text
+    assert "Ruler-Level Metrology" in html_text
+    assert "Overlay Selected Mint" in html_text
     assert "Findspots &amp; Flows" in html_text
     assert "__DASHBOARD_DATA_JSON__" not in html_text
     assert "constantinople" in html_text

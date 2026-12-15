@@ -171,11 +171,46 @@ def _pack_for_html(payload: dict[str, Any]) -> dict[str, Any]:
             ]
             for b in bins
         ]
+    met_mint_packed: dict[str, dict[str, list[list[Any]]]] = {}
+    for cid, mdict in (met.get("mint_series") or {}).items():
+        cm: dict[str, list[list[Any]]] = {}
+        for mid, mbins in mdict.items():
+            if mid not in mid2i:
+                continue
+            cm[str(mid2i[mid])] = [
+                [b["start"], b["end"], b["n"], b["w_med"], b["d_n"], b["d_med"]]
+                for b in mbins
+            ]
+        met_mint_packed[cid] = cm
+
+    met_ruler_packed: dict[str, list[list[Any]]] = {}
+    for cid, rlist in (met.get("by_ruler") or {}).items():
+        met_ruler_packed[cid] = [
+            [
+                r["ruler_id"],
+                r["name"],
+                r["start"],
+                r["end"],
+                r["n"],
+                r["w_med"],
+                r["w_p25"],
+                r["w_p75"],
+                r["d_n"],
+                r["d_med"],
+                r["delta_pct"],
+                r["top_denom"],
+            ]
+            for r in rlist
+        ]
+
     met_packed = {
         "bin_size": met.get("bin_size", 20),
         "total_weighed": met.get("total_weighed", 0),
         "classes": met.get("classes", []),
         "series": met_series_packed,
+        "mint_series": met_mint_packed,
+        "by_ruler": met_ruler_packed,
+        "standards": met.get("standards", {}),
         "reforms": met.get("reforms", []),
     }
 
@@ -359,15 +394,21 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
     </div>
 
     <!-- Panel 4: Metrology & Debasement / Weight-Standard Explorer -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-4 space-y-2">
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-4 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
         <div class="flex flex-wrap items-center gap-3">
           <span class="font-semibold text-[var(--foreground)]">Metrology &amp; Debasement Explorer (20-Year Median &amp; IQR Band)</span>
           <span id="metrology-readout" class="font-mono text-[var(--muted-foreground)]">Hover chart to inspect median weight/diameter, IQR (p25–p75) &amp; reform shifts</span>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button data-met-metric="weight" class="met-metric-btn px-2 py-0.5 rounded border border-[var(--border)] font-medium">Weight (g)</button>
-          <button data-met-metric="diameter" class="met-metric-btn px-2 py-0.5 rounded border border-[var(--border)]">Diameter (mm)</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer text-[var(--foreground)]">
+            <input id="met-mint-overlay-cb" type="checkbox" class="accent-[var(--primary)]" checked />
+            <span id="met-mint-overlay-label">Overlay Selected Mint</span>
+          </label>
+          <div class="flex items-center gap-1">
+            <button data-met-metric="weight" class="met-metric-btn px-2 py-0.5 rounded border border-[var(--border)] font-medium">Weight (g)</button>
+            <button data-met-metric="diameter" class="met-metric-btn px-2 py-0.5 rounded border border-[var(--border)]">Diameter (mm)</button>
+          </div>
         </div>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -377,6 +418,7 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
       <div class="w-full overflow-x-auto">
         <div id="metrology-svg-wrap" class="min-w-[820px]"></div>
       </div>
+      <div id="metrology-scorecard" class="pt-2 border-t border-[var(--card-border)] text-xs"></div>
     </section>
 
     <!-- Panel 5: Synchronized Mint Lifespan Gantt Swimlanes -->
@@ -533,7 +575,7 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
         groups: e[5],
       }));
 
-      // Hydrate compact metrology series
+      // Hydrate compact metrology series, per-mint overlays & ruler scorecards
       const rawMet = PACKED.metrology || {};
       const metSeries = {};
       for (const [cid, rows] of Object.entries(rawMet.series || {})) {
@@ -550,6 +592,40 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
           d_p75: b[9],
           top_ruler: b[10],
           top_denom: b[11],
+        }));
+      }
+      const metMintSeries = {};
+      for (const [cid, mdict] of Object.entries(rawMet.mint_series || {})) {
+        const cm = {};
+        for (const [idxStr, rows] of Object.entries(mdict || {})) {
+          const mid = mids[Number(idxStr)];
+          if (!mid) continue;
+          cm[mid] = rows.map((b) => ({
+            start: b[0],
+            end: b[1],
+            n: b[2],
+            w_med: b[3],
+            d_n: b[4],
+            d_med: b[5],
+          }));
+        }
+        metMintSeries[cid] = cm;
+      }
+      const metByRuler = {};
+      for (const [cid, rows] of Object.entries(rawMet.by_ruler || {})) {
+        metByRuler[cid] = rows.map((r) => ({
+          ruler_id: r[0],
+          name: r[1],
+          start: r[2],
+          end: r[3],
+          n: r[4],
+          w_med: r[5],
+          w_p25: r[6],
+          w_p75: r[7],
+          d_n: r[8],
+          d_med: r[9],
+          delta_pct: r[10],
+          top_denom: r[11],
         }));
       }
 
@@ -572,6 +648,9 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
             total_weighed: rawMet.total_weighed || 0,
             classes: rawMet.classes || [],
             series: metSeries,
+            mint_series: metMintSeries,
+            by_ruler: metByRuler,
+            standards: rawMet.standards || {},
             reforms: rawMet.reforms || [],
           },
           sample_specimens: PACKED.sample_specimens,
@@ -592,6 +671,7 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
       flowScope: "selected",
       metClass: "ae_follis",
       metMetric: "weight",
+      metMintOverlay: true,
     };
 
     function haversineKm(lat1, lon1, lat2, lon2) {
@@ -1349,19 +1429,21 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
     }
 
     function renderMetrology() {
-      const met = DATA.analytics.metrology || { classes: [], series: {}, reforms: [] };
+      const met = DATA.analytics.metrology || { classes: [], series: {}, mint_series: {}, by_ruler: {}, standards: {}, reforms: [] };
       const pillsEl = document.getElementById("metrology-class-pills");
       const summaryEl = document.getElementById("metrology-summary");
       const container = document.getElementById("metrology-svg-wrap");
+      const scorecardEl = document.getElementById("metrology-scorecard");
       const readout = document.getElementById("metrology-readout");
+      const overlayLbl = document.getElementById("met-mint-overlay-label");
 
       const classes = met.classes || [];
       if (!classes.length) {
         container.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-4">No weighed specimens available for metrology analysis.</div>`;
+        scorecardEl.innerHTML = "";
         return;
       }
 
-      // Ensure selected class exists
       if (!classes.some((c) => c.id === STATE.metClass)) {
         STATE.metClass = classes[0].id;
       }
@@ -1402,6 +1484,23 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
         return isWeight ? b.w_med != null : (b.d_n > 0 && b.d_med != null);
       });
 
+      // Selected-mint overlay bins
+      const mintMap = (met.mint_series && met.mint_series[STATE.metClass]) || {};
+      const selMintBinsRaw = STATE.metMintOverlay && STATE.selectedMintId && STATE.selectedMintId !== "unattributed"
+        ? (mintMap[STATE.selectedMintId] || [])
+        : [];
+      const selMintBins = selMintBinsRaw.filter((b) => {
+        if (b.end < STATE.zoomStart || b.start > STATE.zoomEnd) return false;
+        return isWeight ? b.w_med != null : (b.d_n > 0 && b.d_med != null);
+      });
+      const selMintCount = selMintBins.reduce((a, b) => a + (isWeight ? b.n : b.d_n), 0);
+      if (overlayLbl) {
+        const mn = mintName(STATE.selectedMintId);
+        overlayLbl.textContent = selMintBins.length
+          ? `Overlay ${mn} (${selMintCount.toLocaleString()})`
+          : `Overlay ${mn} (no data)`;
+      }
+
       const eraCount = bins.reduce((a, b) => a + (isWeight ? b.n : b.d_n), 0);
       summaryEl.textContent = `${activeClassMeta.label} · ${eraCount.toLocaleString()} measured in ${STATE.zoomStart}–${STATE.zoomEnd} CE`;
 
@@ -1411,7 +1510,7 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
       const plotW = width - leftPad - rightPad;
 
       const areaTop = 26;
-      const areaH = 175;
+      const areaH = 180;
       const axisY = areaTop + areaH + 17;
       const nTop = axisY + 12;
       const nH = 34;
@@ -1424,14 +1523,22 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
 
       if (!bins.length) {
         container.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-6 text-center">No ${isWeight ? "weight" : "diameter"} measurements for ${esc(activeClassMeta.label)} in ${STATE.zoomStart}–${STATE.zoomEnd} CE.</div>`;
+        scorecardEl.innerHTML = "";
         return;
       }
 
-      const valsHi = bins.map((b) => isWeight ? b.w_p75 : b.d_p75);
-      const valsLo = bins.map((b) => isWeight ? b.w_p25 : b.d_p25);
+      const stds = isWeight ? ((met.standards && met.standards[STATE.metClass]) || []) : [];
+      const valsHi = [
+        ...bins.map((b) => isWeight ? b.w_p75 : b.d_p75),
+        ...selMintBins.map((b) => isWeight ? b.w_med : b.d_med),
+        ...stds.map((s) => s.g),
+      ];
+      const valsLo = [
+        ...bins.map((b) => isWeight ? b.w_p25 : b.d_p25),
+        ...selMintBins.map((b) => isWeight ? b.w_med : b.d_med),
+      ];
       const rawMax = Math.max(...valsHi);
       const rawMin = Math.min(...valsLo);
-      // Use zero-anchored floor for bronze/silver/trachy, zoomed baseline for tightly regulated gold standard
       const yMin = (STATE.metClass === "av_standard" && isWeight) ? Math.max(0, Math.floor((rawMin - 0.4) * 2) / 2) : 0;
       const yMax = Math.max(yMin + 1, rawMax * 1.12);
       const yScale = (v) => areaTop + areaH - ((v - yMin) / Math.max(0.001, yMax - yMin)) * areaH;
@@ -1445,11 +1552,15 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
       for (let t = Math.ceil(STATE.zoomStart / step) * step; t <= STATE.zoomEnd; t += step) ticks.push(t);
 
       const lineCol = STATE.metClass.startsWith("av") ? "var(--chart-2)" : STATE.metClass === "ar_silver" ? "var(--chart-3)" : STATE.metClass === "el_bi_trachy" ? "var(--chart-4)" : "var(--chart-1)";
+      const overlayCol = "var(--chart-5)";
 
       const parts = [];
       parts.push(`<svg id="met-svg" width="${width}" height="${totalH}" viewBox="0 0 ${width} ${totalH}" class="block select-none">`);
 
-      // Y gridlines (5 nice steps)
+      // Ruler highlight band (activated on scorecard hover)
+      parts.push(`<rect id="met-ruler-band" x="0" y="${areaTop}" width="0" height="${areaH}" fill="var(--primary)" fill-opacity="0" class="pointer-events-none" />`);
+
+      // Y gridlines
       const ySteps = 4;
       for (let i = 0; i <= ySteps; i++) {
         const yv = yMin + ((yMax - yMin) * i) / ySteps;
@@ -1460,6 +1571,14 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
       }
       parts.push(`<text x="${leftPad - 8}" y="${areaTop - 7}" text-anchor="end" fill="var(--muted-foreground)" font-size="12" font-weight="600">${isWeight ? "Median Weight (g)" : "Median Diam. (mm)"}</text>`);
 
+      // Theoretical weight-standard reference lines
+      for (const std of stds) {
+        if (std.g < yMin || std.g > yMax) continue;
+        const sy = yScale(std.g);
+        parts.push(`<line x1="${leftPad}" y1="${sy.toFixed(1)}" x2="${width - rightPad}" y2="${sy.toFixed(1)}" stroke="var(--muted-foreground)" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="3,4" />`);
+        parts.push(`<text x="${(width - rightPad - 4).toFixed(1)}" y="${(sy - 3).toFixed(1)}" text-anchor="end" fill="var(--muted-foreground)" font-size="10" class="font-mono pointer-events-none">${esc(std.label)}</text>`);
+      }
+
       // Vertical year gridlines & labels
       for (const t of ticks) {
         const x = xScale(t);
@@ -1468,19 +1587,22 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
       }
 
       // Segment consecutive bins cleanly (break line/band across gaps > 60 years)
-      const segments = [];
-      let curSeg = [];
-      for (const b of bins) {
-        if (curSeg.length && b.start - curSeg[curSeg.length - 1].start > 60) {
-          segments.push(curSeg);
-          curSeg = [];
+      const splitSegments = (arr) => {
+        const segs = [];
+        let cur = [];
+        for (const b of arr) {
+          if (cur.length && b.start - cur[cur.length - 1].start > 60) {
+            segs.push(cur);
+            cur = [];
+          }
+          cur.push(b);
         }
-        curSeg.push(b);
-      }
-      if (curSeg.length) segments.push(curSeg);
+        if (cur.length) segs.push(cur);
+        return segs;
+      };
 
-      // Draw IQR (p25-p75) shaded ribbons & median polylines per contiguous segment
-      for (const seg of segments) {
+      // Draw Imperial IQR (p25-p75) shaded ribbons & median polylines
+      for (const seg of splitSegments(bins)) {
         if (seg.length >= 2) {
           const upper = seg.map((b) => `${xScale((b.start + b.end) / 2).toFixed(1)},${yScale(isWeight ? b.w_p75 : b.d_p75).toFixed(1)}`);
           const lower = [...seg].reverse().map((b) => `${xScale((b.start + b.end) / 2).toFixed(1)},${yScale(isWeight ? b.w_p25 : b.d_p25).toFixed(1)}`);
@@ -1491,7 +1613,7 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
         }
       }
 
-      // Draw per-bin error whiskers (when single bin), median points, and sample size bars
+      // Draw per-bin IQR whiskers, median points, and sample size bars
       for (const b of bins) {
         const midX = xScale((b.start + b.end) / 2);
         const medV = isWeight ? b.w_med : b.d_med;
@@ -1499,13 +1621,11 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
         const p75 = isWeight ? b.w_p75 : b.d_p75;
         const cnt = isWeight ? b.n : b.d_n;
         const cy = yScale(medV);
-        // Subtle vertical IQR tick
         parts.push(`<line x1="${midX.toFixed(1)}" y1="${yScale(p75).toFixed(1)}" x2="${midX.toFixed(1)}" y2="${yScale(p25).toFixed(1)}" stroke="${lineCol}" stroke-opacity="0.45" stroke-width="1.2" />`);
         const r = Math.max(2.6, Math.min(5.2, 2.2 + Math.log1p(cnt) * 0.48));
         const isSmallN = cnt < 5;
         parts.push(`<circle cx="${midX.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${isSmallN ? "var(--background)" : lineCol}" stroke="${lineCol}" stroke-width="1.6" />`);
 
-        // Sample size bar in lower strip
         const x1 = xScale(b.start), x2 = xScale(b.end + 1);
         const bw = Math.max(3, x2 - x1 - 1.2);
         const ny = yNScale(cnt);
@@ -1513,12 +1633,36 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
         parts.push(`<rect x="${x1.toFixed(1)}" y="${ny.toFixed(1)}" width="${bw.toFixed(1)}" height="${nh.toFixed(1)}" rx="1" fill="${lineCol}" fill-opacity="0.58" />`);
       }
 
+      // Draw Selected-Mint dashed overlay curve & diamond points (when toggled & populated)
+      const selMintByStart = new Map(selMintBins.map((b) => [b.start, b]));
+      if (selMintBins.length) {
+        for (const seg of splitSegments(selMintBins)) {
+          if (seg.length >= 2) {
+            const pts = seg.map((b) => `${xScale((b.start + b.end) / 2).toFixed(1)},${yScale(isWeight ? b.w_med : b.d_med).toFixed(1)}`).join(" ");
+            parts.push(`<polyline points="${pts}" fill="none" stroke="${overlayCol}" stroke-width="2.0" stroke-dasharray="5,3" stroke-linejoin="round" />`);
+          }
+        }
+        for (const b of selMintBins) {
+          const midX = xScale((b.start + b.end) / 2);
+          const cy = yScale(isWeight ? b.w_med : b.d_med);
+          parts.push(`<rect x="${(midX - 3.2).toFixed(1)}" y="${(cy - 3.2).toFixed(1)}" width="6.4" height="6.4" transform="rotate(45 ${midX.toFixed(1)} ${cy.toFixed(1)})" fill="${overlayCol}" stroke="var(--background)" stroke-width="0.9" />`);
+        }
+      }
+
+      // Inline legend top-left inside plot
+      parts.push(`<g transform="translate(${leftPad + 8}, ${areaTop - 16})" class="pointer-events-none">`);
+      parts.push(`<line x1="0" y1="6" x2="16" y2="6" stroke="${lineCol}" stroke-width="2.3" /><text x="20" y="9.5" fill="var(--foreground)" font-size="10">Imperial Median &amp; IQR</text>`);
+      if (selMintBins.length) {
+        parts.push(`<line x1="148" y1="6" x2="166" y2="6" stroke="${overlayCol}" stroke-width="2" stroke-dasharray="4,2" /><text x="171" y="9.5" fill="${overlayCol}" font-size="10" font-weight="600">${esc(mintName(STATE.selectedMintId))} Median</text>`);
+      }
+      parts.push(`</g>`);
+
       // Sample size strip label
       parts.push(`<text x="${leftPad - 8}" y="${nTop + 13}" text-anchor="end" fill="var(--muted-foreground)" font-size="11" font-weight="600">Measured N</text>`);
       parts.push(`<text x="${leftPad - 8}" y="${nTop + 26}" text-anchor="end" fill="var(--muted-foreground)" font-size="11" class="font-mono">(log scale)</text>`);
       parts.push(`<line x1="${leftPad}" y1="${nTop + nH}" x2="${width - rightPad}" y2="${nTop + nH}" stroke="var(--border)" stroke-opacity="0.6" />`);
 
-      // Monetary Reform vertical callout lines relevant to this class
+      // Monetary Reform vertical callout lines
       const reforms = (met.reforms || []).filter((rf) =>
         rf.year >= STATE.zoomStart && rf.year <= STATE.zoomEnd && (!rf.classes || rf.classes.includes(STATE.metClass))
       );
@@ -1553,7 +1697,6 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
         const rect = document.getElementById("met-svg").getBoundingClientRect();
         const mx = e.clientX - rect.left;
         const yr = STATE.zoomStart + ((mx - leftPad) / plotW) * (STATE.zoomEnd - STATE.zoomStart);
-        // Find nearest populated bin within 25 years
         let best = null, bestDist = Infinity;
         for (const b of bins) {
           const mid = (b.start + b.end) / 2;
@@ -1570,6 +1713,10 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
         ch.setAttribute("x2", bx);
         ch.setAttribute("stroke-opacity", "0.55");
 
+        const mbin = selMintByStart.get(best.start);
+        const mintLine = mbin
+          ? `<div style="color:${overlayCol}">${esc(mintName(STATE.selectedMintId))}: <span class="font-mono font-semibold">${isWeight ? mbin.w_med.toFixed(2) + " g" : (mbin.d_med != null ? mbin.d_med.toFixed(1) + " mm" : "—")}</span> <span class="font-mono opacity-80">(n=${isWeight ? mbin.n : mbin.d_n})</span></div>`
+          : "";
         const diamLine = best.d_n > 0
           ? `<div>Diameter: <span class="font-mono font-semibold">${best.d_med.toFixed(1)} mm</span> <span class="font-mono text-[var(--muted-foreground)]">[IQR ${best.d_p25.toFixed(1)}–${best.d_p75.toFixed(1)} mm, n=${best.d_n}]</span></div>`
           : `<div class="text-[var(--muted-foreground)]">Diameter: no measurements in bin</div>`;
@@ -1579,7 +1726,8 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
         tt.innerHTML = `
           <div class="font-semibold border-b border-[var(--card-border)] pb-1 mb-1">${best.start}–${best.end} CE <span class="font-normal text-[var(--muted-foreground)]">(${esc(best.top_ruler)})</span></div>
           <div class="space-y-0.5">
-            <div>Weight: <span class="font-mono font-semibold">${best.w_med.toFixed(2)} g</span> <span class="font-mono text-[var(--muted-foreground)]">[IQR ${best.w_p25.toFixed(2)}–${best.w_p75.toFixed(2)} g]</span></div>
+            <div>Imperial Wt: <span class="font-mono font-semibold">${best.w_med.toFixed(2)} g</span> <span class="font-mono text-[var(--muted-foreground)]">[IQR ${best.w_p25.toFixed(2)}–${best.w_p75.toFixed(2)} g]</span></div>
+            ${mintLine}
             ${diamLine}
             <div class="text-[var(--muted-foreground)]">Top denom: ${esc(best.top_denom)} &middot; N=${best.n} weighed</div>
           </div>
@@ -1589,6 +1737,71 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
       hit.addEventListener("mouseleave", () => {
         ch.setAttribute("stroke-opacity", "0");
         tt.classList.add("hidden");
+      });
+
+      // === Ruler-Level Debasement Scorecard ===
+      const rulersAll = (met.by_ruler && met.by_ruler[STATE.metClass]) || [];
+      const eraRulers = rulersAll.filter((r) => r.end >= STATE.zoomStart && r.start <= STATE.zoomEnd);
+      if (!eraRulers.length) {
+        scorecardEl.innerHTML = "";
+        return;
+      }
+      const refG = activeClassMeta.ref_g;
+      const refLbl = refG ? `vs ${refG.toFixed(2)}g std` : "vs median";
+      const rowsHtml = eraRulers.map((r) => {
+        const dSign = r.delta_pct > 0 ? "+" : "";
+        const dCol = r.delta_pct <= -15 ? "text-[var(--error)]" : r.delta_pct <= -5 ? "text-[var(--warning)]" : "text-[var(--success)]";
+        return `
+          <tr class="border-t border-[var(--card-border)] hover:bg-[var(--secondary)]/25 cursor-pointer met-ruler-row" data-rstart="${r.start}" data-rend="${r.end}">
+            <td class="py-1 pr-3 font-mono text-[var(--muted-foreground)] whitespace-nowrap">${r.start}–${r.end}</td>
+            <td class="py-1 pr-3 font-medium text-[var(--foreground)] whitespace-nowrap">${esc(r.name)}</td>
+            <td class="py-1 pr-3 text-[var(--muted-foreground)] whitespace-nowrap">${esc(r.top_denom)}</td>
+            <td class="py-1 pr-3 font-mono font-semibold text-right whitespace-nowrap">${r.w_med.toFixed(2)} g</td>
+            <td class="py-1 pr-3 font-mono text-[var(--muted-foreground)] text-right whitespace-nowrap">[${r.w_p25.toFixed(2)}–${r.w_p75.toFixed(2)}]</td>
+            <td class="py-1 pr-3 font-mono text-right whitespace-nowrap">${r.d_med != null ? r.d_med.toFixed(1) + " mm" : "—"}</td>
+            <td class="py-1 pr-3 font-mono font-semibold text-right whitespace-nowrap ${dCol}">${dSign}${r.delta_pct.toFixed(1)}%</td>
+            <td class="py-1 font-mono text-[var(--muted-foreground)] text-right whitespace-nowrap">${r.n.toLocaleString()}</td>
+          </tr>
+        `;
+      }).join("");
+
+      scorecardEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <span class="font-semibold text-[var(--foreground)]">Ruler-Level Metrology &amp; Debasement Scorecard (${eraRulers.length} rulers in ${STATE.zoomStart}–${STATE.zoomEnd} CE)</span>
+          <span class="text-[var(--muted-foreground)]">Hover any reign to highlight its span on the chart above</span>
+        </div>
+        <div class="overflow-x-auto max-h-52 overflow-y-auto rounded border border-[var(--card-border)]">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="sticky top-0 bg-[var(--card)] border-b border-[var(--border)]">
+              <tr class="text-[var(--muted-foreground)]">
+                <th class="py-1.5 px-2 font-medium">Reign</th>
+                <th class="py-1.5 pr-3 font-medium">Emperor / Authority</th>
+                <th class="py-1.5 pr-3 font-medium">Top Denomination</th>
+                <th class="py-1.5 pr-3 font-medium text-right">Median Wt</th>
+                <th class="py-1.5 pr-3 font-medium text-right">IQR (p25–p75)</th>
+                <th class="py-1.5 pr-3 font-medium text-right">Diam.</th>
+                <th class="py-1.5 pr-3 font-medium text-right">${esc(refLbl)}</th>
+                <th class="py-1.5 px-2 font-medium text-right">N</th>
+              </tr>
+            </thead>
+            <tbody class="[&>tr>td:first-child]:pl-2 [&>tr>td:last-child]:pr-2">${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      const band = document.getElementById("met-ruler-band");
+      scorecardEl.querySelectorAll(".met-ruler-row").forEach((tr) => {
+        tr.addEventListener("mouseenter", () => {
+          const rs = Number(tr.dataset.rstart), re = Number(tr.dataset.rend);
+          const x1 = xScale(Math.max(STATE.zoomStart, rs));
+          const x2 = xScale(Math.min(STATE.zoomEnd, re));
+          band.setAttribute("x", x1.toFixed(1));
+          band.setAttribute("width", Math.max(4, x2 - x1).toFixed(1));
+          band.setAttribute("fill-opacity", "0.14");
+        });
+        tr.addEventListener("mouseleave", () => {
+          band.setAttribute("fill-opacity", "0");
+        });
       });
     }
 
@@ -1795,6 +2008,10 @@ _DASHBOARD_HTML_TEMPLATE = """<!DOCTYPE html>
         updateButtons();
         renderMetrology();
       });
+    });
+    document.getElementById("met-mint-overlay-cb").addEventListener("change", (e) => {
+      STATE.metMintOverlay = e.target.checked;
+      renderMetrology();
     });
     document.getElementById("metal-select").addEventListener("change", (e) => { STATE.metal = e.target.value; renderAll(); });
     document.getElementById("ymode-select").addEventListener("change", (e) => { STATE.yMode = e.target.value; renderAll(); });

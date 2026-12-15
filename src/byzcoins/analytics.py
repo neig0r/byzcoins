@@ -44,6 +44,31 @@ METROLOGY_REFORMS: list[dict[str, Any]] = [
     {"year": 1367, "label": "John V Stavraton", "classes": ["ar_silver", "av_standard"], "desc": "End of Byzantine gold coinage; heavy silver stavraton becomes the main high-value coin."},
 ]
 
+METROLOGY_STANDARDS: dict[str, list[dict[str, Any]]] = {
+    "av_standard": [
+        {"g": 4.54, "label": "4.54g Solidus (1/72 Roman lb)", "primary": True},
+        {"g": 4.30, "label": "4.30g Hyperpyron target", "primary": False},
+    ],
+    "ae_follis": [
+        {"g": 21.8, "label": "21.8g Justinian 538 CE (1/15 lb)", "primary": False},
+        {"g": 18.2, "label": "18.2g Anastasius 512 CE (1/18 lb)", "primary": True},
+    ],
+    "ar_silver": [
+        {"g": 6.82, "label": "6.82g Hexagram (6 scruples)", "primary": False},
+        {"g": 2.27, "label": "2.27g Miliaresion (1/144 lb)", "primary": True},
+    ],
+    "el_bi_trachy": [
+        {"g": 4.30, "label": "4.30g Komnenian trachy target", "primary": True},
+    ],
+    "av_fractional": [
+        {"g": 2.27, "label": "2.27g Semissis (1/2 solidus)", "primary": False},
+        {"g": 1.51, "label": "1.51g Tremissis (1/3 solidus)", "primary": True},
+    ],
+    "ae_small": [
+        {"g": 4.00, "label": "4.00g Tetarteron / small AE norm", "primary": True},
+    ],
+}
+
 SOURCE_CLASS_MAP: dict[str, str] = {
     "hoard": "archaeological",
     "excavation": "archaeological",
@@ -578,17 +603,21 @@ def compute_metrology_series(
     bin_size: int = 20,
     max_date_span: int = 100,
 ) -> dict[str, Any]:
-    """Compute time-binned median + IQR weight (g) and diameter (mm) series for debasement analysis."""
+    """Compute time-binned median + IQR weight (g) & diameter (mm), per-mint overlays, and ruler scorecards."""
     rows = conn.execute(
         """
         SELECT
+            COALESCE(c.mint_id, 'unattributed') AS mint_id,
             COALESCE(c.metal, 'UNKNOWN') AS metal,
             c.denomination,
             c.date_from,
             c.date_to,
             c.weight_g,
             c.diameter_mm,
-            COALESCE(e.name, c.ruler_raw) AS ruler_name
+            c.ruler_id,
+            COALESCE(e.name, c.ruler_raw) AS ruler_name,
+            e.reign_start,
+            e.reign_end
         FROM coin_records c
         LEFT JOIN specimen_clusters cl ON cl.cluster_id = c.cluster_id
         LEFT JOIN emperors e ON e.ruler_id = c.ruler_id
@@ -615,6 +644,18 @@ def compute_metrology_series(
         ]
         for cls in METROLOGY_CLASSES
     }
+    # Per-mint bins: mint_buckets[cid][mint_id][b_idx] = {"w": [], "d": []}
+    mint_buckets: dict[str, dict[str, dict[int, dict[str, list[float]]]]] = {
+        cls["id"]: defaultdict(lambda: defaultdict(lambda: {"w": [], "d": []}))
+        for cls in METROLOGY_CLASSES
+    }
+    mint_counts: dict[str, Counter[str]] = {cls["id"]: Counter() for cls in METROLOGY_CLASSES}
+
+    # Per-ruler scorecard accumulators: ruler_buckets[cid][ruler_id]
+    ruler_buckets: dict[str, dict[str, dict[str, Any]]] = {
+        cls["id"]: {} for cls in METROLOGY_CLASSES
+    }
+
     class_all_w: dict[str, list[float]] = defaultdict(list)
     class_all_d: dict[str, list[float]] = defaultdict(list)
     total_weighed = 0
@@ -637,9 +678,11 @@ def compute_metrology_series(
         total_weighed += 1
 
         diam = r["diameter_mm"]
+        dv: float | None = None
         if diam is not None:
-            dv = float(diam)
-            if 5.0 <= dv <= 50.0:
+            cand = float(diam)
+            if 5.0 <= cand <= 50.0:
+                dv = cand
                 slot["d"].append(dv)
                 class_all_d[cls_id].append(dv)
 
@@ -648,7 +691,42 @@ def compute_metrology_series(
         if r["denomination"]:
             slot["denoms"][str(r["denomination"]).strip()] += 1
 
+        # Per-mint accumulator (named mints only)
+        mid = str(r["mint_id"])
+        if mid != "unattributed":
+            mint_counts[cls_id][mid] += 1
+            mslot = mint_buckets[cls_id][mid][b_idx]
+            mslot["w"].append(w)
+            if dv is not None:
+                mslot["d"].append(dv)
+
+        # Per-ruler accumulator (canonical rulers only)
+        rid = r["ruler_id"]
+        if rid:
+            rkey = str(rid)
+            rslot = ruler_buckets[cls_id].get(rkey)
+            if rslot is None:
+                rs = int(r["reign_start"]) if r["reign_start"] is not None else d_from
+                re_ = int(r["reign_end"]) if r["reign_end"] is not None else d_to
+                rslot = {
+                    "ruler_id": rkey,
+                    "name": str(r["ruler_name"] or rkey),
+                    "start": max(MIN_YEAR, rs),
+                    "end": min(MAX_YEAR, re_),
+                    "w": [],
+                    "d": [],
+                    "denoms": Counter(),
+                }
+                ruler_buckets[cls_id][rkey] = rslot
+            rslot["w"].append(w)
+            if dv is not None:
+                rslot["d"].append(dv)
+            if r["denomination"]:
+                rslot["denoms"][str(r["denomination"]).strip()] += 1
+
     series_out: dict[str, list[dict[str, Any]]] = {}
+    mint_series_out: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    by_ruler_out: dict[str, list[dict[str, Any]]] = {}
     classes_meta: list[dict[str, Any]] = []
 
     for cls in METROLOGY_CLASSES:
@@ -690,14 +768,76 @@ def compute_metrology_series(
             )
         series_out[cid] = bins_out
 
+        # Per-mint compact series for top mints with meaningful weighed sample sizes
+        min_mint_n = 10 if len(class_all_w[cid]) >= 50 else 1
+        m_out: dict[str, list[dict[str, Any]]] = {}
+        for mid, tot_m in mint_counts[cid].most_common(14):
+            if tot_m < min_mint_n:
+                continue
+            mbins: list[dict[str, Any]] = []
+            for b_idx in sorted(mint_buckets[cid][mid].keys()):
+                mslot = mint_buckets[cid][mid][b_idx]
+                mws = mslot["w"]
+                if not mws:
+                    continue
+                mds = mslot["d"]
+                b_start = bin_starts[b_idx]
+                mbins.append(
+                    {
+                        "start": b_start,
+                        "end": min(MAX_YEAR, b_start + bin_size - 1),
+                        "n": len(mws),
+                        "w_med": round(float(np.median(mws)), 2),
+                        "d_n": len(mds),
+                        "d_med": round(float(np.median(mds)), 1) if mds else None,
+                    }
+                )
+            if mbins:
+                m_out[mid] = mbins
+        mint_series_out[cid] = m_out
+
+        # Ruler-level debasement scorecard (vs primary theoretical standard or class median)
         all_w = class_all_w[cid]
         all_d = class_all_d[cid]
+        class_med_g = float(np.median(all_w)) if all_w else None
+        stds = METROLOGY_STANDARDS.get(cid, [])
+        ref_g = next((s["g"] for s in stds if s.get("primary")), None) or class_med_g
+
+        min_ruler_n = 5 if len(all_w) >= 80 else 1
+        r_list: list[dict[str, Any]] = []
+        for rslot in ruler_buckets[cid].values():
+            rws = rslot["w"]
+            if len(rws) < min_ruler_n:
+                continue
+            rp25, rmed, rp75 = np.percentile(np.array(rws, dtype=np.float64), [25, 50, 75])
+            rds = rslot["d"]
+            delta_pct = round(100.0 * (float(rmed) - ref_g) / ref_g, 1) if ref_g and ref_g > 0 else 0.0
+            r_list.append(
+                {
+                    "ruler_id": rslot["ruler_id"],
+                    "name": rslot["name"],
+                    "start": rslot["start"],
+                    "end": rslot["end"],
+                    "n": len(rws),
+                    "w_med": round(float(rmed), 2),
+                    "w_p25": round(float(rp25), 2),
+                    "w_p75": round(float(rp75), 2),
+                    "d_n": len(rds),
+                    "d_med": round(float(np.median(rds)), 1) if rds else None,
+                    "delta_pct": delta_pct,
+                    "top_denom": rslot["denoms"].most_common(1)[0][0] if rslot["denoms"] else cls["unit"],
+                }
+            )
+        r_list.sort(key=lambda x: (x["start"], -x["n"]))
+        by_ruler_out[cid] = r_list
+
         classes_meta.append(
             {
                 **cls,
                 "n_weighed": len(all_w),
-                "median_g": round(float(np.median(all_w)), 2) if all_w else None,
+                "median_g": round(class_med_g, 2) if class_med_g is not None else None,
                 "median_mm": round(float(np.median(all_d)), 1) if all_d else None,
+                "ref_g": ref_g,
             }
         )
 
@@ -706,6 +846,9 @@ def compute_metrology_series(
         "total_weighed": total_weighed,
         "classes": classes_meta,
         "series": series_out,
+        "mint_series": mint_series_out,
+        "by_ruler": by_ruler_out,
+        "standards": METROLOGY_STANDARDS,
         "reforms": METROLOGY_REFORMS,
     }
 

@@ -224,5 +224,6 @@ uv run byzcoins reparse ans_mantis
 uv run byzcoins reparse ikmk
 uv run byzcoins reparse numid
 uv run byzcoins reparse cng
+uv run byzcoins reparse nomismata
 uv run byzcoins enrich && uv run byzcoins dedupe && uv run byzcoins export-dashboard
 ```

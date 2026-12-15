@@ -111,6 +111,164 @@ def _is_included_kind(kind: str, auth: str, *, include_bulgarian_imitative: bool
     return False
 
 
+_MIDDLE_BYZ_MONOPOLY_RULERS: set[str] = {
+    "leo_vi",
+    "alexander",
+    "constantine_vii",
+    "romanos_i",
+    "romanos_ii",
+    "nikephoros_ii",
+    "john_i_tzimiskes",
+    "basil_ii",
+    "constantine_viii",
+    "romanos_iii",
+    "michael_iv",
+    "michael_v",
+    "constantine_ix",
+    "theodora",
+    "michael_vi",
+    "isaac_i",
+    "constantine_x",
+    "romanos_iv",
+    "michael_vii",
+    "nikephoros_iii",
+}
+
+_PRE886_MILIARESION_RULERS: set[str] = {
+    "leo_iii",
+    "constantine_v",
+    "leo_iv",
+    "constantine_vi",
+    "irene",
+    "nikephoros_i",
+    "michael_i",
+    "leo_v",
+    "michael_ii",
+    "theophilos",
+    "michael_iii",
+    "basil_i",
+}
+
+_KOMNENIAN_ANGELOI_TRACHY_RULERS: set[str] = {
+    "manuel_i",
+    "andronikos_i",
+    "isaac_ii",
+    "alexios_iii",
+}
+
+_ANGELOI_PRECIOUS_RULERS: set[str] = {
+    "andronikos_i",
+    "isaac_ii",
+    "alexios_iii",
+}
+
+_THESSALONICA_EMPIRE_RULERS: set[str] = {
+    "theodore_komnenos_doukas",
+    "manuel_komnenos_doukas",
+    "john_komnenos_doukas",
+}
+
+_PALAIOLOGAN_GOLD_RULERS: set[str] = {
+    "michael_viii",
+    "andronikos_ii",
+    "andronikos_iii",
+}
+
+_CHERSON_GUARD_AREAS: set[str] = {"crimea", "ukraine", "russia"}
+_ITALY_GUARD_AREAS: set[str] = {"italy", "sicily", "malta"}
+
+
+def infer_nomismata_mint(
+    *,
+    ruler_id: str | None,
+    metal: str | None,
+    denomination: str | None,
+    date_from: int | None = None,
+    date_to: int | None = None,
+    area: str | None = None,
+    findspot_name: str | None = None,
+) -> tuple[str | None, str, str | None]:
+    """Recover canonical mint_id for NOMISMATA 'Unknown mint()' rows using DOC III/IV/V exclusivity.
+
+    Only applies where standard numismatic scholarship (Grierson DOC III, Hendy DOC IV,
+    Grierson DOC V) assigns the `(ruler, metal, denomination)` exclusively to one mint.
+    Genuinely multi-mint coinages (e.g., Manuel I tetartera/half-tetartera, Alexios I,
+    John II, large-module Latin imitations) are intentionally left unattributed.
+
+    Returns `(mint_id, mint_certainty, rule_name)`.
+    """
+    if not ruler_id:
+        return None, "unknown", None
+
+    m = (metal or "").upper()
+    d = (denomination or "").lower().strip()
+    area_low = (area or "").lower().strip()
+    fs_low = (findspot_name or "").lower()
+
+    is_trachy = any(k in d for k in ("trachy", "stamenon", "scyphate"))
+    is_tetarteron = "tetarteron" in d
+    is_cherson_zone = area_low in _CHERSON_GUARD_AREAS or "cherson" in fs_low
+    is_italy_zone = area_low in _ITALY_GUARD_AREAS or "syracuse" in fs_low or "reggio" in fs_low
+
+    # 1. Anonymous Folles Classes A-N (DOC III.2 -> Constantinople)
+    if ruler_id == "anonymous_folles":
+        return "constantinople", "probable", "doc3_anonymous_folles_constantinople"
+
+    # 2. Komnenian & Angeloi Billon/AE Aspron Trachy (Manuel I, Andronikos I, Isaac II, Alexios III)
+    # DOC IV (Hendy 1999) attributes all regular billon trachea of these reigns exclusively to Constantinople.
+    if ruler_id in _KOMNENIAN_ANGELOI_TRACHY_RULERS and is_trachy and not is_tetarteron and m in ("BI", "AE", ""):
+        return "constantinople", "probable", "doc4_komnenian_angeloi_billon_trachy_constantinople"
+
+    # 3. Andronikos I, Isaac II, Alexios III Gold & Electrum (DOC IV -> Constantinople only)
+    if ruler_id in _ANGELOI_PRECIOUS_RULERS and (
+        m in ("AV", "EL") or any(k in d for k in ("hyperpyron", "solidus", "gold", "electrum"))
+    ):
+        return "constantinople", "probable", "doc4_angeloi_precious_constantinople"
+
+    # 4. Latin Imitative Small Module Trachea (Hendy 1969 / DOC IV Types A-G -> Constantinople)
+    if ruler_id == "latin_rulers" and "small module" in d:
+        return "constantinople", "probable", "doc4_latin_small_module_constantinople"
+
+    # 5. Middle Byzantine Imperial Monopoly (886-1081 CE, post-Syracuse / pre-Alexios I)
+    if ruler_id in _MIDDLE_BYZ_MONOPOLY_RULERS:
+        if m in ("AV", "EL", "AR") or any(
+            k in d for k in ("solidus", "histamenon", "miliaresion", "gold", "silver", "nomisma")
+        ):
+            return "constantinople", "probable", "doc3_middle_byz_precious_monopoly"
+        if m == "AE" or "follis" in d or d == "ae":
+            # Exclude Crimean/Black Sea steppes (Cherson cast AE) and Southern Italy (rare Reggio AE)
+            if not is_cherson_zone and not is_italy_zone:
+                return "constantinople", "probable", "doc3_middle_byz_ae_monopoly"
+
+    # 6. Pre-886 Single-Mint Silver Miliaresia & Basil I Non-Sicilian Folles (DOC III)
+    if ruler_id in _PRE886_MILIARESION_RULERS and (m == "AR" or "miliaresion" in d):
+        return "constantinople", "probable", "doc3_miliaresion_constantinople"
+    if ruler_id == "basil_i" and (m == "AE" or "follis" in d) and not is_cherson_zone and not is_italy_zone:
+        return "constantinople", "probable", "doc3_basil_i_follis_constantinople"
+
+    # 7. Post-1204 Successor States & Palaiologan Single-Mint Coinages (DOC IV & V)
+    if ruler_id == "theodore_i_laskaris" and (m in ("AV", "EL", "AR") or any(k in d for k in ("hyperpyron", "silver", "electrum"))):
+        return "magnesia", "probable", "doc4_nicaea_precious_magnesia"
+    if ruler_id == "john_iii_vatatzes" and (m == "AV" or "hyperpyron" in d or is_tetarteron):
+        return "magnesia", "probable", "doc4_nicaea_john_iii_magnesia"
+    if ruler_id == "theodore_ii_laskaris" and (m in ("AV", "AR") or is_tetarteron):
+        return "magnesia", "probable", "doc4_nicaea_theodore_ii_magnesia"
+    if ruler_id in _THESSALONICA_EMPIRE_RULERS:
+        return "thessalonica", "probable", "doc4_empire_thessalonica"
+    if ruler_id == "michael_ii_epiros":
+        return "arta", "probable", "doc4_despotate_epiros_arta"
+    if ruler_id.endswith("_trebizond"):
+        return "trebizond", "probable", "doc4_empire_trebizond"
+    if ruler_id in _PALAIOLOGAN_GOLD_RULERS and (m == "AV" or "hyperpyron" in d or "gold" in d):
+        # Guard against pre-1261 Nicaean gold of Michael VIII (1258-1261)
+        if ruler_id != "michael_viii" or (date_from is not None and date_from >= 1261):
+            return "constantinople", "probable", "doc5_palaiologan_gold_constantinople"
+    if ruler_id == "manuel_ii" and any(k in d for k in ("tournesion", "stavraton", "half-stavraton", "follaro")):
+        return "constantinople", "probable", "doc5_palaiologan_manuel_ii_constantinople"
+
+    return None, "unknown", None
+
+
 def _infer_authority_group(kind: str, ruler_id: str | None, mint_id: str | None) -> str:
     kl = (kind or "").lower()
     if "latin" in kl or ruler_id == "latin_rulers":
@@ -377,11 +535,6 @@ def import_nomismata_zenodo(
                             ruler_cache[rc_key] = rm.ruler_id if rm is not None else None
                         ruler_id = ruler_cache[rc_key]
 
-                    # Anonymous Folles (Classes A–N) are standardly attributed to Constantinople (DOC III.2)
-                    if mint_id is None and ruler_id == "anonymous_folles":
-                        mint_id = "constantinople"
-                        mint_certainty = "probable"
-
                     metal = normalize_metal(acc.metal_raw)
                     if metal is None and acc.denomination:
                         dl = acc.denomination.lower()
@@ -393,6 +546,18 @@ def import_nomismata_zenodo(
                             metal = "AR"
                         elif "trachy" in dl or "stamenon" in dl or "billon" in dl:
                             metal = "BI"
+
+                    inferred_rule: str | None = None
+                    if mint_id is None:
+                        mint_id, mint_certainty, inferred_rule = infer_nomismata_mint(
+                            ruler_id=ruler_id,
+                            metal=metal,
+                            denomination=acc.denomination,
+                            date_from=acc.date_from,
+                            date_to=acc.date_to,
+                            area=acc.area,
+                            findspot_name=acc.findspot_name,
+                        )
 
                     sig = "|".join(str(x) for x in gkey)
                     rec_id = f"z17989014:{acc.findspot_id}:{hashlib.sha1(sig.encode('utf-8')).hexdigest()[:10]}"
@@ -411,6 +576,7 @@ def import_nomismata_zenodo(
                         "area": acc.area,
                         "macroarea": acc.macroarea,
                         "bibliography": "; ".join(sorted(acc.citations)) if acc.citations else None,
+                        "mint_inferred_rule": inferred_rule,
                     }
                     extra = {k: v for k, v in extra.items() if v is not None and v != ""}
 
@@ -497,3 +663,78 @@ def import_nomismata_zenodo(
             raise
 
     return stats
+
+
+def reparse_nomismata_mints(paths: ProjectPaths) -> dict[str, Any]:
+    """Offline pass recovering canonical mints for NOMISMATA 'Unknown mint()' rows in SQLite.
+
+    Preserves `mint_raw` verbatim, sets `mint_certainty='probable'`, and audit-logs the exact
+    DOC III/IV/V attribution rule in `extra_json.mint_inferred_rule`.
+    """
+    reparsed_groups = 0
+    recovered_phys = 0
+    by_rule_phys: dict[str, int] = defaultdict(int)
+    by_mint_phys: dict[str, int] = defaultdict(int)
+    errors = 0
+
+    with open_db(paths.coins_db) as conn:
+        rows = conn.execute(
+            """
+            SELECT coin_id, ruler_id, metal, denomination, date_from, date_to,
+                   findspot_name, extra_json, authority_group
+            FROM coin_records
+            WHERE source_id = ? AND mint_id IS NULL
+            """,
+            (SOURCE_ID,),
+        ).fetchall()
+
+        for r in rows:
+            try:
+                extra = json.loads(r["extra_json"]) if r["extra_json"] else {}
+                mint_id, cert, rule = infer_nomismata_mint(
+                    ruler_id=r["ruler_id"],
+                    metal=r["metal"],
+                    denomination=r["denomination"],
+                    date_from=r["date_from"],
+                    date_to=r["date_to"],
+                    area=extra.get("area"),
+                    findspot_name=r["findspot_name"],
+                )
+                if not mint_id or not rule:
+                    continue
+                extra["mint_inferred_rule"] = rule
+                auth_grp = _infer_authority_group(
+                    str(extra.get("kind_of_coinage") or ""),
+                    r["ruler_id"],
+                    mint_id,
+                )
+                conn.execute(
+                    """
+                    UPDATE coin_records
+                    SET mint_id = ?, mint_certainty = ?, authority_group = ?, extra_json = ?
+                    WHERE coin_id = ?
+                    """,
+                    (
+                        mint_id,
+                        cert,
+                        auth_grp,
+                        json.dumps(extra, ensure_ascii=False),
+                        r["coin_id"],
+                    ),
+                )
+                qty = max(1, int(extra.get("group_coin_count") or 1))
+                reparsed_groups += 1
+                recovered_phys += qty
+                by_rule_phys[rule] += qty
+                by_mint_phys[mint_id] += qty
+            except Exception:
+                errors += 1
+        conn.commit()
+
+    return {
+        "reparsed": reparsed_groups,
+        "recovered_physical": recovered_phys,
+        "by_rule_physical": dict(sorted(by_rule_phys.items(), key=lambda kv: -kv[1])),
+        "by_mint_physical": dict(sorted(by_mint_phys.items(), key=lambda kv: -kv[1])),
+        "errors": errors,
+    }

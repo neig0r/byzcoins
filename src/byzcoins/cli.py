@@ -22,7 +22,7 @@ from byzcoins.connectors.flame_csv import import_flame_csv, import_flame_xlsx
 from byzcoins.connectors.ikmk import IKMK_PORTALS, reparse_ikmk, sync_ikmk
 from byzcoins.connectors.met_museum import import_met_csv
 from byzcoins.connectors.nomisma_sparql import sync_nomisma_sparql
-from byzcoins.connectors.nomismata import import_nomismata_zenodo
+from byzcoins.connectors.nomismata import import_nomismata_zenodo, reparse_nomismata_mints
 from byzcoins.connectors.sardis import sync_sardis
 from byzcoins.connectors.wildwinds import import_wildwinds_txt, sync_wildwinds
 from byzcoins.db import init_databases, open_db
@@ -629,7 +629,7 @@ def cmd_dedupe(
 @app.command("reparse")
 def cmd_reparse(
     source: str = typer.Argument(
-        ..., help="Archived source to re-parse offline: ans_mantis | ikmk | ikmk_vienna | ikmk_winterthur | numid | cng"
+        ..., help="Archived source to re-parse offline: ans_mantis | ikmk | ikmk_vienna | ikmk_winterthur | numid | cng | nomismata"
     ),
     root: Optional[Path] = typer.Option(None, help="Override project root directory."),
 ) -> None:
@@ -641,15 +641,25 @@ def cmd_reparse(
         res = reparse_ikmk(paths, portal=source)
     elif source == "cng":
         res = reparse_cng(paths)
+    elif source == "nomismata":
+        res = reparse_nomismata_mints(paths)
     else:
         console.print(
-            f"[red]Offline reparse supports: ans_mantis, {', '.join(sorted(IKMK_PORTALS))}, cng (got '{source}').[/red]"
+            f"[red]Offline reparse supports: ans_mantis, {', '.join(sorted(IKMK_PORTALS))}, cng, nomismata (got '{source}').[/red]"
         )
         raise typer.Exit(code=1)
-    purged_str = f", purged_noise={res['purged_noise']}" if "purged_noise" in res else ""
+    extra_parts = []
+    if "purged_noise" in res:
+        extra_parts.append(f"purged_noise={res['purged_noise']}")
+    if "recovered_physical" in res:
+        extra_parts.append(f"recovered_physical={res['recovered_physical']:,}")
+    extra_str = (", " + ", ".join(extra_parts)) if extra_parts else ""
     console.print(
-        f"[green]Offline reparse ({source}):[/green] reparsed={res['reparsed']}{purged_str}, errors={res['errors']}"
+        f"[green]Offline reparse ({source}):[/green] reparsed={res['reparsed']:,}{extra_str}, errors={res['errors']}"
     )
+    if res.get("by_rule_physical"):
+        for rule, cnt in res["by_rule_physical"].items():
+            console.print(f"  - {rule}: {cnt:,} coins")
 
 
 @app.command("qa")
