@@ -492,4 +492,75 @@ def test_excavation_csv_and_sardis_parser(seeded_project: ProjectPaths, tmp_path
         assert coin.findspot_name == "Sardis"
 
 
+def test_nomismata_zenodo_zip_importer(seeded_project: ProjectPaths, tmp_path: Path) -> None:
+    import zipfile
+
+    from byzcoins.connectors.nomismata import (
+        clean_nomismata_authority,
+        clean_nomismata_mint,
+        import_nomismata_zenodo,
+    )
+
+    assert clean_nomismata_mint("Constantinople (Byzantine)") == "Constantinople"
+    assert clean_nomismata_mint("Unknown mint()") is None
+    assert clean_nomismata_authority("A_1143 Manuel I Comnenus 1143 - 1180 Byzantine") == "Manuel I Comnenus"
+    assert clean_nomismata_authority("976 Anonymous follis Class\xa0A2 976-1030/5") == "Anonymous Folles"
+    assert clean_nomismata_authority("A_1204 Latin Emperors 1204 - 1261") == "Latin Rulers of Constantinople"
+
+    # Build a tiny synthetic Zenodo-format ZIP archive with all 4 relational CSVs
+    zip_path = tmp_path / "nomismata_sample.zip"
+    with zipfile.ZipFile(zip_path, "w") as zf:
+        zf.writestr(
+            "data/city_5/located_sub_objects_57.csv",
+            'Object ID,[Located] Geometry\n'
+            '501,"{""type"": ""Point"", ""coordinates"": [27.5, 42.65]}"\n',
+        )
+        zf.writestr(
+            "data/find_13226/find_objects_13226.csv",
+            "Object ID,Name,Findspot Name,Kind of findspot,Findspot Location - Object ID,Area,Macroarea\n"
+            "9001,Nesebar Hoard,Nesebar,Hoard,501,Bulgaria,Balkans\n"
+            "9002,Athenian Agora,Athens,Excavation,501,Greece,Balkans\n",
+        )
+        zf.writestr(
+            "data/coin_13216/mint_sub_objects_16089.csv",
+            "Object ID,[Mint] Date Start,[Mint] Date End,[Mint] :\n"
+            "1001,1143,1180,Constantinople (Byzantine)\n"
+            "1002,1143,1180,Constantinople (Byzantine)\n"
+            "1003,540,565,Constantinople (Byzantine)\n"
+            "1004,1143,1180,Constantinople (Byzantine)\n"
+            "1005,1204,1261,Unknown mint()\n",
+        )
+        zf.writestr(
+            "data/coin_13216/coin_objects_13216.csv",
+            "Object ID,Source denomination,Alternative denomin.,Findspot Name - Object ID,Findspot Name,Mint,Issuing authority,Kind of Coinage,Area,Macroarea,Metal,Reference,Weight,Diameter,Source Full Citation\n"
+            "1001,Aspron trachy,,9001,Nesebar Hoard,Constantinople (Byzantine),A_1143 Manuel I Comnenus 1143 - 1180 Byzantine,Byzantine coinage,Bulgaria,Balkans,Billon,DOC IV 13,3.8,26,Yordanov 2001\n"
+            "1002,Aspron trachy,,9001,Nesebar Hoard,Constantinople (Byzantine),A_1143 Manuel I Comnenus 1143 - 1180 Byzantine,Byzantine coinage,Bulgaria,Balkans,Billon,DOC IV 13,4.0,27,Yordanov 2001\n"
+            "1003,Follis,,9001,Nesebar Hoard,Constantinople (Byzantine),527 Justinian I 527 - 565 Byzantine,Byzantine coinage,Bulgaria,Balkans,Bronze,DOC I 40,18.2,35,Yordanov 2001\n"
+            "1004,Half tetarteron,,9002,Athenian Agora,Constantinople (Byzantine),A_1143 Manuel I Comnenus 1143 - 1180 Byzantine,Byzantine coinage,Greece,Balkans,Bronze,,2.1,16,\"Thompson, M. THE ATHENIAN AGORA II\"\n"
+            "1005,Trachy,,9001,Nesebar Hoard,Unknown mint(),A_1204 Latin Emperors 1204 - 1261,Latin imitative coinage,Bulgaria,Balkans,Billon,,1.9,21,Yordanov 2001\n",
+        )
+
+    st = import_nomismata_zenodo(seeded_project, zip_path=zip_path, min_year=750)
+    # 1001+1002 grouped (count=2); 1003 skipped (<750); 1004 skipped (Thompson Agora overlap); 1005 inserted (count=1)
+    assert st.records_fetched == 2
+    assert st.records_inserted == 2
+    assert st.errors == 0
+
+    with open_db(seeded_project.coins_db) as conn:
+        rows = conn.execute(
+            "SELECT mint_id, ruler_id, authority_group, findspot_lat, findspot_lon, weight_g, extra_json "
+            "FROM coin_records WHERE source_id = 'nomismata' ORDER BY date_from"
+        ).fetchall()
+        assert len(rows) == 2
+        assert rows[0]["mint_id"] == "constantinople"
+        assert rows[0]["ruler_id"] == "manuel_i"
+        assert rows[0]["findspot_lat"] == pytest.approx(42.65)
+        assert rows[0]["findspot_lon"] == pytest.approx(27.5)
+        assert rows[0]["weight_g"] == pytest.approx(3.9)
+        assert json.loads(rows[0]["extra_json"])["group_coin_count"] == 2
+        assert rows[1]["ruler_id"] == "latin_rulers"
+        assert rows[1]["authority_group"] == "latin_imitative"
+
+
+
 

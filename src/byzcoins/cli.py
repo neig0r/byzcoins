@@ -22,6 +22,7 @@ from byzcoins.connectors.flame_csv import import_flame_csv, import_flame_xlsx
 from byzcoins.connectors.ikmk import IKMK_PORTALS, reparse_ikmk, sync_ikmk
 from byzcoins.connectors.met_museum import import_met_csv
 from byzcoins.connectors.nomisma_sparql import sync_nomisma_sparql
+from byzcoins.connectors.nomismata import import_nomismata_zenodo
 from byzcoins.connectors.sardis import sync_sardis
 from byzcoins.connectors.wildwinds import import_wildwinds_txt, sync_wildwinds
 from byzcoins.db import init_databases, open_db
@@ -436,6 +437,48 @@ def cmd_import_excavation(
             f"rows={st.records_fetched:,}, inserted={st.records_inserted:,}, "
             f"updated={st.records_updated:,}, skipped/unchanged={st.records_unchanged:,}, errors={st.errors}"
         )
+
+
+@app.command("import-nomismata")
+def cmd_import_nomismata(
+    zip_path: Path = typer.Argument(..., help="Path to NOMISMATA Zenodo ZIP archive (DOI: 10.5281/zenodo.17989014)."),
+    min_year: int = typer.Option(750, help="Minimum end year (CE) to ingest (default 750 avoids double-counting FLAME 498–750 CE)."),
+    max_year: int = typer.Option(1465, help="Maximum start year (CE) to ingest."),
+    exclude_thompson_agora: bool = typer.Option(
+        True,
+        "--exclude-thompson-agora/--include-thompson-agora",
+        help="Skip Thompson 1954 Agora II rows to avoid duplicating data/curated/excavations/ (which has modern DOC IV mints).",
+    ),
+    exclude_evans_sardis: bool = typer.Option(
+        True,
+        "--exclude-evans-sardis/--include-evans-sardis",
+        help="Skip DeRose Evans 2018 Sardis M13 rows to avoid duplicating sardis_m13.",
+    ),
+    include_bulgarian_imitative: bool = typer.Option(
+        False,
+        help="Also include Bulgarian imitative coinage (non-imperial imitations).",
+    ),
+    root: Optional[Path] = typer.Option(None, help="Override project root directory."),
+) -> None:
+    """Import geocoded archaeological Byzantine coin finds from a NOMISMATA Zenodo CC-BY-4.0 ZIP release."""
+    paths = _paths(root)
+    seed_curated_database(paths)
+    stats = import_nomismata_zenodo(
+        paths,
+        zip_path=zip_path,
+        min_year=min_year,
+        max_year=max_year,
+        exclude_thompson_agora=exclude_thompson_agora,
+        exclude_evans_sardis=exclude_evans_sardis,
+        include_bulgarian_imitative=include_bulgarian_imitative,
+    )
+    console.print(
+        f"[green]NOMISMATA import complete (run #{stats.run_id}):[/green] "
+        f"groups={stats.records_fetched:,}, inserted={stats.records_inserted:,}, "
+        f"updated={stats.records_updated:,}, unchanged={stats.records_unchanged:,}, errors={stats.errors}"
+    )
+    if stats.cursor_end:
+        console.print(f"  Summary: {stats.cursor_end}")
 
 
 @app.command("import-commercial")

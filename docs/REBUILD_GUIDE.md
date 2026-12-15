@@ -78,6 +78,17 @@ Live-harvests the open Sardis M13 catalog (`1973–2013` campaigns, distinct fro
 uv run byzcoins sync sardis_m13 --from-start --limit 800 --workers 4 --delay 0.15
 ```
 
+### 2e. NOMISMATA Zenodo CC-BY-4.0 Snapshot (`6,671` geocoded groups / `133,316` net-new post-750 CE coins, ~25 seconds)
+Downloads the official University of Trieste Zenodo snapshot (`DOI: 10.5281/zenodo.17989014`, 55 MB ZIP) and streams the post-750 CE relational CSVs directly without unpacking the 1.4 GB JSON, automatically skipping FLAME (`< 750 CE`), Thompson 1954 *Agora II*, and Evans 2018 *Sardis M13*:
+
+```bash
+mkdir -p data/imports/nomismata
+curl -sSL "https://zenodo.org/api/records/17989014/files/publication-5669-20251218170540.zip/content" \
+  -o data/imports/nomismata/nomismata_zenodo_17989014.zip
+
+uv run byzcoins import-nomismata data/imports/nomismata/nomismata_zenodo_17989014.zip --min-year 750
+```
+
 ---
 
 ## Step 3 — Harvest Open Museum Collections (~12–15 minutes)

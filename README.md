@@ -4,9 +4,9 @@ Local-first, incremental research database, aoristic minting-volume analytics en
 
 ## Documentation & Prebuilt Exports
 
-- **[Data Sources & Coverage Inventory (`docs/DATA_SOURCES.md`)](docs/DATA_SOURCES.md)** — Full list of all **12 live ingested sources** (`38,619` clean records / `89,823` physical coins), **ready-to-run local/credentialed connectors** (`bnf`, `ebay`, `commercial_import`, `nomismata`), and **evaluated sources not yet fetched** (`doaks.org`, `finds.org.uk`, Princeton, Harvard, print-only excavation catalogs) with exact technical/access reasons.
+- **[Data Sources & Coverage Inventory (`docs/DATA_SOURCES.md`)](docs/DATA_SOURCES.md)** — Full list of all **13 live ingested sources** (`45,290` clean records / `223,139` physical coins), **ready-to-run local/credentialed connectors** (`bnf`, `ebay`, `commercial_import`), and **evaluated sources not yet fetched** (`doaks.org`, `finds.org.uk`, Princeton, Harvard) with exact technical/access reasons.
 - **[Dataset Rebuild & Reproduction Guide (`docs/REBUILD_GUIDE.md`)](docs/REBUILD_GUIDE.md)** — Complete step-by-step instructions, disk/runtime estimates, and copy-pasteable commands to rebuild `coins.sqlite`, `raw_archive.sqlite`, and the interactive dashboard from scratch or incrementally.
-- **[Interactive Dashboard (`docs/index.html`)](docs/index.html)** — Self-contained Phase 4 dashboard (10-year aoristic mint shares with 95% bootstrap CIs, log-N strip, Mediterranean map, 3-way Archaeological vs. Museum vs. Commercial bias check, lifespan Gantt, and specimen drawer) built from `37,258` dated clusters (`86,307` physical coins).
+- **[Interactive Dashboard (`docs/index.html`)](docs/index.html)** — Self-contained Phase 4 dashboard (10-year aoristic mint shares with 95% bootstrap CIs, log-N strip, Mediterranean map, 3-way Archaeological vs. Museum vs. Commercial bias check, lifespan Gantt, and specimen drawer) built from `43,926` dated clusters (`219,620` physical coins).
 
 ## Architecture (Phases 1–4)
 
@@ -19,6 +19,7 @@ Local-first, incremental research database, aoristic minting-volume analytics en
   - Phase 3 Enrichment & Dedupe: `enrich.py` (Sear `SB` lookup + prose parser), `images.py` (400px WebP thumbnails + 64-bit `pHash`), `dedupe.py` (3-tier cross-source URL/catalog/metrology+pHash clustering).
   - Phase 4 Volume Analytics & Dashboard: `analytics.py` (aoristic temporal allocation, metal/source stratification, vectorized NumPy bootstrap 95% CIs, era benchmarks), `export_dashboard.py` (synchronized mint-share area chart, log-N strip, Mediterranean map, 3-way bias comparison, lifespan Gantt, and specimen drawer), `export_timeline.py`.
   - Connectors (`src/byzcoins/connectors/`):
+    - `nomismata.py` — Streaming **NOMISMATA** Zenodo CC-BY-4.0 ZIP importer (`DOI: 10.5281/zenodo.17989014`, `byzcoins import-nomismata`, `99.8%` geocoded, built-in FLAME/Agora/Sardis overlap guards).
     - `ans_mantis.py` — Live incremental Atom + bulk `apis/getNuds` XML harvester for **ANS MANTIS**.
     - `ikmk.py` — Live incremental JSON-IKMK federation harvester for **Münzkabinett Berlin (`ikmk`)**, **KHM Wien (`ikmk_vienna`)**, **Münzkabinett Winterthur (`ikmk_winterthur`)**, and **NUMiD (`numid`, 40+ German university cabinets)**.
     - `sardis.py` — Live incremental archaeological harvester for **Harvard/Cornell Sardis Excavations — Monograph 13 (`sardis_m13`)**.
@@ -56,6 +57,7 @@ uv run byzcoins sync ebay --limit 50          # requires EBAY_CLIENT_ID & EBAY_C
 uv run byzcoins import-met data/imports/MetObjects.csv
 uv run byzcoins import-bnf data/imports/bnf_sru.xml
 uv run byzcoins import-flame data/imports/FLAME-database-May-2024.xlsx
+uv run byzcoins import-nomismata data/imports/nomismata/nomismata_zenodo_17989014.zip --min-year 750
 uv run byzcoins import-excavation data/curated/excavations/ --source-id excavation_greece --min-year 750
 uv run byzcoins import-commercial exports/vcoins.csv --source vcoins
 
