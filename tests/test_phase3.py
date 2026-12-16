@@ -407,3 +407,100 @@ def test_cng_hygiene_officina_and_late_rulers(seeded_project: ProjectPaths) -> N
         )
     )
 
+
+def test_ebay_sync_end_to_end_mocked(seeded_project: ProjectPaths, monkeypatch: pytest.MonkeyPatch) -> None:
+    import httpx
+    from byzcoins.connectors import ebay as ebay_mod
+
+    monkeypatch.setenv("EBAY_CLIENT_ID", "test-app-id")
+    monkeypatch.setenv("EBAY_CLIENT_SECRET", "test-cert-secret")
+    monkeypatch.delenv("EBAY_OAUTH_TOKEN", raising=False)
+    monkeypatch.delenv("EBAY_ENV", raising=False)
+
+    calls: list[tuple[str, str]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append((request.method, str(request.url)))
+        if request.url.path.endswith("/identity/v1/oauth2/token"):
+            assert request.headers.get("Authorization", "").startswith("Basic ")
+            return httpx.Response(200, json={"access_token": "mock-ebay-bearer-token", "expires_in": 7200})
+        if request.url.path.endswith("/buy/browse/v1/item_summary/search"):
+            assert request.headers.get("Authorization") == "Bearer mock-ebay-bearer-token"
+            assert request.headers.get("X-EBAY-C-MARKETPLACE-ID") == "EBAY_US"
+            offset = int(request.url.params.get("offset", "0"))
+            if offset == 0:
+                return httpx.Response(
+                    200,
+                    json={
+                        "total": 2,
+                        "itemSummaries": [
+                            {
+                                "itemId": "v1|395000000001|0",
+                                "legacyItemId": "395000000001",
+                                "title": "Byzantine Justinian I AE Follis, Constantinople, Year 14 (540/1), 21.1g, 37mm, SB 163",
+                                "price": {"value": "145.00", "currency": "USD"},
+                                "condition": "Used",
+                                "seller": {"username": "ancient_byz_shop"},
+                                "itemWebUrl": "https://www.ebay.com/itm/395000000001",
+                                "image": {"imageUrl": "https://i.ebayimg.com/images/g/sample1/s-l500.jpg"},
+                                "itemCreationDate": "2026-12-01T10:00:00.000Z",
+                            }
+                        ],
+                    },
+                )
+            return httpx.Response(
+                200,
+                json={
+                    "total": 2,
+                    "itemSummaries": [
+                        {
+                            "itemId": "v1|395000000002|0",
+                            "legacyItemId": "395000000002",
+                            "title": "Heraclius AV Solidus, Constantinople mint, 4.44g, 20mm, SB 731",
+                            "price": {"value": "680.00", "currency": "USD"},
+                            "condition": "Used",
+                            "seller": {"username": "gold_solidus_dealer"},
+                            "itemWebUrl": "https://www.ebay.com/itm/395000000002",
+                            "itemCreationDate": "2026-12-02T12:00:00.000Z",
+                        }
+                    ],
+                },
+            )
+        return httpx.Response(404)
+
+    transport = httpx.MockTransport(handler)
+    monkeypatch.setattr(
+        ebay_mod,
+        "make_http_client",
+        lambda timeout_s=25.0: httpx.Client(transport=transport, timeout=timeout_s),
+    )
+
+    # First run fetches page 1 (limit=1), saves watermark=1
+    st1 = ebay_mod.sync_ebay(seeded_project, limit=1, delay_s=0.0, resume=True)
+    assert st1.records_fetched == 1
+    assert st1.records_inserted == 1
+    assert st1.errors == 0
+    assert st1.cursor_end == "1"
+
+    # Resumed run picks up from offset=1 and fetches item 2
+    st2 = ebay_mod.sync_ebay(seeded_project, limit=5, delay_s=0.0, resume=True)
+    assert st2.records_fetched == 1
+    assert st2.records_inserted == 1
+    assert st2.errors == 0
+    assert st2.cursor_end == "2"
+
+    with open_db(seeded_project.coins_db) as conn:
+        rows = conn.execute(
+            "SELECT source_record_id, mint_id, ruler_id, metal, weight_g, price_usd FROM coin_records WHERE source_id='ebay' ORDER BY source_record_id"
+        ).fetchall()
+        assert len(rows) == 2
+        assert rows[0]["mint_id"] == "constantinople"
+        assert rows[0]["ruler_id"] == "justinian_i"
+        assert rows[0]["metal"] == "AE"
+        assert rows[0]["weight_g"] == pytest.approx(21.1)
+        assert rows[0]["price_usd"] == pytest.approx(145.0)
+        assert rows[1]["ruler_id"] == "heraclius"
+        assert rows[1]["metal"] == "AV"
+        assert rows[1]["price_usd"] == pytest.approx(680.0)
+
+

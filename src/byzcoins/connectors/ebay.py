@@ -35,6 +35,19 @@ EBAY_BROWSE_URL = "https://api.ebay.com/buy/browse/v1/item_summary/search"
 EBAY_BYZANTINE_CATEGORY = "4734"  # Coins: Ancient > Byzantine (300-1400 AD)
 
 
+def _ebay_base_url() -> str:
+    env = os.environ.get("EBAY_ENV", "").strip().lower()
+    if env == "sandbox":
+        return "https://api.sandbox.ebay.com"
+    if env == "production":
+        return "https://api.ebay.com"
+    cid = os.environ.get("EBAY_CLIENT_ID", "").upper()
+    csec = os.environ.get("EBAY_CLIENT_SECRET", "").upper()
+    if "-SBX-" in cid or csec.startswith("SBX-"):
+        return "https://api.sandbox.ebay.com"
+    return "https://api.ebay.com"
+
+
 def get_ebay_app_token(client: httpx.Client) -> str:
     """Obtain an OAuth 2.0 application access token from environment credentials."""
     if direct_token := os.environ.get("EBAY_OAUTH_TOKEN", "").strip():
@@ -48,9 +61,10 @@ def get_ebay_app_token(client: httpx.Client) -> str:
             "(or EBAY_OAUTH_TOKEN) from https://developer.ebay.com/."
         )
 
+    token_url = f"{_ebay_base_url()}/identity/v1/oauth2/token"
     basic = base64.b64encode(f"{client_id}:{client_secret}".encode("utf-8")).decode("ascii")
     resp = client.post(
-        EBAY_TOKEN_URL,
+        token_url,
         headers={
             "Authorization": f"Basic {basic}",
             "Content-Type": "application/x-www-form-urlencoded",
@@ -153,6 +167,7 @@ def sync_ebay(
                     "Accept": "application/json",
                 }
 
+                browse_url = f"{_ebay_base_url()}/buy/browse/v1/item_summary/search"
                 while stats.records_fetched < limit:
                     page_limit = min(200, limit - stats.records_fetched)
                     params = {
@@ -161,7 +176,7 @@ def sync_ebay(
                         "limit": str(page_limit),
                         "offset": str(offset),
                     }
-                    resp = client.get(EBAY_BROWSE_URL, headers=headers, params=params)
+                    resp = client.get(browse_url, headers=headers, params=params)
                     resp.raise_for_status()
                     payload = resp.json()
                     items = payload.get("itemSummaries") or []
